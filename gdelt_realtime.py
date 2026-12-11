@@ -1085,10 +1085,12 @@ def scrivi_api(S: dict, prev: dict | None, docs: Path) -> None:
     notizie = []
     if not feed.empty:
         f = feed[feed["internazionale"].fillna(True).astype(bool)] if "internazionale" in feed else feed
-        for _, r in f.sort_values("impatto", ascending=False).head(15).iterrows():
+        f = f.assign(_t=f["testate"].fillna(1).clip(upper=3) if "testate" in f else 1)
+        for _, r in f.sort_values(["_t", "impatto"], ascending=False).head(15).iterrows():
             notizie.append(dict(titolo=r.get("titolo"), url=r["url"], impatto=r["impatto"], testate=r.get("testate"),
-                                luogo=r.get("luogo"), paese_fips=r.get("paese"), canali=str(r.get("canali") or "").strip(","),
-                                teatri=str(r.get("teatri") or "").strip(",")))
+                                luogo=r.get("luogo"), paese_fips=r.get("paese"),
+                                canali="" if pd.isna(r.get("canali")) else str(r.get("canali")).strip(","),
+                                teatri="" if pd.isna(r.get("teatri")) else str(r.get("teatri")).strip(",")))
     cor = S.get("corridoi", {})
     segnali = dict(
         versione="v1", generato=datetime.now(timezone.utc).isoformat(timespec="minutes"), slot_gdelt=g["ts"],
