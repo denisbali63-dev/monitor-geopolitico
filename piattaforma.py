@@ -565,21 +565,34 @@ def dichiarazioni_tab(TEA_nome: str | None) -> None:
 # Portafoglio: esposizione geopolitica e comportamento storico (portafoglio.py). Nessun consiglio di acquisto o vendita.
 # ---------------------------------------------------------------------------------------------------------------------
 @st.cache_data(ttl=6 * 3600, show_spinner=False)
-def _risolvi(testo: str) -> dict | None:
+def _risolvi(riga: str) -> dict | None:
     import portafoglio as P
-    t = testo.strip()
-    if t and " " not in t and len(t) <= 12:
-        try:
-            c, meta = P.serie(t.upper())
-            if len(c) > 20:
-                return dict(simbolo=t.upper(), nome=meta.get("nome"), borsa=meta.get("borsa"), dal=meta.get("primo_giorno"))
-        except Exception:  # noqa: BLE001
-            pass
-    try:
-        r = P.cerca(t)
-    except Exception:  # noqa: BLE001
+    v = P.leggi_righe(riga)
+    if not v:
         return None
-    return dict(simbolo=r[0]["simbolo"], nome=r[0]["nome"], borsa=r[0]["borsa"], dal=None) if r else None
+    r = P.risolvi(v[0])
+    if not r:
+        return None
+    return dict(simbolo=r["simbolo"], nome=v[0]["nome"] or r["meta"].get("nome"), borsa=r["meta"].get("borsa"),
+                valuta=r["meta"].get("valuta"), dal=r["meta"].get("primo_giorno"), valore=v[0]["valore"])
+
+
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def _analisi_portafoglio(pesi: tuple, ind: pd.DataFrame, A: pd.DataFrame) -> dict | None:
+    import portafoglio as P
+    try:
+        serie_ = {s_: P.serie(s_)[0] for s_, _ in pesi}
+        c = P.serie_portafoglio(serie_, dict(pesi))
+        return P.analisi("PORTAFOGLIO", ind, A, c, dict(nome="Portafoglio intero (pesi attuali)", primo_giorno=str(c.index.min().date())))
+    except Exception as ex:  # noqa: BLE001
+        return dict(simbolo="PORTAFOGLIO", errore=str(ex)[:150])
+
+
+def _segreto(nome: str) -> str:
+    try:
+        return str(st.secrets.get(nome, "") or "")
+    except Exception:  # noqa: BLE001
+        return ""
 
 
 @st.cache_data(ttl=6 * 3600, show_spinner=False)
@@ -605,7 +618,8 @@ def tabella_sintesi(R: list[dict]) -> pd.DataFrame:
         sc = r.get("scenari") or {}
         peggio = min(sc.items(), key=lambda kv: kv[1]["minimo"]) if sc else None
         righe.append({"titolo": r.get("etichetta") or r.get("nome"), "simbolo": r["simbolo"],
-                      "temi (dal nome)": "; ".join(sorted({t["teatro"] for t in r.get("temi", [])})) or "nessuno riconosciuto",
+                      "temi (dal nome)": "vedi esposizione tematica" if r["simbolo"] == "PORTAFOGLIO" else
+                      "; ".join(sorted({t["teatro"] for t in r.get("temi", [])})) or "nessuno riconosciuto",
                       "allerte (n)": a1["n"],
                       "giorno di allerta": _f(a1["media_allerte"]), "giorno normale": _f(a1["media_normale"]),
                       "t (1 seduta)": None if a1["t"] is None else round(a1["t"], 2),
@@ -626,26 +640,63 @@ def portafoglio_tab(TEA_nome: str | None) -> None:
         return
     ind = pd.read_csv(io.BytesIO(bi))
     A = pd.read_csv(io.BytesIO(ba)) if ba else pd.DataFrame()
-    testo = st.text_area("Titoli: simbolo Yahoo Finance (es. CSPX.L, IQQF.DE), ISIN o nome, uno per riga", height=150,
-                         key="pf_testo", placeholder="SPY\nIE00B4L5Y983\niShares MSCI Japan")
+    pf_segreto, codice = _segreto("PORTAFOGLIO"), _segreto("PORTAFOGLIO_CODICE")
+    if pf_segreto and codice:
+        c1, c2 = st.columns([3, 1])
+        cod = c1.text_input("Codice per caricare il portafoglio personale (salvato nei segreti, non visibile ad altri)",
+                            type="password", key="pf_codice")
+        if c2.button("Carica il mio portafoglio", key="pf_carica"):
+            if cod == codice:
+                st.session_state["pf_input"] = pf_segreto
+            else:
+                st.error("Codice non corretto.")
+    testo = st.text_area("Oppure scrivi i titoli, uno per riga: simbolo Yahoo (es. CSPX.L), ISIN o nome; per pesare il "
+                         "portafoglio usa TICKER;ISIN;BORSA;VALORE (es. CSPX;IE00B5BMR087;LSE;1413.54)", height=150,
+                         key="pf_testo", placeholder="SPY\nIE00B4L5Y983\nCSPX;IE00B5BMR087;LSE;1000")
     if st.button("Analizza", key="pf_vai"):
-        st.session_state["pf_righe"] = [x.strip() for x in testo.splitlines() if x.strip()][:25]
-    righe = st.session_state.get("pf_righe", [])
+        st.session_state["pf_input"] = testo
+    righe = [r.strip() for r in st.session_state.get("pf_input", "").splitlines() if r.strip() and not r.strip().startswith("#")][:30]
     rb = leggi_storico("reazioni_temi.json")
     rif = json.loads(rb).get("titoli", []) if rb else []
+    R, tot = [], None
     if righe:
-        with st.spinner("Leggo le serie storiche da Yahoo Finance..."):
+        with st.spinner("Riconosco i titoli e leggo le serie storiche da Yahoo Finance..."):
             ris = {t: _risolvi(t) for t in righe}
-            R = [_analisi(v["simbolo"], ind, A) for v in ris.values() if v]
-        st.dataframe(pd.DataFrame([dict(inserito=t, simbolo=(v or {}).get("simbolo", "non trovato"), nome=(v or {}).get("nome", ""),
-                                        borsa=(v or {}).get("borsa", "")) for t, v in ris.items()]),
-                     width="stretch", hide_index=True)
+            ok_ = {t: v for t, v in ris.items() if v}
+            R = [_analisi(v["simbolo"], ind, A) for v in ok_.values()]
+            pesi = tuple((v["simbolo"], float(v["valore"])) for v in ok_.values() if v.get("valore"))
+            tot = _analisi_portafoglio(pesi, ind, A) if len(pesi) >= 2 else None
+        somma = sum(p for _, p in pesi) if righe and pesi else 0
+        st.dataframe(pd.DataFrame([dict(riga=t.split(";")[0], simbolo=(v or {}).get("simbolo", "non trovato"),
+                                        nome=(v or {}).get("nome", ""), borsa=(v or {}).get("borsa", ""),
+                                        valuta=(v or {}).get("valuta", ""), dati_dal=(v or {}).get("dal", ""),
+                                        peso=f"{100 * v['valore'] / somma:.1f}%" if v and v.get("valore") and somma else "")
+                                   for t, v in ris.items()]), width="stretch", hide_index=True)
         err = [r["simbolo"] for r in R if r and r.get("errore")]
         if err:
             st.caption("Serie non lette: " + ", ".join(err))
         R = [r for r in R if r and not r.get("errore")]
+        for r in R:  # il nome scritto dall'utente prevale su quello di Yahoo per i temi
+            nome_u = next((v.get("nome") for v in ok_.values() if v["simbolo"] == r["simbolo"]), None)
+            if nome_u:
+                import portafoglio as P
+                r["temi"] = P.temi(nome_u + " " + str(r.get("nome", "")))
+        if pesi and somma:
+            esp: dict[str, float] = {}
+            for v in ok_.values():
+                rr = next((r for r in R if r["simbolo"] == v["simbolo"]), None)
+                for t in {x["teatro"] for x in (rr or {}).get("temi", [])} or {"nessun tema riconosciuto"}:
+                    esp[t] = esp.get(t, 0) + 100 * (v.get("valore") or 0) / somma
+            st.subheader("Esposizione tematica del portafoglio (% del valore, dal nome dei titoli)")
+            E = pd.Series(esp).sort_values()
+            fig = go.Figure(go.Bar(x=E.values, y=E.index, orientation="h", text=[f"{x:.0f}%" for x in E.values]))
+            fig.update_layout(height=60 + 40 * len(E), margin=dict(t=10, b=10), xaxis_title="% del valore")
+            st.plotly_chart(fig, width="stretch")
+            st.caption("Un titolo puo' contare per piu' teatri, quindi la somma puo' superare 100%. 'Tutti i teatri' = "
+                       "titoli che reagiscono al rischio generale (azionario ampio, difesa, credito).")
+        if tot and not tot.get("errore"):
+            R = [tot] + R
     else:
-        R = []
         st.caption("Scrivi i titoli e premi Analizza. Sotto, intanto, alcuni titoli tematici di riferimento.")
     mostra = R if R else rif
     if not mostra:

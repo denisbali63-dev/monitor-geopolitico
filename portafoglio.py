@@ -75,6 +75,87 @@ def cerca(testo: str) -> list[dict]:
             for q in j.get("quotes", []) if q.get("symbol")]
 
 
+# borsa come la scrivono i broker -> suffisso di Yahoo Finance
+SUFFISSI = {"LSE": ".L", "LON": ".L", "TDG": ".DE", "XETRA": ".DE", "XETR": ".DE", "GER": ".DE", "FRA": ".F",
+            "SWX": ".SW", "SIX": ".SW", "EBS": ".SW", "EPA": ".PA", "PAR": ".PA", "EAM": ".AS", "AMS": ".AS",
+            "MIL": ".MI", "BIT": ".MI", "ETF": ".MI"}
+EUROPEE = (".DE", ".L", ".AS", ".PA", ".MI", ".SW", ".F")
+_ISIN = __import__("re").compile(r"^[A-Z]{2}[A-Z0-9]{9}[0-9]$")
+
+
+def leggi_righe(testo: str) -> list[dict]:
+    """Una riga per titolo: 'SIMBOLO' oppure 'TICKER;ISIN;BORSA;VALORE;NOME' (campi dopo il primo facoltativi).
+    Il valore (nella stessa valuta per tutti) serve a pesare il portafoglio."""
+    out = []
+    for r in testo.splitlines():
+        r = r.strip()
+        if not r or r.startswith("#"):
+            continue
+        c = [x.strip() for x in r.split(";")]
+        d = dict(testo=r, ticker=c[0].upper(), isin="", borsa="", valore=None, nome="")
+        if _ISIN.match(d["ticker"]):
+            d["isin"], d["ticker"] = d["ticker"], ""
+        if len(c) > 1 and _ISIN.match(c[1].upper()):
+            d["isin"] = c[1].upper()
+        if len(c) > 2:
+            d["borsa"] = c[2].upper()
+        if len(c) > 3:
+            try:
+                d["valore"] = float(c[3].replace(",", "."))
+            except ValueError:
+                pass
+        if len(c) > 4:
+            d["nome"] = c[4]
+        out.append(d)
+    return out
+
+
+def risolvi(v: dict) -> dict | None:
+    """Simbolo Yahoo di una riga: prima TICKER+suffisso della borsa, poi la ricerca per ISIN (preferendo la stessa
+    borsa, poi una borsa europea), poi la ricerca per nome. Restituisce anche la serie gia' letta."""
+    suf = SUFFISSI.get(v.get("borsa", ""), "")
+    prove = [v["ticker"] + suf] if v.get("ticker") and suf else []
+    if v.get("ticker") and "." in v["ticker"] or (v.get("ticker") and not v.get("isin")):
+        prove.append(v["ticker"])
+    for s_ in prove:
+        try:
+            c, meta = serie(s_)
+            if len(c) > 20:
+                return dict(simbolo=s_, serie=c, meta=meta)
+        except Exception:  # noqa: BLE001
+            continue
+    q = v.get("isin") or v.get("nome") or v.get("ticker")
+    if not q:
+        return None
+    try:
+        cand = [x["simbolo"] for x in cerca(q)]
+    except Exception:  # noqa: BLE001
+        return None
+    cand.sort(key=lambda s_: (not (suf and s_.endswith(suf)), not s_.endswith(EUROPEE)))
+    for s_ in cand[:4]:
+        try:
+            c, meta = serie(s_)
+            if len(c) > 20:
+                return dict(simbolo=s_, serie=c, meta=meta)
+        except Exception:  # noqa: BLE001
+            continue
+    return None
+
+
+def serie_portafoglio(serie_: dict[str, pd.Series], pesi: dict[str, float]) -> pd.Series:
+    """Indice del portafoglio con i pesi attuali tenuti fissi (ribilanciato ogni giorno): rendimento giornaliero =
+    media pesata dei rendimenti dei titoli disponibili quel giorno. Ogni titolo nella sua valuta: il cambio non e'
+    contato. Prima della quotazione di un titolo i pesi si ridistribuiscono sugli altri."""
+    R = pd.DataFrame({k: v.pct_change() for k, v in serie_.items()}).sort_index()
+    W = pd.Series({k: pesi.get(k) or 0.0 for k in R.columns}, dtype=float)
+    if W.sum() <= 0:
+        W[:] = 1.0
+    disp = R.notna().mul(W, axis=1)
+    r = R.fillna(0).mul(W, axis=1).sum(axis=1) / disp.sum(axis=1).replace(0, np.nan)
+    r = r.dropna()
+    return 100 * (1 + r).cumprod()
+
+
 def serie(sym: str) -> tuple[pd.Series, dict]:
     r = json.loads(_get(URL_SERIE.format(s=urllib.parse.quote(sym)), timeout=30))["chart"]["result"][0]
     m = r["meta"]
