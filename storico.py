@@ -106,8 +106,10 @@ def costruisci_indice(s: pd.DataFrame) -> pd.DataFrame:
 def chiusure(sym: str) -> pd.Series:
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?interval=1d&range=10y"
     r = json.loads(_get(url, timeout=30))["chart"]["result"][0]
-    off = int(r["meta"].get("gmtoffset", 0))
-    idx = pd.to_datetime(np.array(r["timestamp"]) + off, unit="s").normalize()
+    # giorno di borsa nel fuso della borsa, con l'ora legale di quel giorno: gmtoffset e' quello di OGGI e spostava di un
+    # giorno le barre dei future (timestamp alle 4:00 UTC = mezzanotte di New York in ora legale)
+    tz = r["meta"].get("exchangeTimezoneName") or "UTC"
+    idx = pd.to_datetime(np.array(r["timestamp"]), unit="s", utc=True).tz_convert(tz).tz_localize(None).normalize()
     c = pd.Series(r["indicators"]["quote"][0]["close"], index=idx, dtype=float).dropna()
     return c[~c.index.duplicated(keep="last")]
 
