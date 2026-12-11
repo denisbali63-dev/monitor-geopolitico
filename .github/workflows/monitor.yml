@@ -1,4 +1,4 @@
-# Monitor geopolitico in tempo reale su GitHub Actions (gratis nei repository pubblici).
+# Monitor geopolitico in tempo reale su GitHub Actions (gratis nei repository pubblici). 
 # Ogni 15 minuti: legge GDELT e i mercati, aggiorna dati, cruscotto e storico e, quando lo stato
 # cambia, commenta l'issue "Allerte monitor geopolitico" (avviso GitHub via email/app) e, se
 # configurato, manda un messaggio Telegram.
