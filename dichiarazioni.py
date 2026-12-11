@@ -34,6 +34,7 @@ from pathlib import Path
 import pandas as pd
 
 UA = {"User-Agent": "Mozilla/5.0 (compatible; monitor-geopolitico/1.0; +https://github.com)"}
+GNEWS = "https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en"
 
 # tipo: rss (RSS 1.0/2.0 o Atom) oppure html (link estratti dalla pagina con un'espressione regolare)
 FONTI = [
@@ -53,7 +54,7 @@ FONTI = [
          url="https://www.bis.org/doclist/cbspeeches.rss"),
     dict(id="tesoro_usa", ente="Tesoro USA", tipo="html", ambito="sanzioni", area="USA",
          url="https://home.treasury.gov/news/press-releases", base="https://home.treasury.gov",
-         regex=r'href="(/news/press-releases/[a-z]{2}\d+)"[^>]*>(.*?)</a>'),
+         regex=r'href="((?:https://home\.treasury\.gov)?/news/press-releases/[a-z]{2}\d+)/?"[^>]*>(.*?)</a>'),
     dict(id="ofac", ente="OFAC", tipo="html", ambito="sanzioni", area="USA",
          url="https://ofac.treasury.gov/recent-actions", base="https://ofac.treasury.gov",
          regex=r'href="(/recent-actions/(\d{8})[^"]*)"[^>]*>(.*?)</a>'),
@@ -61,7 +62,8 @@ FONTI = [
          url="https://www.consilium.europa.eu/en/rss/pressreleases.ashx"),
     dict(id="opec", ente="OPEC", tipo="html", ambito="energia", area="Mondo",
          url="https://www.opec.org/press-releases.html", base="https://www.opec.org",
-         regex=r'href="((?:https://www\.opec\.org)?/?pr-detail/\d+-(\d{1,2}-[a-z]+-\d{4})\.html)"[^>]*>(.*?)</a>'),
+         regex=r'href="((?:https://www\.opec\.org)?/?pr-detail/\d+-(\d{1,2}-[a-z]+-\d{4})\.html)"[^>]*>(.*?)</a>',
+         riserva=GNEWS.format(q="OPEC+site%3Aopec.org")),
 ]
 
 # --------------------------------------------------------------------------
@@ -70,13 +72,13 @@ FONTI = [
 FALCHI = ("raise the target range", "raises the target range", "rate hike", "raise interest rates", "raises interest rates",
           "increase the policy rate", "increases the policy rate", "bank rate increased", "rate increase", "tighten",
           "restrictive", "upside risks to inflation", "inflation remains elevated", "inflation remains high",
-          "higher for longer", "raise rates", "hikes")
+          "higher for longer", "raise rates", "hikes", "raise the three key", "decided to raise", "decided to increase")
 COLOMBE = ("lower the target range", "lowers the target range", "rate cut", "cut interest rates", "cuts interest rates",
            "reduce the policy rate", "reduces the policy rate", "lower the policy rate", "bank rate reduced",
            "rate reduction", "easing", "accommodative", "downside risks", "support the economy", "lower interest rates",
-           "cut rates", "cuts rates")
+           "cut rates", "cuts rates", "lower the three key", "decided to lower", "decided to reduce", "decided to cut")
 FERMI = ("maintain the target range", "maintains the target range", "bank rate maintained", "unchanged", "keeps rates",
-         "leave interest rates", "holds rates", "on hold")
+         "leave interest rates", "holds rates", "on hold", "decided to maintain", "decided to keep")
 ESCALATION = ("sanction", "designat", "imposes", "impose ", "export control", "restrict", " ban ", "bans ", "prohibit",
               "freez", "tariff", "penalt", "blocks", "crack down", "disrupt", "targets", "counter terrorism", "missile",
               "attack", "military")
@@ -229,13 +231,61 @@ def classifica(d: dict, f: dict, teatri: dict) -> dict:
                 teatri="; ".join(tea), paesi=", ".join(paesi), mercati=" ".join(merc))
 
 
+def tono_dal_testo(T: pd.DataFrame, max_letture: int = 4) -> pd.DataFrame:
+    """Per le decisioni (tassi, OPEC) il titolo spesso non dice la direzione ("Federal Reserve issues FOMC statement"):
+    si legge la pagina ufficiale e si applica lo stesso dizionario ai primi 6000 caratteri del testo."""
+    T = T.copy()
+    if "testo_letto" not in T:
+        T["testo_letto"] = False
+    T["testo_letto"] = T["testo_letto"].fillna(False).astype(str).str.lower().eq("true")
+    dec = T["decisione"].astype(str).str.lower().eq("true")
+    da_leggere = T[dec & T["tono"].eq("n.d.") & ~T["testo_letto"] & T["ambito"].isin(["monetaria", "energia"])].head(max_letture)
+    for i, r in da_leggere.iterrows():
+        T.at[i, "testo_letto"] = True
+        try:
+            pagina = _get(str(r["link"])).decode("utf-8", "replace")
+        except Exception:  # noqa: BLE001
+            continue
+        pagina = re.sub(r"<(script|style|nav|header|footer)[^>]*>.*?</\1>", " ", pagina, flags=re.S | re.I)
+        testo = " " + _pulisci(pagina).lower()[:6000] + " "
+        if r["ambito"] == "monetaria":
+            fa, co, fe = _trova(testo, FALCHI), _trova(testo, COLOMBE), _trova(testo, FERMI)
+            # la decisione vera e' una frase sola: conta prima "fermo" se c'e' una frase di mantenimento
+            tono = "fermo" if fe and not (fa or co) else "restrittivo" if len(fa) > len(co) else "espansivo" if len(co) > len(fa) \
+                else "fermo" if fe else "n.d."
+            parole = fa + co + fe
+        else:
+            pi, me = _trova(testo, PIU_OFFERTA), _trova(testo, MENO_OFFERTA)
+            tono = "piu' offerta" if len(pi) > len(me) else "meno offerta" if len(me) > len(pi) else "n.d."
+            parole = pi + me
+        T.at[i, "tono"] = tono
+        T.at[i, "parole_chiave"] = ", ".join(parole[:4]) + " (dal testo)"
+    return T
+
+
 def _una_fonte(f: dict) -> tuple[dict, list[dict], str | None]:
+    err = None
     try:
         b = _get(f["url"])
         el = leggi_rss(b) if f["tipo"] == "rss" else leggi_html(b, f)
-        return f, el, None if el else "nessuna voce trovata"
+        if el:
+            return f, el, None
+        err = "nessuna voce trovata"
+        if f["tipo"] == "html":  # per capire cosa e' cambiato nella pagina
+            err += f" ({len(b)} byte; link simili: " + ", ".join(sorted(set(re.findall(
+                r'href="([^"]*(?:press-releases|recent-actions|pr-detail)[^"]*)"', b.decode("utf-8", "replace"))))[:5]) + ")"
     except Exception as ex:  # noqa: BLE001
-        return f, [], str(ex)[:120]
+        err = str(ex)[:120]
+    if f.get("riserva"):  # pagina non disponibile: titoli dal feed pubblico di Google News limitato al sito ufficiale
+        try:
+            el = leggi_rss(_get(f["riserva"]))
+            for d in el:
+                d["titolo"] = re.sub(r"\s+-\s+[^-]+$", "", d["titolo"])  # toglie " - nome della testata"
+            if el:
+                return f, el, None
+        except Exception as ex:  # noqa: BLE001
+            err = f"{err}; riserva: {str(ex)[:80]}"
+    return f, [], err
 
 
 def aggiorna(path: Path, teatri: dict, giorni: int = 30, fonti: list[dict] | None = None) -> tuple[pd.DataFrame, list[dict], dict]:
@@ -269,6 +319,11 @@ def aggiorna(path: Path, teatri: dict, giorni: int = 30, fonti: list[dict] | Non
                                   nuovo=not primo_giro, **c))
     nuove = pd.DataFrame(righe)
     tutte = pd.concat([vecchio, nuove], ignore_index=True)
+    if not tutte.empty:
+        tutte = tono_dal_testo(tutte)
+        tono_nuove = dict(zip(tutte["id"], tutte["tono"]))
+        for r in righe:  # l'avviso deve riportare il tono letto nel testo
+            r["tono"] = tono_nuove.get(r["id"], r["tono"])
     if not tutte.empty:
         lim = (adesso - timedelta(days=giorni)).isoformat(timespec="minutes")
         tutte = tutte[tutte["pubblicato"] >= lim].sort_values("pubblicato", ascending=False).head(2000)
