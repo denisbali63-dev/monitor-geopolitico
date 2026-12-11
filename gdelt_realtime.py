@@ -434,7 +434,12 @@ def quotazione(sym: str) -> dict | None:
         m = r["meta"]
         c = pd.Series(r["indicators"]["quote"][0]["close"], index=pd.to_datetime(r["timestamp"], unit="s", utc=True),
                       dtype=float).dropna()
-        prezzo, prec = float(m["regularMarketPrice"]), float(m.get("chartPreviousClose") or m.get("previousClose"))
+        prezzo = float(m["regularMarketPrice"])
+        # chiusura precedente = ultima barra del giorno di borsa prima di quello dell'ultima quotazione (ora locale della
+        # borsa). Attenzione: con range=5d "chartPreviousClose" e' la chiusura di 5 giorni fa, non quella di ieri.
+        giorno = (c.index + pd.Timedelta(seconds=int(m.get("gmtoffset", 0)))).date
+        prima = c[giorno < giorno[-1]]
+        prec = float(prima.iloc[-1]) if len(prima) else float(m.get("chartPreviousClose") or prezzo)
         # rendimento ultimi 15 min (3 barre da 5 min) e suo z rispetto ai 5 giorni
         r15 = np.log(c).diff(3).dropna()
         z15 = float((r15.iloc[-1] - r15.mean()) / r15.std()) if len(r15) > 30 else float("nan")
