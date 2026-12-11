@@ -418,6 +418,9 @@ def pagina(teatro: str = "Tutti") -> None:
             imp = c4.slider("Impatto minimo", 0.0, 10.0, 3.0, 0.5)
             q = st.text_input("Cerca nel titolo")
             m = f["impatto"] >= imp
+            if "internazionale" in f and st.checkbox("Solo notizie con attori statali o tra paesi diversi", value=True,
+                                                     help="esclude la violenza locale entrata nel filtro solo per la gravita'"):
+                m &= f["internazionale"].fillna(True).astype(bool)
             if ch:
                 m &= f["canali"].fillna("").apply(lambda x: any(c_ in x.split(",") for c_ in ch))
             if rg:

@@ -321,9 +321,13 @@ def slot_stats(ts: str, gkg: bool = True, definizione: str = "quadclass") -> dic
     out["paesi"] = json.dumps(sel["geo"].dropna().value_counts().head(5).to_dict())
 
     # Feed delle notizie geopolitiche: una riga per URL, con titolo, luogo, coordinate, canali e impatto
-    g_ev = ev.loc[geo]
+    # "internazionale": almeno un evento con attori statali o tra paesi diversi. Gli altri sono entrati nel filtro solo
+    # perche' violenti (CAMEO 18-20, es. una sparatoria locale con temi di terrorismo): restano nell'indice, ma nel
+    # rapporto e nelle notizie in evidenza vengono dopo
+    g_ev = ev.loc[geo].assign(internazionale=(stato | inter)[geo])
     agg = g_ev.groupby("url").agg(art=("art", "max"), fonti=("fonti", "max"), gold=("gold", "min"), tono=("tone", "mean"),
-                                  paese=("geo", "first"), luogo=("luogo", "first"), lat=("lat", "first"), lon=("lon", "first"))
+                                  paese=("geo", "first"), luogo=("luogo", "first"), lat=("lat", "first"), lon=("lon", "first"),
+                                  internazionale=("internazionale", "max"))
     agg["titolo"] = agg.index.map(titoli).fillna("") if titoli is not None else ""
     agg["titolo"] = agg["titolo"].map(lambda t: html.unescape(str(t)) if t else "")
     agg["canali"] = [",".join(c for c in CANALI if (_ha(temi.get(u, ""), TEMI_CANALE[c]) if temi is not None
@@ -898,7 +902,10 @@ def sitrep(stato: str, g: dict, q: list[dict], comp: dict, ass: dict, pan: dict,
         righe.append("Panieri vs mercato: " + ", ".join(f"{k} {v['relativo_giorno']:+.2f}" for k, v in pan.items()
                                                         if not math.isnan(v["relativo_giorno"])) + " punti.")
     if FEED_CSV.exists():
-        fd = pd.read_csv(FEED_CSV).sort_values("impatto", ascending=False).head(5)
+        fd = pd.read_csv(FEED_CSV)
+        if "internazionale" in fd and fd["internazionale"].fillna(False).astype(bool).sum() >= 5:
+            fd = fd[fd["internazionale"].fillna(False).astype(bool)]
+        fd = fd.sort_values(["impatto", "fonti"], ascending=False).head(5)
         righe.append("Notizie piu' rilevanti nelle ultime 24 ore:")
         righe += [f"- {(r['titolo'] if isinstance(r['titolo'], str) and r['titolo'] else r['url'][:90])} "
                   f"(impatto {r['impatto']}) {r['url']}" for _, r in fd.iterrows()]
