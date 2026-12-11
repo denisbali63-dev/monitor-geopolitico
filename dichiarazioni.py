@@ -343,6 +343,12 @@ def aggiorna(path: Path, teatri: dict, giorni: int = 30, fonti: list[dict] | Non
     if not vecchio.empty:  # voci di fonti non piu' usate
         vecchio = vecchio[vecchio["fonte"].isin([f["id"] for f in (fonti or FONTI)])]
     noti = set(vecchio["id"]) if not vecchio.empty else set()
+    if not vecchio.empty and "ambito" in vecchio:  # doppioni gia' salvati (prima della regola sotto)
+        k_ = vecchio["titolo"].astype(str).str.lower().str.replace(r"\W", "", regex=True)
+        vecchio = vecchio[~((vecchio["ambito"] == "aziende") & k_.duplicated())]
+    # Google News ripete lo stesso articolo con link diversi: per i capi azienda conta anche il titolo
+    titoli_noti = set(vecchio.loc[vecchio["ambito"] == "aziende", "titolo"].astype(str).str.lower().str.replace(r"\W", "", regex=True)) \
+        if not vecchio.empty and "ambito" in vecchio else set()
     primo_giro = vecchio.empty
     righe, stato = [], {}
     with ThreadPoolExecutor(6) as ex:
@@ -350,9 +356,12 @@ def aggiorna(path: Path, teatri: dict, giorni: int = 30, fonti: list[dict] | Non
             stato[f["id"]] = dict(ente=f["ente"], url=f["url"], voci=len(el), errore=err, ora=adesso.isoformat(timespec="minutes"))
             for d in el:
                 i = hashlib.sha1(d["link"].encode()).hexdigest()[:16]
-                if i in noti:
+                tk = re.sub(r"\W", "", d["titolo"].lower())
+                if i in noti or (f["ambito"] == "aziende" and tk in titoli_noti):
                     continue
                 noti.add(i)
+                if f["ambito"] == "aziende":
+                    titoli_noti.add(tk)
                 pub = d.get("data")
                 # data solo giorno (OFAC, OPEC, BIS) o mancante: si usa l'ora in cui e' stata vista, se e' dello stesso giorno
                 if pub is None or (pub.hour == 0 and pub.minute == 0 and pub.date() == adesso.date()):
