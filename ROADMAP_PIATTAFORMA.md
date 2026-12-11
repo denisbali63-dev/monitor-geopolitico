@@ -24,6 +24,12 @@ Ricerca dell'11/12/2026 sui progetti open source più vicini al nostro: monitor 
 | Rapporto del mattino (SITREP) su GitHub e Telegram, e nel Panorama | Aegis | `sitrep()` |
 | Verifica a posteriori delle allerte: mercati attesi nella direzione prevista a 1, 4 e 24 ore | BasilSuhail | scheda Allerte |
 | Portafoglio dell'assicuratore: CSV con esposizioni per paese e linea, incrociato con il rischio del giorno | sviluppo nostro | scheda Assicurazioni |
+| Backtest walk-forward dal 2022 sull'indice giornaliero GDELT 1.0: soglia fissata solo con gli anni precedenti, mercati dopo le allerte contro un giorno qualsiasi | Iran_Conflict_Dashboard, Gold-Regime-Risk-Engine | `storico.py`, scheda Previsioni e backtest |
+| Previsioni: probabilita' di allerta a 1 e 7 giorni (globale e per teatro), banda bootstrap, skill e calibrazione fuori campione; mercati attesi a 5 giorni con banda 10-90% e copertura verificata | sviluppo nostro | `storico.py` |
+| Transiti reali delle navi negli stretti (IMF PortWatch) e 7 rotte commerciali pesate per petrolio, GNL (EIA) e capacita' container | Forsyt, SHIPLANE | scheda Stretti e rotte |
+| Impatto delle notizie con le testate indipendenti (domini diversi sullo stesso evento nelle 24 ore) | BasilSuhail, Aegis | `salva_feed()` |
+| Scenari di stress da 7 episodi veri (Abqaiq 2019, Ucraina 2022, Taiwan 2022, 7 ottobre 2023, Mar Rosso 2023, Israele-Iran 2025, Hormuz 2026) e perdita indicativa sul portafoglio | sviluppo nostro | scheda Assicurazioni |
+| Report PDF settimanale, API JSON dei segnali su GitHub Pages, pagina in inglese | Forsyt (API unificata) | `report_pdf.py`, `docs/api`, `docs/en` |
 | Indice composito con pesi solo se battono la media fuori campione, test walk-forward | Iran_Conflict_Dashboard, Gold-Regime-Risk-Engine | `backtest.py` |
 
 ## Prossimi passi, in ordine di valore

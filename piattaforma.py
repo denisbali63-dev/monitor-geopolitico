@@ -790,7 +790,16 @@ appartiene al teatro se avviene in uno dei suoi paesi o ne cita le parole chiave
 **Rapporto del mattino.** Ogni giorno, al primo ciclo dopo le 6:00 UTC, un riassunto arriva nell'issue di GitHub e su
 Telegram. Lo stesso testo e' nel Panorama.
 
-**Impatto di una notizia (0-10).** 1,5·log(1+articoli) + 1,5·log(1+fonti) + 0,4·gravita' Goldstein, con un massimo di 10.
+**Impatto di una notizia (0-10).** 1,2·log(1+articoli) + 2·log(1+testate) + 0,4·gravita' Goldstein, con un massimo di 10.
+Le testate sono i domini diversi che riportano lo stesso evento (stesso luogo preciso e stesso tipo di evento) nelle 24 ore.
+
+**Stretti e rotte.** Oltre alle notizie, le navi che passano davvero ogni giorno (IMF PortWatch, dati AIS con alcuni giorni
+di ritardo), confrontate con i 3 anni precedenti. Il rischio pesa lo stress per l'esposizione: petrolio e GNL (EIA) e
+capacita' container.
+
+**Previsioni e backtest.** Ogni mattina `storico.py` ricostruisce l'indice giornaliero dal 2022 con GDELT 1.0, verifica le
+allerte anno per anno (walk-forward) e stima la probabilita' di allerta a 1 e 7 giorni con una regressione logistica,
+verificata fuori campione (skill sul Brier, AUC, calibrazione). E' un indice giornaliero, diverso da quello a 15 minuti.
 
 **Fonti.** GDELT 2.0 (eventi e GKG), Yahoo Finance (ritardo ~15 min, servizio non ufficiale), GPR giornaliero
 Caldara-Iacoviello, FRED, EIA per i flussi negli stretti.
