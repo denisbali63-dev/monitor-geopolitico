@@ -679,42 +679,62 @@ def tabella_sintesi(R: list[dict], tecnico: bool = False) -> pd.DataFrame:
     return pd.DataFrame(righe)
 
 
+def dati_storici() -> tuple[pd.DataFrame | None, pd.DataFrame]:
+    bi, ba = leggi_storico("storico_indice.csv"), leggi_storico("backtest_allerte_storiche.csv")
+    if not bi:
+        return None, pd.DataFrame()
+    return pd.read_csv(io.BytesIO(bi)), (pd.read_csv(io.BytesIO(ba)) if ba else pd.DataFrame())
+
+
+def righe_portafoglio() -> list[str]:
+    return [r.strip() for r in st.session_state.get("pf_input", "").splitlines()
+            if r.strip() and not r.strip().startswith("#")][:30]
+
+
+def analizza_righe(righe: list[str], ind: pd.DataFrame, A: pd.DataFrame) -> tuple[dict, list[dict], tuple]:
+    """Riconosce i titoli e ne calcola la storia (in cache per 6 ore). R: analisi con temi dal nome e valore."""
+    import portafoglio as P
+    ris = {t: _risolvi(t) for t in righe}
+    ok_ = {t: v for t, v in ris.items() if v}
+    R = []
+    for v in ok_.values():
+        r = _analisi(v["simbolo"], ind, A)
+        if r and not r.get("errore"):
+            r = dict(r, valore=v.get("valore"))
+            if v.get("nome"):  # il nome scritto dall'utente prevale su quello di Yahoo per i temi
+                r["temi"] = P.temi(v["nome"] + " " + str(r.get("nome", "")))
+                r["nome"] = v["nome"]
+            R.append(r)
+        elif r:
+            R.append(r)
+    pesi = tuple((v["simbolo"], float(v["valore"])) for v in ok_.values() if v.get("valore"))
+    return ris, R, pesi
+
+
 def portafoglio_tab(TEA_nome: str | None) -> None:
     st.warning("**Strumento informativo.** Mostra a quali tensioni geopolitiche sono esposti i titoli e come si sono mossi "
                "nei dati passati. Non dice cosa comprare o vendere e non e' consulenza finanziaria: le decisioni vanno prese "
                "con un consulente abilitato, che conosca obiettivi, orizzonte e rischio sopportabile. Nel backtest, entrare "
                "il giorno dopo un'allerta non ha dato vantaggi statisticamente significativi.")
-    bi, ba = leggi_storico("storico_indice.csv"), leggi_storico("backtest_allerte_storiche.csv")
-    if not bi:
+    ind, A = dati_storici()
+    if ind is None:
         st.info("Lo storico giornaliero non e' ancora disponibile (ramo `storico`).")
         return
-    ind = pd.read_csv(io.BytesIO(bi))
-    A = pd.read_csv(io.BytesIO(ba)) if ba else pd.DataFrame()
-    pf_segreto, codice = _segreto("PORTAFOGLIO"), _segreto("PORTAFOGLIO_CODICE")
-    if pf_segreto and codice:
-        c1, c2 = st.columns([3, 1])
-        cod = c1.text_input("Codice per caricare il portafoglio personale (salvato nei segreti, non visibile ad altri)",
-                            type="password", key="pf_codice")
-        if c2.button("Carica il mio portafoglio", key="pf_carica"):
-            if cod == codice:
-                st.session_state["pf_input"] = pf_segreto
-            else:
-                st.error("Codice non corretto.")
+    if _segreto("PORTAFOGLIO"):
+        st.caption("Il suo portafoglio si carica dalla barra laterale con il codice.")
     testo = st.text_area("Oppure scrivi i titoli, uno per riga: simbolo Yahoo (es. CSPX.L), ISIN o nome; per pesare il "
                          "portafoglio usa TICKER;ISIN;BORSA;VALORE (es. CSPX;IE00B5BMR087;LSE;1413.54)", height=150,
                          key="pf_testo", placeholder="SPY\nIE00B4L5Y983\nCSPX;IE00B5BMR087;LSE;1000")
     if st.button("Analizza", key="pf_vai"):
         st.session_state["pf_input"] = testo
-    righe = [r.strip() for r in st.session_state.get("pf_input", "").splitlines() if r.strip() and not r.strip().startswith("#")][:30]
+    righe = righe_portafoglio()
     rb = leggi_storico("reazioni_temi.json")
     rif = json.loads(rb).get("titoli", []) if rb else []
     R, tot = [], None
     if righe:
         with st.spinner("Riconosco i titoli e leggo le serie storiche da Yahoo Finance..."):
-            ris = {t: _risolvi(t) for t in righe}
+            ris, R, pesi = analizza_righe(righe, ind, A)
             ok_ = {t: v for t, v in ris.items() if v}
-            R = [_analisi(v["simbolo"], ind, A) for v in ok_.values()]
-            pesi = tuple((v["simbolo"], float(v["valore"])) for v in ok_.values() if v.get("valore"))
             tot = _analisi_portafoglio(pesi, ind, A) if len(pesi) >= 2 else None
         somma = sum(p for _, p in pesi) if righe and pesi else 0
         st.dataframe(pd.DataFrame([dict(riga=t.split(";")[0], simbolo=(v or {}).get("simbolo", "non trovato"),
@@ -726,11 +746,6 @@ def portafoglio_tab(TEA_nome: str | None) -> None:
         if err:
             st.caption("Serie non lette: " + ", ".join(err))
         R = [r for r in R if r and not r.get("errore")]
-        for r in R:  # il nome scritto dall'utente prevale su quello di Yahoo per i temi
-            nome_u = next((v.get("nome") for v in ok_.values() if v["simbolo"] == r["simbolo"]), None)
-            if nome_u:
-                import portafoglio as P
-                r["temi"] = P.temi(nome_u + " " + str(r.get("nome", "")))
         if pesi and somma:
             esp: dict[str, float] = {}
             for v in ok_.values():
@@ -815,6 +830,133 @@ def portafoglio_tab(TEA_nome: str | None) -> None:
                     column_config={"link": st.column_config.LinkColumn("fonte", display_text="apri")})
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Pagina principale: allerta -> cosa e' successo -> la sua esposizione -> cosa e' successo in passato -> le sue regole
+# ---------------------------------------------------------------------------------------------------------------------
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def _coperture(ind: pd.DataFrame, A: pd.DataFrame) -> dict:
+    import avvisi as AV
+    out = {}
+    for s_ in AV.COPERTURE:
+        r = _analisi(s_, ind, A)
+        if r and not r.get("errore"):
+            out[s_] = r
+    return out
+
+
+def allerte_home(S: dict, g: dict, feed: pd.DataFrame, teatro_scelto: str) -> None:
+    import avvisi as AV
+    st.caption("Il percorso di ogni allerta: cosa e' successo, quanto e' esposto, cosa e' successo in passato, le sue regole. "
+               "Strumento informativo: riporta dati passati e le regole scritte da lei, non e' consulenza finanziaria.")
+    zte = {k: v.get("z") for k, v in g.get("teatri", {}).items()}
+    ordinati = sorted(zte, key=lambda k: -(zte[k] if isinstance(zte[k], (int, float)) and not np.isnan(zte[k]) else -99))
+    AT = csv("allerte_teatri.csv")
+    recenti = pd.DataFrame()
+    if not AT.empty:
+        AT["t"] = pd.to_datetime(AT["ora"], utc=True)
+        recenti = AT[AT["t"] >= pd.Timestamp.now(tz="UTC") - pd.Timedelta(hours=48)].sort_values("t", ascending=False)
+
+    # 1. allerta
+    st.subheader("1. Allerta")
+    if not recenti.empty:
+        for _, r in recenti.head(5).iterrows():
+            st.error(f"**{r['teatro']}**, {r['t'].tz_convert(None):%d/%m %H:%M} UTC: notizie {livello(r['z'])[0]} "
+                     f"({int(r['notizie'])} nell'ultima ora).")
+    else:
+        top = ordinati[0] if ordinati else None
+        lv = livello(zte.get(top)) if top else ("", "", "")
+        st.success("Nessuna allerta negli ultimi 2 giorni." + (f" Il teatro piu' teso adesso e' **{top}**: {lv[0]}." if top else ""))
+    default = (recenti["teatro"].iloc[0] if not recenti.empty else teatro_scelto if teatro_scelto in zte
+               else (ordinati[0] if ordinati else None))
+    if not default:
+        return
+    opzioni = ordinati or list(TEATRI)
+    k = st.selectbox("Teatro da esaminare", opzioni, index=opzioni.index(default) if default in opzioni else 0,
+                     format_func=lambda x: f"{livello(zte.get(x))[2]} {x}", key="home_teatro")
+    info = g.get("teatri", {}).get(k, {})
+
+    # 2. cosa e' successo
+    st.subheader("2. Cosa e' successo")
+    lv = livello(info.get("z"))
+    st.markdown(f"Notizie su **{k}** nell'ultima ora: **{info.get('n', 0)}**, {lv[2]} {lv[0]}.")
+    notizie = AV.notizie_teatro(feed, k, ore=24, n=5)
+    for n_ in notizie:
+        st.markdown(f"- [{n_['titolo'][:150]}]({n_['url']})")
+    if not notizie:
+        st.caption("Nessuna notizia geopolitica del teatro nelle ultime 24 ore.")
+    D = csv("dichiarazioni.csv")
+    if not D.empty:
+        D["teatri"] = D["teatri"].fillna("").astype(str)
+        D = D[D["teatri"].str.contains(k, regex=False) & D["rilevanza"].isin(["alta", "media"])].sort_values("pubblicato", ascending=False)
+        for _, r in D.head(3).iterrows():
+            st.markdown(f"- 📢 **{r['ente']}**: [{str(r['titolo'])[:140]}]({r['link']}) (tono {r['tono']})")
+
+    # 3. la sua esposizione
+    st.subheader("3. La sua esposizione")
+    ind, A = dati_storici()
+    righe = righe_portafoglio()
+    R = []
+    if ind is None:
+        st.info("Lo storico non e' ancora disponibile.")
+    elif not righe:
+        st.info("Carichi il suo portafoglio dalla barra laterale (codice) oppure scriva i titoli nella scheda Il mio portafoglio.")
+    else:
+        with st.spinner("Leggo i suoi titoli..."):
+            _, R, _ = analizza_righe(righe, ind, A)
+        R = [r for r in R if not r.get("errore")]
+        somma = sum(r.get("valore") or 0 for r in R)
+        diretti = [r for r in R if any(t["teatro"] == k for t in r.get("temi", []))]
+        generali = [r for r in R if r not in diretti and any(t["teatro"] == "tutti i teatri" for t in r.get("temi", []))]
+        peso = lambda L_: f" ({100 * sum(r.get('valore') or 0 for r in L_) / somma:.0f}% del valore)" if somma else ""  # noqa: E731
+        if diretti:
+            st.warning(f"**Esposti direttamente a {k}**{peso(diretti)}: " + ", ".join(r.get("nome") or r["simbolo"] for r in diretti))
+        else:
+            st.success(f"Nessuno dei suoi titoli e' esposto direttamente a {k} (in base al nome).")
+        if generali:
+            st.markdown(f"Esposti al rischio generale{peso(generali)}: " + ", ".join(r.get("nome") or r["simbolo"] for r in generali))
+
+    # 4. cosa e' successo in passato
+    st.subheader("4. Cosa e' successo in passato")
+    if ind is not None:
+        episodi = [(n_, x) for n_, x in __import__("storico").SCENARI.items() if x.get("teatro") == k]
+        if episodi:
+            st.caption("Episodi storici di questo teatro: " + "; ".join(f"{n_} ({x['data'][:4]})" for n_, x in episodi))
+        with st.spinner("Calcolo la storia delle coperture..."):
+            cop = _coperture(ind, A)
+        tab = []
+        for r in [r for r in R if any(t["teatro"] in (k, "tutti i teatri") for t in r.get("temi", []))]:
+            tab.append({"titolo": "👤 " + str(r.get("nome") or r["simbolo"]), **AV.riga_storia(r, k)})
+        for s_, (nome, nota) in AV.COPERTURE.items():
+            if s_ in cop:
+                tab.append({"titolo": nome + (f" ({nota})" if nota else ""), **AV.riga_storia(cop[s_], k)})
+        if tab:
+            st.dataframe(pd.DataFrame(tab), width="stretch", hide_index=True)
+        st.caption("👤 = suoi titoli. 'Salito X volte su Y' = quante volte il titolo era piu' alto 10 sedute dopo l'episodio. "
+                   + AV.AVVERTENZA)
+
+    # 5. le sue regole
+    st.subheader("5. Le sue regole")
+    regole_s = st.session_state.get("regole", "")
+    rg = AV.regole_per(k, AV.leggi_regole(regole_s))
+    if rg:
+        for x in rg:
+            st.markdown(f"- ✅ {x}")
+    else:
+        st.caption("Nessuna regola per questo teatro.")
+    with st.expander("Scrivere o provare le regole"):
+        st.markdown("Una regola per riga, nella forma `Teatro | promemoria`. Usi `*` per qualsiasi allerta. Esempio:\n\n"
+                    "`Taiwan e Asia orientale | rivedere con il consulente il peso di semiconduttori e Far East`\n\n"
+                    "Le regole le decide lei: la piattaforma le ricorda quando scatta l'allerta, su Telegram e qui. Per "
+                    "salvarle in modo permanente vanno nei segreti REGOLE (Streamlit e GitHub).")
+        prova = st.text_area("Regole (solo per questa sessione)", value=regole_s, key="regole_prova", height=120)
+        if st.button("Usa queste regole", key="regole_usa"):
+            st.session_state["regole"] = prova
+    with st.expander("Anteprima del messaggio Telegram per questo teatro"):
+        if ind is not None:
+            pub = AV.testo_pubblico(k, info, AV.notizie_teatro(feed, k, ore=24), _coperture(ind, A))
+            st.text(pub + "\n\n" + AV.testo_personale(k, R, AV.leggi_regole(regole_s)))
+
+
 @st.fragment(run_every="5m")
 def pagina(teatro: str = "Tutti") -> None:
     raw = leggi("stato.json")
@@ -865,22 +1007,19 @@ def pagina(teatro: str = "Tutti") -> None:
         st.caption("z = di quante deviazioni standard un dato e' sopra la sua norma. Sotto 1: nella norma (verde); "
                    "da 1 a 2: sopra la norma (giallo); oltre 2: molto sopra la norma (rosso).")
 
-    top = st.tabs(["Oggi", "Notizie", "Mappa e rotte", "Mercati e assicurazioni", "Portafoglio", "Previsioni", "Dettagli tecnici"])
+    top = st.tabs(["🚨 Allerte e cosa guardare", "👤 Il mio portafoglio", "🔎 Approfondimenti"])
+    with top[0]:
+        allerte_home(S, g, feed, teatro)
     with top[1]:
-        t_n = st.tabs(["Notizie", "Dichiarazioni: banche centrali, sanzioni, CEO"])
-    with top[2]:
-        t_m = st.tabs(["Mappa", "Stretti e rotte"])
-    with top[3]:
-        t_k = st.tabs(["Mercati", "Assicurazioni"])
-    with top[6]:
-        t_d = st.tabs(["Allerte", "Qualita' dei dati", "Metodo"])
-    with t_n[1]:
-        dichiarazioni_tab(teatro if TEA else None)
-    with top[4]:
         portafoglio_tab(teatro if TEA else None)
-    # stessa numerazione delle sezioni di prima: 0 Panorama, 1 Mappa, 2 Notizie, 3 Stretti, 4 Mercati, 5 Assicurazioni,
+    with top[2]:
+        sotto = st.tabs(["Situazione", "Notizie", "Dichiarazioni", "Mappa", "Stretti e rotte", "Mercati", "Assicurazioni",
+                         "Previsioni", "Storico allerte", "Qualita' dei dati", "Metodo"])
+    with sotto[2]:
+        dichiarazioni_tab(teatro if TEA else None)
+    # stessa numerazione delle sezioni di prima: 0 Situazione, 1 Mappa, 2 Notizie, 3 Stretti, 4 Mercati, 5 Assicurazioni,
     # 6 Previsioni, 7 Allerte, 8 Qualita', 9 Metodo
-    tabs = [top[0], t_m[0], t_n[0], t_m[1], t_k[0], t_k[1], top[5], t_d[0], t_d[1], t_d[2]]
+    tabs = [sotto[0], sotto[3], sotto[1], sotto[4], sotto[5], sotto[6], sotto[7], sotto[8], sotto[9], sotto[10]]
 
     # ---------------- Oggi (ex Panorama): grafici semplici con il semaforo, il resto in riquadri apribili
     with tabs[0]:
@@ -1159,6 +1298,19 @@ in tempo reale. Il canale viene dai temi GKG ed e' un suggerimento. Non e' consu
 
 
 with st.sidebar:
+    if _segreto("PORTAFOGLIO") and _segreto("PORTAFOGLIO_CODICE"):
+        st.header("Il mio portafoglio")
+        if st.session_state.get("pf_input") == _segreto("PORTAFOGLIO"):
+            st.success("Portafoglio caricato.")
+        else:
+            _cod = st.text_input("Codice", type="password", key="pf_codice")
+            if st.button("Carica portafoglio e regole", key="pf_carica"):
+                if _cod == _segreto("PORTAFOGLIO_CODICE"):
+                    st.session_state["pf_input"] = _segreto("PORTAFOGLIO")
+                    st.session_state["regole"] = _segreto("REGOLE")
+                    st.rerun()
+                else:
+                    st.error("Codice non corretto.")
     st.header("Teatro di crisi")
     _teatro = st.selectbox("Mostra", ["Tutti", *TEATRI], index=0,
                        help="Filtra mappa, notizie, stretti e mercati sul teatro scelto (paesi e parole chiave)")

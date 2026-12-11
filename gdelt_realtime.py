@@ -1345,6 +1345,65 @@ def aggiorna_dichiarazioni() -> dict:
                 ultime_24h=int(len(d24)), rilevanti_24h=ril.head(10)[campi].fillna("").to_dict("records"))
 
 
+ALLERTE_TEATRI_CSV = DIR / "allerte_teatri.csv"
+
+
+def leggi_storico_csv(nome: str) -> pd.DataFrame:
+    """CSV del ramo `storico` (su GitHub Actions) o file locale."""
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    try:
+        if repo:
+            return pd.read_csv(io.BytesIO(_get(f"https://raw.githubusercontent.com/{repo}/storico/gdelt_live_dati/realtime/{nome}", 30)))
+        f = DIR / nome
+        return pd.read_csv(f) if f.exists() else pd.DataFrame()
+    except Exception:  # noqa: BLE001
+        return pd.DataFrame()
+
+
+def allerte_teatri(g: dict) -> list[str]:
+    """Allerte per singolo teatro (avvisi.py): parte pubblica nell'issue GitHub e su Telegram, parte personale
+    (portafoglio e regole dai segreti PORTAFOGLIO e REGOLE) solo su Telegram."""
+    import avvisi as AV
+    teatri = AV.teatri_in_allerta(g, DIR / "avvisi_teatri.json", RESTO)
+    if not teatri:
+        return []
+    import portafoglio as P
+    feed = pd.read_csv(FEED_CSV) if FEED_CSV.exists() else pd.DataFrame()
+    ind, A = leggi_storico_csv("storico_indice.csv"), leggi_storico_csv("backtest_allerte_storiche.csv")
+    cop, pf = {}, []
+    if not ind.empty:
+        for s_ in AV.COPERTURE:
+            try:
+                cop[s_] = P.analisi(s_, ind, A)
+            except Exception as ex:  # noqa: BLE001
+                print(f"Copertura {s_} non letta: {ex}")
+        for v in P.leggi_righe(os.environ.get("PORTAFOGLIO", "")):
+            try:
+                r = P.risolvi(v)
+                if r:
+                    x = P.analisi(r["simbolo"], ind, A, r["serie"], dict(r["meta"], nome=v["nome"] or r["meta"].get("nome")))
+                    x["temi"] = P.temi(f"{v['nome']} {r['meta'].get('nome', '')}")
+                    pf.append(x)
+            except Exception:  # noqa: BLE001  (niente nomi nei log: il repository e i suoi log sono pubblici)
+                print("Un titolo del portafoglio non e' stato analizzato")
+    regole = AV.leggi_regole(os.environ.get("REGOLE", ""))
+    righe = []
+    for k in teatri:
+        info = g["teatri"][k]
+        notizie = AV.notizie_teatro(feed, k)
+        pub = AV.testo_pubblico(k, info, notizie, cop)
+        avvisa_github(f"Allerta {k}", pub)
+        priv = AV.testo_personale(k, pf, regole)
+        telegram(pub + ("\n\n" + priv if priv else ""))
+        righe.append(dict(ora=datetime.now(timezone.utc).isoformat(timespec="minutes"), teatro=k, z=round(info["z"], 2),
+                          notizie=info["n"], principali=" | ".join(n_["titolo"][:120] for n_ in notizie),
+                          link=" ".join(n_["url"] for n_ in notizie)))
+        registra(f"ALLERTA {k}", g, [], [])
+    vecchie = pd.read_csv(ALLERTE_TEATRI_CSV) if ALLERTE_TEATRI_CSV.exists() else pd.DataFrame()
+    pd.concat([vecchie, pd.DataFrame(righe)], ignore_index=True).tail(500).to_csv(ALLERTE_TEATRI_CSV, index=False)
+    return teatri
+
+
 def sezione_dichiarazioni(dich: dict) -> str:
     r = dich.get("rilevanti_24h") or []
     if not r:
@@ -1504,6 +1563,12 @@ def main() -> None:
             S.update(pressioni=pres, regime=reg, qualita=qualita(g, q, lente, inizio_ciclo, modo), corridoi=cor,
                      dichiarazioni=dich)
             (DIR / "stato.json").write_text(json.dumps(S, default=str, indent=1))
+            try:
+                nuove_allerte = allerte_teatri(g)
+                if nuove_allerte:
+                    print("Allerte per teatro:", ", ".join(nuove_allerte))
+            except Exception as ex:  # noqa: BLE001
+                print("Allerte per teatro non inviate:", ex)
             print(f"{datetime.now():%H:%M:%S}  {stato:22s} indice {g['indice']:+.2f}  composito {comp['valore']:+.2f}  canale {g['canale']:10s} "
                   f"mercati letti {len(q)}/{len(MERCATI)}")
             if stato != stato_prec:

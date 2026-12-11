@@ -40,6 +40,9 @@ jobs:
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # facoltativi, privati: titoli e regole personali, usati solo nei messaggi Telegram
+          PORTAFOGLIO: ${{ secrets.PORTAFOGLIO }}
+          REGOLE: ${{ secrets.REGOLE }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python gdelt_realtime.py --cloud
       - name: Pubblica i dati nel ramo dati
