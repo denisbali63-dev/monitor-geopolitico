@@ -115,8 +115,11 @@ def costruisci_indice(s: pd.DataFrame) -> pd.DataFrame:
 # Mercati giornalieri
 # --------------------------------------------------------------------------
 def chiusure(sym: str) -> pd.Series:
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?interval=1d&range=max"
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?interval=1d&period1=0&period2=9999999999"
     r = json.loads(_get(url, timeout=30))["chart"]["result"][0]
+    # con range=max Yahoo passa a barre trimestrali: si chiede l'intervallo per date e si controlla che sia giornaliero
+    if r["meta"].get("dataGranularity", "1d") != "1d":
+        raise ValueError(f"serie non giornaliera ({r['meta'].get('dataGranularity')})")
     # giorno di borsa nel fuso della borsa, con l'ora legale di quel giorno: gmtoffset e' quello di OGGI e spostava di un
     # giorno le barre dei future (timestamp alle 4:00 UTC = mezzanotte di New York in ora legale)
     tz = r["meta"].get("exchangeTimezoneName") or "UTC"

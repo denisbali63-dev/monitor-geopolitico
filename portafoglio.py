@@ -24,7 +24,7 @@ from gdelt_realtime import TEATRI, _get
 from storico import SCENARI, allerte, rendimenti, welch_t
 
 URL_CERCA = "https://query1.finance.yahoo.com/v1/finance/search?q={q}&quotesCount=6&newsCount=0"
-URL_SERIE = "https://query1.finance.yahoo.com/v8/finance/chart/{s}?interval=1d&range=max"
+URL_SERIE = "https://query1.finance.yahoo.com/v8/finance/chart/{s}?interval=1d&period1=0&period2=9999999999"
 
 # parole nel nome -> (teatro o "tutti i teatri", motivo). Descrizione qualitativa del canale, non una stima.
 TEMI = [
@@ -159,6 +159,8 @@ def serie_portafoglio(serie_: dict[str, pd.Series], pesi: dict[str, float]) -> p
 def serie(sym: str) -> tuple[pd.Series, dict]:
     r = json.loads(_get(URL_SERIE.format(s=urllib.parse.quote(sym)), timeout=30))["chart"]["result"][0]
     m = r["meta"]
+    if m.get("dataGranularity", "1d") != "1d":  # con range=max Yahoo passa a barre trimestrali
+        raise ValueError(f"serie non giornaliera ({m.get('dataGranularity')})")
     tz = m.get("exchangeTimezoneName") or "UTC"  # giorno di borsa nel fuso della borsa (vedi storico.chiusure)
     idx = pd.to_datetime(np.array(r["timestamp"]), unit="s", utc=True).tz_convert(tz).tz_localize(None).normalize()
     c = pd.Series(r["indicators"]["quote"][0]["close"], index=idx, dtype=float).dropna()
