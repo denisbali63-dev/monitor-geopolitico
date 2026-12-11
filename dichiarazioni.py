@@ -1,0 +1,336 @@
+"""
+DICHIARAZIONI FINANZIARIE IN TEMPO REALE
+=========================================================================
+Legge ogni 15 minuti, da fonti ufficiali e gratuite, i comunicati e i discorsi che muovono i mercati:
+
+- banche centrali: Federal Reserve, BCE, Bank of England, Bank of Japan e i discorsi di tutti i banchieri centrali
+  raccolti dalla BIS (feed RSS ufficiali);
+- sanzioni e misure economiche: Tesoro USA (comunicati, comprese le sanzioni OFAC), OFAC "recent actions",
+  Consiglio dell'UE (comunicati, comprese le sanzioni);
+- energia: comunicati dell'OPEC.
+
+Per ogni dichiarazione: tono con un dizionario di parole (restrittivo/espansivo per la politica monetaria,
+escalation/distensione per sanzioni e misure, piu'/meno offerta per l'OPEC), rilevanza, teatri di crisi e mercati
+collegati, e il movimento di quei mercati dopo la pubblicazione (dalle quotazioni salvate ogni 15 minuti).
+
+Limiti dichiarati: il tono si basa su titolo e sommario, non sul testo completo, e su un elenco di parole: e' una prima
+lettura, non un'analisi; OFAC, Tesoro e OPEC non hanno un feed RSS e si leggono dalla pagina web (se cambia la pagina,
+la fonte risulta "non letta" nella qualita' dei dati); il movimento dei mercati dopo una dichiarazione non dice che
+sia stata la dichiarazione a causarlo. Non e' consulenza finanziaria.
+"""
+from __future__ import annotations
+
+import hashlib
+import html
+import json
+import re
+import urllib.request
+import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+
+import pandas as pd
+
+UA = {"User-Agent": "Mozilla/5.0 (compatible; monitor-geopolitico/1.0; +https://github.com)"}
+
+# tipo: rss (RSS 1.0/2.0 o Atom) oppure html (link estratti dalla pagina con un'espressione regolare)
+FONTI = [
+    dict(id="fed_comunicati", ente="Federal Reserve", tipo="rss", ambito="monetaria", area="USA",
+         url="https://www.federalreserve.gov/feeds/press_all.xml"),
+    dict(id="fed_discorsi", ente="Federal Reserve", tipo="rss", ambito="monetaria", area="USA",
+         url="https://www.federalreserve.gov/feeds/speeches_and_testimony.xml"),
+    dict(id="bce", ente="BCE", tipo="rss", ambito="monetaria", area="Eurozona",
+         url="https://www.ecb.europa.eu/rss/press.xml"),
+    dict(id="boe_notizie", ente="Bank of England", tipo="rss", ambito="monetaria", area="Regno Unito",
+         url="https://www.bankofengland.co.uk/rss/news"),
+    dict(id="boe_discorsi", ente="Bank of England", tipo="rss", ambito="monetaria", area="Regno Unito",
+         url="https://www.bankofengland.co.uk/rss/speeches"),
+    dict(id="boj", ente="Bank of Japan", tipo="rss", ambito="monetaria", area="Giappone",
+         url="https://www.boj.or.jp/en/rss/whatsnew.xml"),
+    dict(id="bis_discorsi", ente="BIS (banchieri centrali)", tipo="rss", ambito="monetaria", area="Mondo",
+         url="https://www.bis.org/doclist/cbspeeches.rss"),
+    dict(id="tesoro_usa", ente="Tesoro USA", tipo="html", ambito="sanzioni", area="USA",
+         url="https://home.treasury.gov/news/press-releases", base="https://home.treasury.gov",
+         regex=r'href="(/news/press-releases/[a-z]{2}\d+)"[^>]*>(.*?)</a>'),
+    dict(id="ofac", ente="OFAC", tipo="html", ambito="sanzioni", area="USA",
+         url="https://ofac.treasury.gov/recent-actions", base="https://ofac.treasury.gov",
+         regex=r'href="(/recent-actions/(\d{8})[^"]*)"[^>]*>(.*?)</a>'),
+    dict(id="consiglio_ue", ente="Consiglio UE", tipo="rss", ambito="sanzioni", area="UE",
+         url="https://www.consilium.europa.eu/en/rss/pressreleases.ashx"),
+    dict(id="opec", ente="OPEC", tipo="html", ambito="energia", area="Mondo",
+         url="https://www.opec.org/press-releases.html", base="https://www.opec.org",
+         regex=r'href="((?:https://www\.opec\.org)?/?pr-detail/\d+-(\d{1,2}-[a-z]+-\d{4})\.html)"[^>]*>(.*?)</a>'),
+]
+
+# --------------------------------------------------------------------------
+# Dizionari (frasi in minuscolo; si cercano in titolo + sommario)
+# --------------------------------------------------------------------------
+FALCHI = ("raise the target range", "raises the target range", "rate hike", "raise interest rates", "raises interest rates",
+          "increase the policy rate", "increases the policy rate", "bank rate increased", "rate increase", "tighten",
+          "restrictive", "upside risks to inflation", "inflation remains elevated", "inflation remains high",
+          "higher for longer", "raise rates", "hikes")
+COLOMBE = ("lower the target range", "lowers the target range", "rate cut", "cut interest rates", "cuts interest rates",
+           "reduce the policy rate", "reduces the policy rate", "lower the policy rate", "bank rate reduced",
+           "rate reduction", "easing", "accommodative", "downside risks", "support the economy", "lower interest rates",
+           "cut rates", "cuts rates")
+FERMI = ("maintain the target range", "maintains the target range", "bank rate maintained", "unchanged", "keeps rates",
+         "leave interest rates", "holds rates", "on hold")
+ESCALATION = ("sanction", "designat", "imposes", "impose ", "export control", "restrict", " ban ", "bans ", "prohibit",
+              "freez", "tariff", "penalt", "blocks", "crack down", "disrupt", "targets", "counter terrorism", "missile",
+              "attack", "military")
+DISTENSIONE = ("lift", "remov", "delist", "general license", "waive", "eases", "easing of", "relief", "ceasefire",
+               "agreement", "unfreez", "rescind", "terminat", "peace", "de-escalat")
+PIU_OFFERTA = ("increase production", "raise production", "boost output", "production increase", "upward adjustment",
+               "increase output", "raise output")
+MENO_OFFERTA = ("cut production", "production cut", "reduce production", "reduce output", "output cut",
+                "voluntary cut", "downward adjustment")
+DECISIONI = ("fomc statement", "monetary policy decision", "monetary policy decisions", "bank rate", "statement on monetary policy",
+             "policy rate", "interest rate decision", "monetary policy statement", "monetary policy summary",
+             "changes in the policy", "federal funds rate", "ministerial meeting", "opec+ meeting", "production adjustment")
+VERTICI = ("warsh", "powell", "jefferson", "lagarde", "lane", "schnabel", "bailey", "ueda", "himino", "uchida",
+           "bessent", "governing council", "minutes of the federal open market", "account of the monetary policy")
+
+# paesi e mercati collegati alle misure (in aggiunta ai teatri di gdelt_realtime.TEATRI)
+PAESI_MERCATI = {
+    "russia": ["TTF=F", "BZ=F", "ZW=F", "^STOXX50E"], "iran": ["BZ=F", "^OVX", "GC=F"], "venezuela": ["CL=F", "BZ=F"],
+    "china": ["FXI", "^HSI", "HG=F", "USDCNY=X"], "chinese": ["FXI", "^HSI", "HG=F", "USDCNY=X"],
+    "north korea": ["^KS11"], "dprk": ["^KS11"], "syria": ["BZ=F"], "houthi": ["BZ=F", "MAERSK-B.CO", "ZIM"],
+    "belarus": ["^STOXX50E"], "cuba": [], "hong kong": ["^HSI"], "israel": ["TA35.TA", "BZ=F"],
+}
+MERCATI_ENTE = {
+    "Federal Reserve": ["^TNX", "^GSPC", "EURUSD=X", "GC=F"], "BCE": ["EURUSD=X", "^STOXX50E", "FTSEMIB.MI"],
+    "Bank of England": ["^FTSE"], "Bank of Japan": ["JPY=X", "^N225"], "OPEC": ["BZ=F", "CL=F", "XLE", "^OVX"],
+}
+# discorsi raccolti dalla BIS: la banca si riconosce dal sommario
+BANCHE_BIS = {"federal reserve": "Federal Reserve", "european central bank": "BCE", "ecb": "BCE",
+              "bank of japan": "Bank of Japan", "bank of england": "Bank of England", "bundesbank": "BCE",
+              "bank of france": "BCE", "bank of italy": "BCE", "banca d'italia": "BCE", "bank of spain": "BCE"}
+
+
+def _get(url: str, timeout: int = 25) -> bytes:
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+        return r.read()
+
+
+def _pulisci(s: str | None) -> str:
+    s = html.unescape(re.sub(r"<[^>]+>", " ", s or ""))
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _data(s: str | None) -> datetime | None:
+    if not s:
+        return None
+    s = s.strip()
+    try:
+        d = parsedate_to_datetime(s)
+    except (TypeError, ValueError, IndexError):
+        try:
+            d = pd.Timestamp(s).to_pydatetime()
+        except (ValueError, TypeError):
+            return None
+    if d is None:
+        return None
+    return d.replace(tzinfo=timezone.utc) if d.tzinfo is None else d.astimezone(timezone.utc)
+
+
+def _locale(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1].lower()
+
+
+def leggi_rss(testo: bytes) -> list[dict]:
+    """RSS 2.0, RSS 1.0 (RDF, BIS e BoJ) e Atom, senza badare ai namespace."""
+    root = ET.fromstring(testo)
+    out = []
+    for el in root.iter():
+        if _locale(el.tag) not in ("item", "entry"):
+            continue
+        d: dict = {"categorie": []}
+        for c in el:
+            t = _locale(c.tag)
+            if t == "title":
+                d["titolo"] = _pulisci(c.text)
+            elif t == "link":
+                d["link"] = (c.text or "").strip() or c.attrib.get("href", "")
+            elif t in ("pubdate", "date", "updated", "published", "issued") and not d.get("data"):
+                d["data"] = _data(c.text)
+            elif t in ("description", "summary", "content") and not d.get("sommario"):
+                d["sommario"] = _pulisci(c.text)[:400]
+            elif t == "category":
+                d["categorie"].append(_pulisci(c.text))
+        if not d.get("link"):
+            d["link"] = el.attrib.get("{http://www.w3.org/1999/02/22-rdf-syntax-ns#}about", "")
+        if d.get("titolo") and d.get("link"):
+            out.append(d)
+    return out
+
+
+def leggi_html(testo: bytes, f: dict) -> list[dict]:
+    pagina = testo.decode("utf-8", "replace")
+    out, visti = [], set()
+    for m in re.finditer(f["regex"], pagina, flags=re.I | re.S):
+        href, titolo = m.group(1), _pulisci(m.group(m.lastindex))
+        if len(titolo) < 15 or href in visti:  # salta link di menu e "Read more"
+            continue
+        visti.add(href)
+        link = href if href.startswith("http") else f["base"] + "/" + href.lstrip("/")
+        data = None
+        if m.lastindex and m.lastindex >= 3:
+            g2 = m.group(2)
+            for fmt in ("%Y%m%d", "%d-%B-%Y", "%d-%b-%Y"):
+                try:
+                    data = datetime.strptime(g2, fmt).replace(tzinfo=timezone.utc)
+                    break
+                except ValueError:
+                    continue
+        out.append(dict(titolo=titolo, link=link, data=data, sommario="", categorie=[]))
+    return out[:40]
+
+
+def _trova(testo: str, parole) -> list[str]:
+    return [p for p in parole if p in testo]
+
+
+def classifica(d: dict, f: dict, teatri: dict) -> dict:
+    """Tono, rilevanza, teatri e mercati collegati di una dichiarazione."""
+    testo = " " + (d.get("titolo", "") + " " + d.get("sommario", "") + " " + " ".join(d.get("categorie", []))).lower() + " "
+    ente = f["ente"]
+    if f["id"] == "bis_discorsi":  # la BIS raccoglie i discorsi di tutte le banche centrali
+        ente = next((v for k, v in BANCHE_BIS.items() if k in testo), ente)
+    if f["ambito"] == "monetaria":
+        fa, co, fe = _trova(testo, FALCHI), _trova(testo, COLOMBE), _trova(testo, FERMI)
+        tono = "restrittivo" if len(fa) > len(co) else "espansivo" if len(co) > len(fa) else "fermo" if fe else "n.d."
+        parole = fa + co + fe
+    elif f["ambito"] == "energia":
+        pi, me = _trova(testo, PIU_OFFERTA), _trova(testo, MENO_OFFERTA)
+        tono = "piu' offerta" if len(pi) > len(me) else "meno offerta" if len(me) > len(pi) else "n.d."
+        parole = pi + me
+    else:
+        es, di = _trova(testo, ESCALATION), _trova(testo, DISTENSIONE)
+        tono = "escalation" if len(es) > len(di) else "distensione" if len(di) > len(es) else "n.d."
+        parole = es + di
+    tea = [k for k, t in teatri.items() if any(p in testo for p in t["parole"])]
+    paesi = [p for p in PAESI_MERCATI if p in testo]
+    merc: list[str] = list(MERCATI_ENTE.get(ente, []))
+    for t in tea:
+        merc += teatri[t]["mercati"][:3]
+    for p in paesi:
+        merc += PAESI_MERCATI[p]
+    merc = list(dict.fromkeys(merc))[:6]
+    decisione = bool(_trova(testo, DECISIONI))
+    if decisione or (f["ambito"] == "sanzioni" and tono != "n.d." and (tea or paesi)):
+        ril = "alta"
+    elif _trova(testo, VERTICI) or (f["ambito"] == "sanzioni" and tono != "n.d."):
+        ril = "media"
+    else:
+        ril = "bassa"
+    return dict(ente=ente, tono=tono, parole_chiave=", ".join(parole[:4]), rilevanza=ril, decisione=decisione,
+                teatri="; ".join(tea), paesi=", ".join(paesi), mercati=" ".join(merc))
+
+
+def _una_fonte(f: dict) -> tuple[dict, list[dict], str | None]:
+    try:
+        b = _get(f["url"])
+        el = leggi_rss(b) if f["tipo"] == "rss" else leggi_html(b, f)
+        return f, el, None if el else "nessuna voce trovata"
+    except Exception as ex:  # noqa: BLE001
+        return f, [], str(ex)[:120]
+
+
+def aggiorna(path: Path, teatri: dict, giorni: int = 30, fonti: list[dict] | None = None) -> tuple[pd.DataFrame, list[dict], dict]:
+    """Legge tutte le fonti, aggiunge le voci nuove al file e restituisce (tutte, nuove, stato delle fonti).
+    'visto' e' il momento in cui il monitor ha visto la voce per la prima volta: per le fonti senza ora di
+    pubblicazione e' l'ora di riferimento."""
+    adesso = datetime.now(timezone.utc)
+    vecchio = pd.read_csv(path) if path.exists() else pd.DataFrame()
+    noti = set(vecchio["id"]) if not vecchio.empty else set()
+    primo_giro = vecchio.empty
+    righe, stato = [], {}
+    with ThreadPoolExecutor(6) as ex:
+        for f, el, err in ex.map(_una_fonte, fonti or FONTI):
+            stato[f["id"]] = dict(ente=f["ente"], url=f["url"], voci=len(el), errore=err, ora=adesso.isoformat(timespec="minutes"))
+            for d in el:
+                i = hashlib.sha1(d["link"].encode()).hexdigest()[:16]
+                if i in noti:
+                    continue
+                noti.add(i)
+                pub = d.get("data")
+                # data solo giorno (OFAC, OPEC, BIS) o mancante: si usa l'ora in cui e' stata vista, se e' dello stesso giorno
+                if pub is None or (pub.hour == 0 and pub.minute == 0 and pub.date() == adesso.date()):
+                    pub_eff = adesso if pub is None or not primo_giro else pub
+                else:
+                    pub_eff = pub
+                c = classifica(d, f, teatri)
+                righe.append(dict(id=i, fonte=f["id"], ambito=f["ambito"], area=f["area"], titolo=d["titolo"][:300],
+                                  link=d["link"], sommario=d.get("sommario", "")[:300],
+                                  pubblicato=pub_eff.isoformat(timespec="minutes"), solo_giorno=pub is None or
+                                  (pub.hour == 0 and pub.minute == 0), visto=adesso.isoformat(timespec="minutes"),
+                                  nuovo=not primo_giro, **c))
+    nuove = pd.DataFrame(righe)
+    tutte = pd.concat([vecchio, nuove], ignore_index=True)
+    if not tutte.empty:
+        lim = (adesso - timedelta(days=giorni)).isoformat(timespec="minutes")
+        tutte = tutte[tutte["pubblicato"] >= lim].sort_values("pubblicato", ascending=False).head(2000)
+        tutte.to_csv(path, index=False)
+    # da segnalare: solo voci nuove (non al primo giro), recenti e rilevanti
+    lim2 = (adesso - timedelta(hours=6)).isoformat(timespec="minutes")
+    da_segnalare = [r for r in righe if r["nuovo"] and r["rilevanza"] == "alta" and r["pubblicato"] >= lim2]
+    return tutte, da_segnalare, stato
+
+
+def reazioni(D: pd.DataFrame, merc_st: pd.DataFrame, nomi: dict, giorni: int = 7) -> pd.DataFrame:
+    """Movimento dei mercati collegati dopo la pubblicazione: dall'ultima quotazione salvata prima della
+    dichiarazione alla prima almeno 60 minuti dopo ('dopo 1 ora') e all'ultima disponibile ('da allora').
+    Le quotazioni sono salvate ogni 15 minuti e Yahoo ha circa 15 minuti di ritardo; un mercato chiuso non si muove."""
+    if D.empty or merc_st.empty:
+        return D
+    D = D.copy()
+    m = merc_st.copy()
+    m["t"] = pd.to_datetime(m["ora"], utc=True)
+    piv = m.pivot_table(index="t", columns="simbolo", values="prezzo").sort_index().ffill()
+    lim = datetime.now(timezone.utc) - timedelta(days=giorni)
+    r1, ra = [], []
+    for _, r in D.iterrows():
+        t0 = pd.Timestamp(r["pubblicato"])
+        t0 = t0.tz_localize("UTC") if t0.tzinfo is None else t0
+        sims = [s for s in str(r.get("mercati") or "").split() if s in piv.columns][:4]
+        # data senza ora e voce gia' presente al primo giro: l'ora vera non si conosce, niente reazione
+        senza_ora = str(r.get("solo_giorno")).lower() == "true" and str(r.get("nuovo")).lower() != "true"
+        if t0 < lim or not sims or senza_ora:
+            r1.append("")
+            ra.append("")
+            continue
+        prima = piv[piv.index <= t0]
+        dopo = piv[piv.index >= t0 + pd.Timedelta(minutes=60)]
+        if prima.empty or (t0 - prima.index[-1]) > pd.Timedelta(minutes=45):
+            r1.append("")
+            ra.append("")
+            continue
+        p0 = prima.iloc[-1]
+
+        def var(riga) -> str:
+            out = []
+            for s_ in sims:
+                a, b = p0.get(s_), riga.get(s_)
+                if pd.isna(a) or pd.isna(b) or a == 0:
+                    continue
+                v = (b - a) if s_ == "^TNX" else (b / a - 1) * 100
+                out.append(f"{nomi.get(s_, s_)} {v:+.2f}{' punti' if s_ == '^TNX' else '%'}")
+            return ", ".join(out)
+
+        r1.append(var(dopo.iloc[0]) if not dopo.empty else "")
+        ra.append(var(piv.iloc[-1]) if piv.index[-1] >= t0 + pd.Timedelta(minutes=15) else "")
+    D["dopo_1_ora"] = r1
+    D["da_allora"] = ra
+    return D
+
+
+def testo_avviso(r: dict, nomi: dict | None = None) -> str:
+    merc = ", ".join((nomi or {}).get(x, x) for x in str(r.get("mercati") or "").split())
+    return (f"{r['ente']}: {r['titolo'][:160]}\ntono {r['tono']}" + (f", teatri: {r['teatri']}" if r.get("teatri") else "")
+            + (f", mercati collegati: {merc}" if merc else "") + f"\n{r['link']}")
+
+
+def stato_fonti_json(stato: dict) -> str:
+    return json.dumps(stato, indent=1)

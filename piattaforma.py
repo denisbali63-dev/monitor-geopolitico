@@ -281,7 +281,8 @@ def scenari_e_perdite(A: dict) -> None:
             st.error("Il file deve avere le colonne teatro, linea, esposizione (teatro come nella barra laterale).")
 
 
-def qualita_tab(Q: dict, ritardo: float) -> None:
+def qualita_tab(Q: dict, ritardo: float, DQ: dict | None = None) -> None:
+    DQ = DQ or {}
     if not Q:
         st.info("La pagina si riempie dal prossimo ciclo del monitor aggiornato.")
         return
@@ -301,6 +302,9 @@ def qualita_tab(Q: dict, ritardo: float) -> None:
          + (f"; errore: {Q['gpr_errore']}" if Q.get("gpr_errore") else "")),
         ("Storico VIX per il composito", ok(Q.get("vix_storico")), "presente" if Q.get("vix_storico") else str(Q.get("vix_errore"))),
         ("Feed delle notizie", ok((Q.get("notizie_nel_feed") or 0) > 0), f"{Q.get('notizie_nel_feed')} notizie nelle ultime 24 ore"),
+        ("Dichiarazioni finanziarie", ok(DQ.get("fonti_lette") == DQ.get("fonti_totali") and DQ.get("fonti_totali")),
+         f"{DQ.get('fonti_lette', 0)} fonti lette su {DQ.get('fonti_totali', 0)}"
+         + (f"; non lette: {', '.join(DQ['fonti_non_lette'])}" if DQ.get("fonti_non_lette") else "")),
         ("Ciclo del monitor", ok((Q.get("durata_ciclo_s") or 0) < 600),
          f"ultimo alle {Q.get('ora_ciclo', '')[11:16]} UTC, durata {Q.get('durata_ciclo_s')} s, versione {Q.get('versione')}"),
     ]
@@ -495,6 +499,204 @@ def esposizione_portafoglio(feed: pd.DataFrame, A: dict) -> None:
                "delle ultime 24 ore hanno rischio 0.")
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Dichiarazioni finanziarie (dichiarazioni.py)
+# ---------------------------------------------------------------------------------------------------------------------
+def dichiarazioni_tab(TEA_nome: str | None) -> None:
+    D = csv("dichiarazioni.csv")
+    fb = leggi("dichiarazioni_fonti.json")
+    fonti = json.loads(fb) if fb else {}
+    if D.empty:
+        st.info("Il flusso delle dichiarazioni si riempie dal prossimo ciclo del monitor (ogni 15 minuti).")
+        return
+    for c_ in ("teatri", "mercati", "dopo_1_ora", "da_allora", "parole_chiave", "sommario"):
+        D[c_] = D[c_].fillna("").astype(str) if c_ in D else ""
+    D["ora"] = pd.to_datetime(D["pubblicato"], utc=True, format="ISO8601").dt.tz_convert(None)
+    lim = pd.Timestamp.now(tz="UTC").tz_convert(None) - pd.Timedelta(hours=24)
+    c = st.columns(4)
+    c[0].metric("Dichiarazioni nelle ultime 24 ore", int((D["ora"] >= lim).sum()))
+    c[1].metric("Rilevanti (alta) nelle 24 ore", int(((D["ora"] >= lim) & (D["rilevanza"] == "alta")).sum()))
+    c[2].metric("Decisioni nei 30 giorni", int(D["decisione"].astype(str).str.lower().eq("true").sum()),
+                help="decisioni sui tassi e riunioni OPEC: queste arrivano anche come allerta")
+    if fonti:
+        c[3].metric("Fonti lette", f"{sum(v.get('errore') is None for v in fonti.values())} su {len(fonti)}")
+    f1, f2, f3, f4 = st.columns(4)
+    amb = f1.multiselect("Ambito", ["monetaria", "sanzioni", "energia"])
+    ent = f2.multiselect("Ente", sorted(D["ente"].dropna().unique()))
+    ril = f3.multiselect("Rilevanza", ["alta", "media", "bassa"], default=["alta", "media"])
+    ton = f4.multiselect("Tono", sorted(D["tono"].dropna().unique()))
+    cerca_ = st.text_input("Cerca nel titolo", key="dich_cerca")
+    m = pd.Series(True, index=D.index)
+    if amb:
+        m &= D["ambito"].isin(amb)
+    if ent:
+        m &= D["ente"].isin(ent)
+    if ril:
+        m &= D["rilevanza"].isin(ril)
+    if ton:
+        m &= D["tono"].isin(ton)
+    if cerca_:
+        m &= D["titolo"].str.contains(cerca_, case=False, regex=False)
+    if TEA_nome:
+        m &= D["teatri"].str.contains(TEA_nome, regex=False) | D["ambito"].eq("monetaria")
+    V = D[m].sort_values("ora", ascending=False).copy()
+    V["mercati"] = V["mercati"].apply(lambda s: ", ".join(MERCATI.get(x, x) for x in s.split()))
+    st.caption(f"{len(V)} dichiarazioni su {len(D)} negli ultimi 30 giorni")
+    st.dataframe(V[["ora", "ente", "titolo", "tono", "rilevanza", "teatri", "mercati", "dopo_1_ora", "da_allora", "link"]],
+                 width="stretch", hide_index=True, height=520,
+                 column_config={"link": st.column_config.LinkColumn("fonte", display_text="apri"),
+                                "ora": st.column_config.DatetimeColumn("ora (UTC)", format="DD/MM HH:mm"),
+                                "dopo_1_ora": st.column_config.TextColumn("mercati dopo 1 ora"),
+                                "da_allora": st.column_config.TextColumn("mercati da allora")})
+    st.caption("Fonti ufficiali: Federal Reserve, BCE, Bank of England, Bank of Japan, discorsi dei banchieri centrali "
+               "raccolti dalla BIS, Tesoro USA e OFAC (anche le sanzioni), Consiglio dell'UE, OPEC. Il tono viene da un elenco "
+               "di parole su titolo e sommario: e' una prima lettura, non un'analisi del testo. Per OFAC, OPEC e i discorsi "
+               "BIS c'e' solo la data: l'ora e' quella in cui il monitor li ha visti. Il movimento dei mercati dopo una "
+               "dichiarazione non dimostra che l'abbia causato lei.")
+    if fonti:
+        with st.expander("Stato delle fonti"):
+            st.dataframe(pd.DataFrame([dict(fonte=k, ente=v.get("ente"), voci=v.get("voci"), errore=v.get("errore") or "",
+                                            url=v.get("url")) for k, v in fonti.items()]), width="stretch", hide_index=True)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Portafoglio: esposizione geopolitica e comportamento storico (portafoglio.py). Nessun consiglio di acquisto o vendita.
+# ---------------------------------------------------------------------------------------------------------------------
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def _risolvi(testo: str) -> dict | None:
+    import portafoglio as P
+    t = testo.strip()
+    if t and " " not in t and len(t) <= 12:
+        try:
+            c, meta = P.serie(t.upper())
+            if len(c) > 20:
+                return dict(simbolo=t.upper(), nome=meta.get("nome"), borsa=meta.get("borsa"), dal=meta.get("primo_giorno"))
+        except Exception:  # noqa: BLE001
+            pass
+    try:
+        r = P.cerca(t)
+    except Exception:  # noqa: BLE001
+        return None
+    return dict(simbolo=r[0]["simbolo"], nome=r[0]["nome"], borsa=r[0]["borsa"], dal=None) if r else None
+
+
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def _analisi(sym: str, ind: pd.DataFrame, A: pd.DataFrame) -> dict | None:
+    import portafoglio as P
+    try:
+        return P.analisi(sym, ind, A)
+    except Exception as ex:  # noqa: BLE001
+        return dict(simbolo=sym, errore=str(ex)[:150])
+
+
+def _f(v, d=2, pct=True) -> str:
+    return "n.d." if v is None or (isinstance(v, float) and np.isnan(v)) else f"{v:+.{d}f}{'%' if pct else ''}"
+
+
+def tabella_sintesi(R: list[dict]) -> pd.DataFrame:
+    righe = []
+    for r in R:
+        if r.get("errore"):
+            continue
+        a1, a5 = r["allerte_globali"]["reazione_1"], r["allerte_globali"]["reazione_5"]
+        o5 = r["allerte_globali"]["operativa_5"]
+        sc = r.get("scenari") or {}
+        peggio = min(sc.items(), key=lambda kv: kv[1]["minimo"]) if sc else None
+        righe.append({"titolo": r.get("etichetta") or r.get("nome"), "simbolo": r["simbolo"],
+                      "temi (dal nome)": "; ".join(sorted({t["teatro"] for t in r.get("temi", [])})) or "nessuno riconosciuto",
+                      "allerte (n)": a1["n"],
+                      "giorno di allerta": _f(a1["media_allerte"]), "giorno normale": _f(a1["media_normale"]),
+                      "t (1 seduta)": None if a1["t"] is None else round(a1["t"], 2),
+                      "5 sedute, allerta": _f(a5["media_allerte"]), "t (5 sedute)": None if a5["t"] is None else round(a5["t"], 2),
+                      "5 sedute dal giorno dopo, t": None if o5["t"] is None else round(o5["t"], 2),
+                      "scenario peggiore (minimo in 10 sedute)": f"{peggio[1]['minimo']:+.1f}% ({peggio[0]})" if peggio else "n.d."})
+    return pd.DataFrame(righe)
+
+
+def portafoglio_tab(TEA_nome: str | None) -> None:
+    st.warning("**Strumento informativo.** Mostra a quali tensioni geopolitiche sono esposti i titoli e come si sono mossi "
+               "nei dati passati. Non dice cosa comprare o vendere e non e' consulenza finanziaria: le decisioni vanno prese "
+               "con un consulente abilitato, che conosca obiettivi, orizzonte e rischio sopportabile. Nel backtest, entrare "
+               "il giorno dopo un'allerta non ha dato vantaggi statisticamente significativi.")
+    bi, ba = leggi_storico("storico_indice.csv"), leggi_storico("backtest_allerte_storiche.csv")
+    if not bi:
+        st.info("Lo storico giornaliero non e' ancora disponibile (ramo `storico`).")
+        return
+    ind = pd.read_csv(io.BytesIO(bi))
+    A = pd.read_csv(io.BytesIO(ba)) if ba else pd.DataFrame()
+    testo = st.text_area("Titoli: simbolo Yahoo Finance (es. CSPX.L, IQQF.DE), ISIN o nome, uno per riga", height=150,
+                         key="pf_testo", placeholder="SPY\nIE00B4L5Y983\niShares MSCI Japan")
+    if st.button("Analizza", key="pf_vai"):
+        st.session_state["pf_righe"] = [x.strip() for x in testo.splitlines() if x.strip()][:25]
+    righe = st.session_state.get("pf_righe", [])
+    rb = leggi_storico("reazioni_temi.json")
+    rif = json.loads(rb).get("titoli", []) if rb else []
+    if righe:
+        with st.spinner("Leggo le serie storiche da Yahoo Finance..."):
+            ris = {t: _risolvi(t) for t in righe}
+            R = [_analisi(v["simbolo"], ind, A) for v in ris.values() if v]
+        st.dataframe(pd.DataFrame([dict(inserito=t, simbolo=(v or {}).get("simbolo", "non trovato"), nome=(v or {}).get("nome", ""),
+                                        borsa=(v or {}).get("borsa", "")) for t, v in ris.items()]),
+                     width="stretch", hide_index=True)
+        err = [r["simbolo"] for r in R if r and r.get("errore")]
+        if err:
+            st.caption("Serie non lette: " + ", ".join(err))
+        R = [r for r in R if r and not r.get("errore")]
+    else:
+        R = []
+        st.caption("Scrivi i titoli e premi Analizza. Sotto, intanto, alcuni titoli tematici di riferimento.")
+    mostra = R if R else rif
+    if not mostra:
+        return
+    st.subheader("Allerte globali del backtest: come si e' mosso ogni titolo" if R else "Titoli tematici di riferimento")
+    st.dataframe(tabella_sintesi(mostra), width="stretch", hide_index=True)
+    st.caption("Media dei rendimenti nei giorni di allerta (dalla chiusura prima del giorno di allerta) contro un giorno "
+               "qualsiasi degli stessi anni. Allerte fuori campione: soglia fissata solo con gli anni precedenti. Con t tra "
+               "-2 e +2 la differenza puo' essere solo caso. '5 sedute dal giorno dopo' = quello che avrebbe visto chi "
+               "entrava la mattina dopo l'allerta.")
+    # teatri
+    teatri = [k for k in TEATRI if any(k in r.get("teatri", {}) for r in mostra)]
+    if teatri:
+        st.subheader("Per teatro di crisi: 5 sedute dai giorni con il teatro sopra z = 2, differenza dal giorno normale")
+        Z = pd.DataFrame({k: [None if (x := r["teatri"].get(k, {}).get("reazione_5", {})).get("media_allerte") is None
+                              or x.get("media_normale") is None else x["media_allerte"] - x["media_normale"] for r in mostra]
+                          for k in teatri}, index=[r.get("etichetta") or r.get("nome") or r["simbolo"] for r in mostra])
+        T_ = pd.DataFrame({k: [r["teatri"].get(k, {}).get("reazione_5", {}).get("t") for r in mostra] for k in teatri}, index=Z.index)
+        N_ = pd.DataFrame({k: [r["teatri"].get(k, {}).get("reazione_5", {}).get("n") for r in mostra] for k in teatri}, index=Z.index)
+        testo_c = Z.round(2).astype(str) + "%<br>t " + T_.astype(float).round(1).astype(str) + ", n " + N_.astype(str)
+        fig = go.Figure(go.Heatmap(z=Z.values.astype(float), x=teatri, y=list(Z.index), text=testo_c.values, texttemplate="%{text}",
+                                   colorscale="RdBu", zmid=0, colorbar=dict(title="punti %")))
+        fig.update_layout(height=120 + 34 * len(Z), margin=dict(t=10, b=10))
+        st.plotly_chart(fig, width="stretch")
+        st.caption("Indice giornaliero GDELT dal 2022, giorni di allerta a distanza di almeno 5 giorni. Il colore e' la "
+                   "differenza media; contano solo le celle con |t| > 2 e un numero di allerte non troppo piccolo.")
+    # scenari
+    nomi_sc = list(dict.fromkeys(k for r in mostra for k in (r.get("scenari") or {})))
+    if nomi_sc:
+        st.subheader("Scenari storici: variazione nelle prime 10 sedute (minimo tra parentesi)")
+        st.dataframe(pd.DataFrame({k: [f"{x['sedute_10']:+.1f}% ({x['minimo']:+.1f}%)" if (x := (r.get("scenari") or {}).get(k)) else ""
+                                       for r in mostra] for k in nomi_sc},
+                                  index=[r.get("etichetta") or r.get("nome") or r["simbolo"] for r in mostra]), width="stretch")
+        st.caption("Dalla chiusura prima dell'evento. Un evento passato non si ripete uguale: serve a vedere la direzione e "
+                   "l'ordine di grandezza dei movimenti, non a prevederli.")
+    # temi e dichiarazioni collegate
+    with st.expander("Perche' questi temi (dal nome del titolo)"):
+        st.dataframe(pd.DataFrame([dict(titolo=r.get("etichetta") or r.get("nome"), teatro=t["teatro"], motivo=t["motivo"],
+                                        parola=t["parola"]) for r in mostra for t in r.get("temi", [])]),
+                     width="stretch", hide_index=True)
+    if R:
+        tea_pf = {t["teatro"] for r in R for t in r.get("temi", []) if t["teatro"] in TEATRI}
+        D = csv("dichiarazioni.csv")
+        if not D.empty and tea_pf:
+            D["teatri"] = D["teatri"].fillna("").astype(str)
+            sel = D[D["teatri"].apply(lambda s: any(t in s for t in tea_pf)) | D["decisione"].astype(str).str.lower().eq("true")]
+            if not sel.empty:
+                st.subheader("Dichiarazioni recenti che toccano i temi di questi titoli")
+                st.dataframe(sel.sort_values("pubblicato", ascending=False).head(20)[
+                    ["pubblicato", "ente", "titolo", "tono", "teatri", "link"]], width="stretch", hide_index=True,
+                    column_config={"link": st.column_config.LinkColumn("fonte", display_text="apri")})
+
+
 @st.fragment(run_every="5m")
 def pagina(teatro: str = "Tutti") -> None:
     raw = leggi("stato.json")
@@ -543,8 +745,13 @@ def pagina(teatro: str = "Tutti") -> None:
     c[3].metric("Notizie geopolitiche, ultima ora", f"{g.get('notizie_geo', 0)} su {g.get('notizie_tot', 0)}")
     c[4].metric("De-escalation", fmt(g.get("z_deesc")), help="tregue e negoziati tra Stati, z rispetto alla norma")
 
-    tabs = st.tabs(["Panorama", "Mappa", "Notizie", "Stretti e rotte", "Mercati", "Assicurazioni", "Previsioni e backtest",
-                    "Allerte", "Qualita' dei dati", "Metodo"])
+    tabs = st.tabs(["Panorama", "Mappa", "Notizie", "Dichiarazioni", "Stretti e rotte", "Mercati", "Assicurazioni",
+                    "Previsioni e backtest", "Portafoglio", "Allerte", "Qualita' dei dati", "Metodo"])
+    with tabs[3]:
+        dichiarazioni_tab(teatro if TEA else None)
+    with tabs[8]:
+        portafoglio_tab(teatro if TEA else None)
+    tabs = [tabs[i] for i in (0, 1, 2, 4, 5, 6, 7, 9, 10, 11)]  # le schede sotto mantengono la numerazione di prima
 
     # ---------------- Panorama
     with tabs[0]:
@@ -756,7 +963,7 @@ def pagina(teatro: str = "Tutti") -> None:
 
     # ---------------- Qualita' dei dati
     with tabs[8]:
-        qualita_tab(Q, ritardo)
+        qualita_tab(Q, ritardo, S.get("dichiarazioni"))
 
     # ---------------- Metodo
     with tabs[9]:
@@ -800,6 +1007,16 @@ capacita' container.
 **Previsioni e backtest.** Ogni mattina `storico.py` ricostruisce l'indice giornaliero dal 2022 con GDELT 1.0, verifica le
 allerte anno per anno (walk-forward) e stima la probabilita' di allerta a 1 e 7 giorni con una regressione logistica,
 verificata fuori campione (skill sul Brier, AUC, calibrazione). E' un indice giornaliero, diverso da quello a 15 minuti.
+
+**Dichiarazioni finanziarie.** Ogni 15 minuti il monitor legge i comunicati e i discorsi di Federal Reserve, BCE,
+Bank of England e Bank of Japan, i discorsi dei banchieri centrali raccolti dalla BIS, i comunicati del Tesoro USA e
+dell'OFAC (sanzioni), del Consiglio dell'UE e dell'OPEC. A ognuno assegna un tono (restrittivo o espansivo; escalation o
+distensione; piu' o meno offerta di petrolio) con un elenco di parole, i teatri e i mercati collegati, e misura come si
+sono mossi quei mercati un'ora dopo. Le decisioni sui tassi e le riunioni OPEC arrivano anche come allerta.
+
+**Portafoglio.** Per i titoli inseriti mostra i temi geopolitici (dal nome), il comportamento nei giorni di allerta del
+backtest, nei giorni di tensione di ogni teatro e negli scenari storici. E' uno strumento informativo: non dice cosa
+comprare o vendere.
 
 **Fonti.** GDELT 2.0 (eventi e GKG), Yahoo Finance (ritardo ~15 min, servizio non ufficiale), GPR giornaliero
 Caldara-Iacoviello, FRED, EIA per i flussi negli stretti.

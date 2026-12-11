@@ -423,6 +423,13 @@ def main() -> None:
                 mercati=movimenti_attesi(ind, rend))
     PREVISIONI_JSON.write_text(json.dumps(prev, indent=1, default=float))
     (DIR / "scenari.json").write_text(json.dumps(dict(creato=prev["creato"], scenari=scenari()), indent=1, default=float))
+    try:  # titoli tematici di riferimento per la scheda Portafoglio della piattaforma
+        from portafoglio import riferimento
+        rif = riferimento(ind[["data", "indice_live", "affidabile", *[f"z_{k}" for k in TEATRI]]], A)
+        (DIR / "reazioni_temi.json").write_text(json.dumps(dict(creato=prev["creato"], titoli=rif), indent=1, default=float))
+        print(f"Titoli tematici di riferimento: {len(rif)}")
+    except Exception as ex:  # noqa: BLE001
+        print("Titoli di riferimento non calcolati:", ex)
     g = prev["serie"][0]["orizzonti"]
     print("Previsione indice globale:", {k: round(v.get("probabilita", float("nan")), 3) for k, v in g.items()})
     print(f"Allerte nel backtest: {len(A)}")

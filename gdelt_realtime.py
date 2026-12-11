@@ -1110,6 +1110,7 @@ def scrivi_api(S: dict, prev: dict | None, docs: Path) -> None:
                  for x in S.get("mercati", []) if x["simbolo"] in PRINCIPALI},
         panieri={k: dict(var_giorno=v["var_giorno"], vs_mercato=v["relativo_giorno"]) for k, v in S.get("panieri", {}).items()},
         notizie=notizie,
+        dichiarazioni=S.get("dichiarazioni", {}).get("rilevanti_24h", []),
         avvertenze="Regole di lavoro trasparenti, non consulenza finanziaria. Probabilita' dall'indice giornaliero "
                    "GDELT 1.0, verificate fuori campione: vedi previsioni.json nel ramo storico.")
     api = docs / "api" / "v1"
@@ -1190,6 +1191,52 @@ fetch("../api/v1/segnali.json").then(r=>r.json()).then(s=>{
 </script></body></html>"""
 
 
+DICH_CSV = DIR / "dichiarazioni.csv"
+
+
+def aggiorna_dichiarazioni() -> dict:
+    """Dichiarazioni di banche centrali, Tesoro/OFAC, Consiglio UE e OPEC (dichiarazioni.py): aggiorna il file,
+    calcola il movimento dei mercati collegati, avvisa per le decisioni (tassi, riunioni OPEC) e restituisce il
+    riassunto per stato.json, l'API e il rapporto."""
+    import dichiarazioni as DC
+    try:
+        tutte, nuove, fonti = DC.aggiorna(DICH_CSV, TEATRI)
+    except Exception as ex:  # noqa: BLE001
+        print("Dichiarazioni non lette:", ex)
+        return dict(errore=str(ex)[:200])
+    if not tutte.empty and MERCATI_CSV.exists():
+        try:
+            tutte = DC.reazioni(tutte, pd.read_csv(MERCATI_CSV), MERCATI)
+            tutte.to_csv(DICH_CSV, index=False)
+        except Exception as ex:  # noqa: BLE001
+            print("Reazioni alle dichiarazioni non calcolate:", ex)
+    (DIR / "dichiarazioni_fonti.json").write_text(json.dumps(fonti, indent=1))
+    # decisioni (tassi, riunioni OPEC): avviso completo (issue GitHub e Telegram); le altre rilevanti solo su Telegram
+    for r in [r for r in nuove if r["decisione"]][:3]:
+        avvisa(f"Dichiarazione: {r['ente']}", DC.testo_avviso(r, MERCATI))
+    altre = [r for r in nuove if not r["decisione"]][:5]
+    if altre:
+        telegram("Dichiarazioni rilevanti\n" + "\n\n".join(DC.testo_avviso(r, MERCATI) for r in altre))
+    lim = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat(timespec="minutes")
+    d24 = tutte[tutte["pubblicato"] >= lim] if not tutte.empty else tutte
+    ril = d24[d24["rilevanza"].isin(["alta", "media"])].sort_values(["rilevanza", "pubblicato"], ascending=[True, False]) \
+        if not d24.empty else d24
+    campi = [c_ for c_ in ("pubblicato", "ente", "ambito", "titolo", "link", "tono", "rilevanza", "teatri", "mercati",
+                           "dopo_1_ora") if c_ in ril]
+    return dict(fonti_lette=sum(v["errore"] is None for v in fonti.values()), fonti_totali=len(fonti),
+                fonti_non_lette=[v["ente"] + " (" + k + ")" for k, v in fonti.items() if v["errore"]],
+                ultime_24h=int(len(d24)), rilevanti_24h=ril.head(10)[campi].fillna("").to_dict("records"))
+
+
+def sezione_dichiarazioni(dich: dict) -> str:
+    r = dich.get("rilevanti_24h") or []
+    if not r:
+        return ""
+    return "\nDichiarazioni rilevanti nelle ultime 24 ore:\n" + "\n".join(
+        f"- {x['ente']}: {x['titolo'][:140]} (tono {x['tono']}" + (f"; dopo 1 ora: {x['dopo_1_ora']}" if x.get("dopo_1_ora") else "")
+        + f") {x['link']}" for x in r[:6])
+
+
 def registra(stato: str, g: dict, conf: list[str], anom: list[str]) -> None:
     riga = pd.DataFrame([dict(ora=datetime.now(timezone.utc).isoformat(timespec="seconds"), stato=stato, slot=g["ts"],
                               indice=round(g["indice"], 2), canale=g["canale"], conferma="; ".join(conf),
@@ -1203,9 +1250,13 @@ def registra(stato: str, g: dict, conf: list[str], anom: list[str]) -> None:
 def avvisa(titolo: str, testo: str) -> None:
     notifica(titolo, testo)  # notifica macOS (ignorata su altri sistemi)
     avvisa_github(titolo, testo)
+    telegram(f"{titolo}\n{testo}")
+
+
+def telegram(testo: str) -> None:
     tok, chat = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     if tok and chat:
-        dati = urllib.parse.urlencode({"chat_id": chat, "text": f"{titolo}\n{testo}"}).encode()
+        dati = urllib.parse.urlencode({"chat_id": chat, "text": testo[:4000], "disable_web_page_preview": "true"}).encode()
         try:
             urllib.request.urlopen(f"https://api.telegram.org/bot{tok}/sendMessage", dati, timeout=20).read()
         except Exception as ex:  # noqa: BLE001
@@ -1287,6 +1338,7 @@ def main() -> None:
     ultima_notifica = datetime.min
     lente, t_lente = {}, datetime.min
     t_tutti = datetime.min
+    t_dich, dich = datetime.min, {}
     modo = "v6_" + ("leggero" if a.senza_gkg else "gkg") + "_" + a.definizione  # v3: nuove colonne (estremi, de-escalation)
     modo_f = DIR / "modo.txt"
     if modo_f.exists() and modo_f.read_text() != modo:  # cambiate le opzioni: la baseline va ricostruita
@@ -1314,6 +1366,8 @@ def main() -> None:
             pres = pressioni(g)
             cruscotto(g, q, stato, conf, anom, a.soglia, refresh=max(30, a.intervallo), comp=comp, ass=ass, pan=pan)
             salva_storia(g, comp, stato, q, pan=pan, pres=pres)
+            if a.cloud or datetime.now() - t_dich > timedelta(minutes=10):  # in locale ogni 10 minuti
+                dich, t_dich = aggiorna_dichiarazioni(), datetime.now()
             reg_prec = reg_f.read_text().strip() if reg_f.exists() else None
             reg = regime(reg_prec)
             if reg_prec is not None and reg["regime"] != reg_prec:
@@ -1321,7 +1375,7 @@ def main() -> None:
                        f"pressione 24 ore {fmt_z(g['pressione'])}" + (f", sopra 1 da {reg['ore_sopra']:.0f} ore"
                                                                        if reg["regime"] != "NORMALE" else ", tornata sotto 0,5"))
             reg_f.write_text(reg["regime"])
-            rapporto = sitrep(stato, g, q, comp, ass, pan, pres, reg)
+            rapporto = sitrep(stato, g, q, comp, ass, pan, pres, reg) + sezione_dichiarazioni(dich)
             (DIR / "sitrep.txt").write_text(rapporto, encoding="utf-8")
             # rapporto del mattino: al primo ciclo dopo le 6:00 UTC (7:00 in Italia d'inverno, 8:00 d'estate)
             oggi = datetime.now(timezone.utc).date().isoformat()
@@ -1330,7 +1384,8 @@ def main() -> None:
                 sitrep_f.write_text(oggi)
             # stato.json completo per la piattaforma (il cruscotto lo scrive gia', qui si aggiungono le parti nuove)
             S = json.loads((DIR / "stato.json").read_text())
-            S.update(pressioni=pres, regime=reg, qualita=qualita(g, q, lente, inizio_ciclo, modo), corridoi=cor)
+            S.update(pressioni=pres, regime=reg, qualita=qualita(g, q, lente, inizio_ciclo, modo), corridoi=cor,
+                     dichiarazioni=dich)
             (DIR / "stato.json").write_text(json.dumps(S, default=str, indent=1))
             print(f"{datetime.now():%H:%M:%S}  {stato:22s} indice {g['indice']:+.2f}  composito {comp['valore']:+.2f}  canale {g['canale']:10s} "
                   f"mercati letti {len(q)}/{len(MERCATI)}")
