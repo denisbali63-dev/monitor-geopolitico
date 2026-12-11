@@ -342,6 +342,52 @@ def movimenti_attesi(ind: pd.DataFrame, rend: dict) -> dict:
     return out
 
 
+# --------------------------------------------------------------------------
+# 4. Scenari di stress da episodi storici veri (per gli investimenti e la solvibilita')
+# --------------------------------------------------------------------------
+# Data dell'evento (il primo giorno in cui il mercato poteva reagire e' la prima seduta >= data). Il blocco di Taiwan
+# non ha precedenti: l'analogo disponibile (esercitazioni dell'agosto 2022) e' molto piu' lieve.
+SCENARI = {
+    "Hormuz quasi chiuso (marzo 2026)": dict(data="2026-03-01", nota="transiti crollati da circa 90 a meno di 5 navi al giorno "
+                                                                    "dal 1/3/2026 secondo IMF PortWatch"),
+    "Attacco agli impianti sauditi di Abqaiq (2019)": dict(data="2019-09-16", nota="shock petrolifero di un giorno"),
+    "Invasione dell'Ucraina (2022)": dict(data="2022-02-24", nota="guerra su larga scala in Europa"),
+    "Esercitazioni attorno a Taiwan (agosto 2022)": dict(data="2022-08-02", nota="analogo lieve: un blocco vero non ha precedenti"),
+    "Attacco del 7 ottobre in Israele (2023)": dict(data="2023-10-09", nota="prima seduta dopo l'attacco"),
+    "Mar Rosso, stop delle grandi compagnie (dicembre 2023)": dict(data="2023-12-15", nota="deviazioni dal Mar Rosso al Capo"),
+    "Guerra Israele-Iran (giugno 2025)": dict(data="2025-06-13", nota="attacchi diretti tra i due paesi"),
+}
+MERCATI_SCENARI = {**NOMI_BT, "G.MI": "Generali", "HNR1.DE": "Hannover Re", "^TNX": "Treasury 10 anni (punti)",
+                   "HYG": "High yield USA", "EEM": "Mercati emergenti", "^TWII": "Taiwan (TAIEX)"}
+
+
+def scenari(sedute: int = 10) -> dict:
+    out = {}
+    cache = {}
+    for s_ in MERCATI_SCENARI:
+        try:
+            cache[s_] = chiusure(s_)
+        except Exception:  # noqa: BLE001
+            pass
+    for nome, sc in SCENARI.items():
+        d = pd.Timestamp(sc["data"])
+        righe = []
+        for s_, c in cache.items():
+            p = c.index.searchsorted(d, side="left")
+            if p == 0 or p + sedute > len(c):
+                continue
+            prima = c.iloc[p - 1]
+            fin = c.iloc[p: p + sedute]
+            if s_ == "^TNX":
+                cum = fin - prima
+            else:
+                cum = (fin / prima - 1) * 100
+            righe.append(dict(mercato=MERCATI_SCENARI[s_], simbolo=s_, giorno_1=float(cum.iloc[0]), sedute_10=float(cum.iloc[-1]),
+                              minimo=float(cum.min()), massimo=float(cum.max())))
+        out[nome] = dict(data=sc["data"], nota=sc["nota"], sedute=sedute, mercati=righe)
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Storico GDELT, backtest walk-forward e previsioni")
     ap.add_argument("--dal", default="2022-01-01")
@@ -374,6 +420,7 @@ def main() -> None:
                 + [previsione_serie(x[f"z_{k}"], k, rng) for k in TEATRI],
                 mercati=movimenti_attesi(ind, rend))
     PREVISIONI_JSON.write_text(json.dumps(prev, indent=1, default=float))
+    (DIR / "scenari.json").write_text(json.dumps(dict(creato=prev["creato"], scenari=scenari()), indent=1, default=float))
     g = prev["serie"][0]["orizzonti"]
     print("Previsione indice globale:", {k: round(v.get("probabilita", float("nan")), 3) for k, v in g.items()})
     print(f"Allerte nel backtest: {len(A)}")

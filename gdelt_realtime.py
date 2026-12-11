@@ -77,6 +77,7 @@ V2_A1C, V2_A2C, V2_A1T, V2_A2T = 7, 17, [12, 13, 14], [22, 23, 24]
 GKG_URL, GKG_TEMI = 4, 7
 GKG_EXTRAS = 26           # contiene <PAGE_TITLE> (presente nel 100% delle righe controllate l'11/12/2026)
 V2_FULLNAME, V2_LAT, V2_LON, V2_SOURCES = 52, 56, 57, 32
+V2_GEOTYPE = 51  # 1 = paese, 2 = stato USA, 3 = citta' USA, 4 = citta' nel mondo, 5 = stato/regione nel mondo
 FEED_CSV = DIR / "feed.csv"
 STORIA_CSV = DIR / "indice_storia.csv"
 MERCATI_CSV = DIR / "mercati_storia.csv"
@@ -95,6 +96,104 @@ STRETTI = {
     "Taiwan": dict(lat=24.5, lon=119.5, mbd=None, quota=None, parole=("taiwan strait", "taiwan-strait")),
 }
 RAGGIO_KM = 350
+
+# Transiti giornalieri di navi negli stretti: IMF PortWatch (dati AIS, gratuiti, servizio ArcGIS pubblico; verificato
+# l'11/12/2026: dati dal 2019, ultimo giorno con circa 5 giorni di ritardo)
+URL_PORTWATCH = ("https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/Daily_Chokepoints_Data/FeatureServer/0/"
+                 "query?where={w}&outFields=date,portid,n_total,n_tanker,n_container,capacity_container,capacity_tanker"
+                 "&orderByFields=date&resultOffset={o}&f=json")
+PORTWATCH = {"Hormuz": "chokepoint6", "Malacca": "chokepoint5", "Suez": "chokepoint1", "Bab el-Mandeb": "chokepoint4",
+             "Stretti turchi": "chokepoint3", "Stretti danesi": "chokepoint10", "Panama": "chokepoint2",
+             "Taiwan": "chokepoint11", "Capo di Buona Speranza": "chokepoint7"}
+# Quota del commercio mondiale di GNL: EIA, "About one-fifth of global LNG trade flows through the Strait of Hormuz"
+# (24/6/2025, dati 2024). Per gli altri stretti EIA non da' un numero comparabile.
+QUOTA_GNL = {"Hormuz": 20}
+# Rotte commerciali come catene di stretti (il Capo di Buona Speranza e' l'alternativa a Suez e Mar Rosso)
+CORRIDOI = {
+    "Golfo -> Asia (petrolio e GNL)": ["Hormuz", "Malacca"],
+    "Golfo -> Europa (petrolio e GNL)": ["Hormuz", "Bab el-Mandeb", "Suez"],
+    "Asia -> Europa (container)": ["Malacca", "Bab el-Mandeb", "Suez"],
+    "Asia orientale (chip e container)": ["Taiwan", "Malacca"],
+    "Mar Nero (grano e petrolio)": ["Stretti turchi"],
+    "Baltico (petrolio russo)": ["Stretti danesi"],
+    "Pacifico <-> Atlantico": ["Panama"],
+}
+TRANSITI_CSV = DIR / "transiti.csv"
+
+
+def transiti_portwatch(giorni: int = 1100) -> pd.DataFrame:
+    """Scarica (al massimo ogni 6 ore) i transiti giornalieri degli ultimi `giorni` giorni negli stretti monitorati."""
+    if TRANSITI_CSV.exists():
+        vecchio = pd.read_csv(TRANSITI_CSV)
+        meta = DIR / "transiti_meta.json"
+        if meta.exists() and datetime.now(timezone.utc) - datetime.fromisoformat(json.loads(meta.read_text())["scaricato"]) \
+                < timedelta(hours=6):
+            return vecchio
+    dal = (datetime.now(timezone.utc) - timedelta(days=giorni)).date().isoformat()
+    ids = ",".join(f"'{v}'" for v in PORTWATCH.values())
+    w = urllib.parse.quote(f"portid IN ({ids}) AND date >= '{dal}'")
+    righe, o = [], 0
+    while True:
+        j = json.loads(_get(URL_PORTWATCH.format(w=w, o=o), timeout=60))
+        righe += [f_["attributes"] for f_ in j.get("features", [])]
+        if not j.get("exceededTransferLimit") or not j.get("features"):
+            break
+        o += len(j["features"])
+    df = pd.DataFrame(righe)
+    if df.empty:
+        raise ValueError("PortWatch: nessun dato")
+    nome = {v: k for k, v in PORTWATCH.items()}
+    df["stretto"] = df["portid"].map(nome)
+    df = df.drop(columns="portid").sort_values(["stretto", "date"])
+    df.to_csv(TRANSITI_CSV, index=False)
+    (DIR / "transiti_meta.json").write_text(json.dumps({"scaricato": datetime.now(timezone.utc).isoformat()}))
+    return df
+
+
+def corridoi(g: dict) -> dict:
+    """Stress sugli stretti da due fonti indipendenti: le notizie (z GDELT) e le navi che passano davvero (PortWatch).
+    Esposizione = 0,4 x quota del petrolio via mare (EIA) + 0,2 x quota del GNL (EIA) + 0,4 x quota della capacita'
+    container tra gli stretti monitorati (PortWatch, ultimi 365 giorni). Rischio = esposizione/10 x stress, con
+    stress = z notizie (se positivo) + calo dei transiti in z (se negativo)."""
+    try:
+        T = transiti_portwatch()
+    except Exception as ex:  # noqa: BLE001
+        return dict(errore=str(ex))
+    T["date"] = pd.to_datetime(T["date"])
+    ultimo = T["date"].max()
+    anno = T[T["date"] > ultimo - pd.Timedelta(days=365)]
+    cap_c = anno[anno["stretto"] != "Capo di Buona Speranza"].groupby("stretto")["capacity_container"].sum()
+    quota_c = (cap_c / cap_c.sum() * 100).to_dict() if cap_c.sum() else {}
+    stretti = {}
+    for nome in PORTWATCH:
+        t = T[T["stretto"] == nome].set_index("date")["n_total"].asfreq("D")
+        if t.dropna().empty:
+            continue
+        m7 = t.rolling(7, min_periods=5).mean()
+        # riferimento: i 3 anni precedenti, escluso l'ultimo mese, cosi' una crisi lunga non diventa la nuova normalita'
+        base = m7[(m7.index <= ultimo - pd.Timedelta(days=30)) & (m7.index > ultimo - pd.Timedelta(days=1095))].dropna()
+        att = float(m7.dropna().iloc[-1])
+        z_tr = float((att - base.mean()) / base.std()) if len(base) > 30 and base.std() > 0 else float("nan")
+        var = float(att / base.mean() - 1) * 100 if len(base) and base.mean() > 0 else float("nan")
+        tk = T[T["stretto"] == nome].set_index("date")["n_tanker"]
+        d = STRETTI.get(nome, {})
+        z_news = g.get("stretti", {}).get(nome, {}).get("z", float("nan"))
+        espo = 0.4 * (d.get("quota") or 0) + 0.2 * QUOTA_GNL.get(nome, 0) + 0.4 * quota_c.get(nome, 0)
+        stress = (max(z_news, 0) if not math.isnan(z_news) else 0) + (max(-z_tr, 0) if not math.isnan(z_tr) else 0)
+        stretti[nome] = dict(transiti_7g=att, media_3_anni=float(base.mean()) if len(base) else float("nan"), variazione_pct=var,
+                             z_transiti=z_tr, petroliere_7g=float(tk.tail(7).mean()), z_notizie=z_news,
+                             quota_petrolio=d.get("quota"), quota_gnl=QUOTA_GNL.get(nome), quota_container=quota_c.get(nome),
+                             esposizione=espo, rischio=espo / 10 * stress if nome in STRETTI else float("nan"))
+    rotte = {}
+    for nome, catena in CORRIDOI.items():
+        r_ = [stretti[k]["rischio"] for k in catena if k in stretti and not math.isnan(stretti[k]["rischio"])]
+        peggiore = max(catena, key=lambda k: stretti.get(k, {}).get("rischio", -1) if not math.isnan(stretti.get(k, {}).get("rischio", float("nan"))) else -1)
+        rotte[nome] = dict(stretti=catena, rischio=max(r_) if r_ else float("nan"), punto_critico=peggiore)
+    cape = stretti.get("Capo di Buona Speranza", {})
+    return dict(ultimo_giorno=ultimo.date().isoformat(), stretti=stretti, rotte=rotte,
+                deviazione_capo_pct=cape.get("variazione_pct"),
+                fonte="IMF PortWatch (transiti AIS giornalieri), EIA (petrolio 1° sem. 2025; GNL 2024)")
+
 
 # Preset per teatro di crisi (idea da nabylb/aegis-intelligence, licenza MIT): paesi (codici FIPS di GDELT), parole
 # chiave nel titolo o nell'URL, stretti e mercati da guardare, centro della mappa
@@ -131,10 +230,12 @@ def _dist_km(lat, lon, lat0, lon0):
 
 
 def impatto(articoli: float, fonti: float, goldstein: float) -> float:
-    """Punteggio d'impatto 0-10 di una notizia: diffusione (articoli e fonti che riportano l'evento in 15 min)
-    e gravita' (scala Goldstein). Formula trasparente ispirata all'ImpactScore di BasilSuhail/news-intelligence-platform."""
+    """Punteggio d'impatto 0-10 di una notizia: diffusione e gravita'. `fonti` e' il massimo tra le fonti GDELT dello
+    slot e le testate indipendenti (domini diversi) che riportano lo stesso evento nelle 24 ore: le testate pesano piu'
+    degli articoli, perche' molti articoli possono essere ripubblicazioni dello stesso lancio d'agenzia.
+    Formula trasparente ispirata all'ImpactScore di BasilSuhail/news-intelligence-platform."""
     g = 0 if pd.isna(goldstein) else max(0.0, -goldstein)
-    return float(min(10.0, 1.5 * np.log1p(articoli) + 1.5 * np.log1p(fonti) + 0.4 * g))
+    return float(min(10.0, 1.2 * np.log1p(articoli) + 2.0 * np.log1p(fonti) + 0.4 * g))
 
 # Miglioramento 2: filtro geopolitico (verificato su 3 file reali dell'11/12/2026: tiene ~12% delle notizie,
 # scarta cronaca locale, arresti, opinioni sulla politica interna)
@@ -265,7 +366,7 @@ def slot_stats(ts: str, gkg: bool = True, definizione: str = "quadclass") -> dic
     (miglioramento 3): un articolo che genera dieci eventi conta una volta."""
     try:
         ev = _unzip_tsv(URL_SLOT.format(ts=ts), [V2_ROOT, V2_QUAD, V2_GOLD, V2_SOURCES, V2_ART, V2_TONE, V2_FULLNAME, V2_GEO,
-                                                 V2_LAT, V2_LON, V2_URL, V2_A1C, V2_A2C, *V2_A1T, *V2_A2T])
+                                                 V2_LAT, V2_LON, V2_URL, V2_A1C, V2_A2C, *V2_A1T, *V2_A2T, V2_GEOTYPE])
         titoli = None
         if gkg:
             gk = (_unzip_tsv(URL_GKG.format(ts=ts), [GKG_URL, GKG_TEMI, GKG_EXTRAS])
@@ -278,8 +379,8 @@ def slot_stats(ts: str, gkg: bool = True, definizione: str = "quadclass") -> dic
         return None
     ev = ev.rename(columns={V2_ROOT: "root", V2_QUAD: "quad", V2_GOLD: "gold", V2_TONE: "tone", V2_GEO: "geo", V2_URL: "url",
                             V2_A1C: "a1c", V2_A2C: "a2c", V2_SOURCES: "fonti", V2_ART: "art", V2_FULLNAME: "luogo",
-                            V2_LAT: "lat", V2_LON: "lon"})
-    for c in ("root", "quad", "tone", "gold", "fonti", "art", "lat", "lon"):
+                            V2_LAT: "lat", V2_LON: "lon", V2_GEOTYPE: "geo_tipo"})
+    for c in ("root", "quad", "tone", "gold", "fonti", "art", "lat", "lon", "geo_tipo"):
         ev[c] = pd.to_numeric(ev[c], errors="coerce")
     tipi = ev[[*V2_A1T, *V2_A2T]].apply(lambda r: {x for x in r if isinstance(x, str)}, axis=1)
     stato = tipi.apply(lambda t: bool(t & TIPI_STATO))
@@ -327,7 +428,7 @@ def slot_stats(ts: str, gkg: bool = True, definizione: str = "quadclass") -> dic
     g_ev = ev.loc[geo].assign(internazionale=(stato | inter)[geo])
     agg = g_ev.groupby("url").agg(art=("art", "max"), fonti=("fonti", "max"), gold=("gold", "min"), tono=("tone", "mean"),
                                   paese=("geo", "first"), luogo=("luogo", "first"), lat=("lat", "first"), lon=("lon", "first"),
-                                  internazionale=("internazionale", "max"))
+                                  internazionale=("internazionale", "max"), root=("root", "max"), geo_tipo=("geo_tipo", "max"))
     agg["titolo"] = agg.index.map(titoli).fillna("") if titoli is not None else ""
     agg["titolo"] = agg["titolo"].map(lambda t: html.unescape(str(t)) if t else "")
     agg["canali"] = [",".join(c for c in CANALI if (_ha(temi.get(u, ""), TEMI_CANALE[c]) if temi is not None
@@ -372,7 +473,18 @@ def salva_feed(nuovo: pd.DataFrame, last: str, ore: int = 24, max_righe: int = 4
     f = f[f["ts"].astype(str) >= lim].sort_values(["impatto", "ts"], ascending=[False, False])
     f = f.drop_duplicates("url")
     chiave = f["titolo"].fillna("").str.lower().str.replace(r"[^a-z0-9 ]", "", regex=True).str.split().str[:8].str.join(" ")
-    f = f[(chiave == "") | ~chiave.duplicated()]
+    f = f[(chiave == "") | ~chiave.duplicated()].copy()
+    # Testate indipendenti (miglioramento dell'impatto): notizie di domini diversi sullo stesso evento, cioe' stesso
+    # luogo preciso (citta' o regione, non il centro del paese) e stesso tipo di evento CAMEO nelle ultime 24 ore.
+    f["dominio"] = f["url"].astype(str).str.extract(r"https?://(?:www\.)?([^/]+)", expand=False).fillna("")
+    preciso = f["geo_tipo"].fillna(0).isin([3, 4, 5]) & f["lat"].notna() if "geo_tipo" in f else pd.Series(False, index=f.index)
+    radice = f["root"] if "root" in f else pd.Series(np.nan, index=f.index)
+    gruppo = np.where(preciso, f["paese"].astype(str) + "|" + f["lat"].round(1).astype(str) + "|" + f["lon"].round(1).astype(str)
+                      + "|" + radice.astype(str), "u|" + f["url"].astype(str))
+    f["testate"] = f.groupby(gruppo)["dominio"].transform("nunique").clip(lower=1)
+    f["impatto"] = [impatto(a_, max(fo, te), g_) for a_, fo, te, g_ in
+                    zip(f["art"].fillna(1), f["fonti"].fillna(1), f["testate"], f["gold"])]
+    f = f.drop(columns="dominio").sort_values(["impatto", "ts"], ascending=[False, False])
     f.head(max_righe).to_csv(FEED_CSV, index=False)
 
 
@@ -572,7 +684,7 @@ LINEE_ASSIC = {
 }
 
 
-def assicurazioni(g: dict, q: list[dict], comp: dict, pan: dict) -> dict:
+def assicurazioni(g: dict, q: list[dict], comp: dict, pan: dict, cor: dict | None = None) -> dict:
     """Per ogni linea un indicatore guida (z rispetto alla norma, regole di lavoro trasparenti) e il livello:
     normale sotto 1, attenzione tra 1 e 2, alto sopra 2. Non e' un modello attuariale."""
     za, zc = g.get("z_assic", {}), g.get("z_canali", {})
@@ -583,10 +695,15 @@ def assicurazioni(g: dict, q: list[dict], comp: dict, pan: dict) -> dict:
     stretto = max(g.get("stretti", {}).items(), key=lambda kv: -np.inf if math.isnan(kv[1]["z"]) else kv[1]["z"],
                   default=("", {"z": float("nan")}))
     reg_alte = [r for r, v in g.get("z_regioni", {}).items() if not math.isnan(v) and v > 2]
+    # navi che non passano piu': -z dei transiti (PortWatch), il piu' forte tra gli stretti
+    cali = {k: -v["z_transiti"] for k, v in (cor or {}).get("stretti", {}).items()
+            if k in STRETTI and not math.isnan(v["z_transiti"])}
+    calo = max(cali.items(), key=lambda kv: kv[1]) if cali else ("", float("nan"))
     guida = {
-        "Marine war (scafi e carichi)": (mx(za.get("marittimo"), stretto[1]["z"]),
+        "Marine war (scafi e carichi)": (mx(za.get("marittimo"), stretto[1]["z"], calo[1]),
                                          f"incidenti marittimi in contesto bellico z {fmt_z(za.get('marittimo'))}; "
-                                         f"stretto piu' sotto pressione: {stretto[0]} z {fmt_z(stretto[1]['z'])}"),
+                                         f"stretto piu' sotto pressione nelle notizie: {stretto[0]} z {fmt_z(stretto[1]['z'])}"
+                                         + (f"; calo dei transiti piu' forte: {calo[0]} z {fmt_z(-calo[1])}" if calo[0] else "")),
         "Aviazione war risk": (mx(za.get("aviazione"), g.get("z_estremi")),
                                f"incidenti aerei in contesto bellico z {fmt_z(za.get('aviazione'))}; "
                                f"eventi estremi z {fmt_z(g.get('z_estremi'))}"),
@@ -925,6 +1042,143 @@ def invia_rapporto(titolo: str, testo: str) -> None:
             print("Telegram non raggiungibile:", ex)
 
 
+# --------------------------------------------------------------------------
+# Risultati del ramo `storico` (previsioni, backtest, scenari), API dei segnali e pagina in inglese
+# --------------------------------------------------------------------------
+def leggi_storico(nome: str) -> dict | None:
+    """In locale dal file; su GitHub Actions dal ramo `storico` dello stesso repository."""
+    f = DIR / nome
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    try:
+        if repo:
+            return json.loads(_get(f"https://raw.githubusercontent.com/{repo}/storico/gdelt_live_dati/realtime/{nome}", 30))
+        return json.loads(f.read_text()) if f.exists() else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _pulito(x):
+    """NaN e infiniti diventano null: il JSON dell'API deve essere valido anche per i browser."""
+    if isinstance(x, float):
+        return None if math.isnan(x) or math.isinf(x) else round(x, 4)
+    if isinstance(x, dict):
+        return {str(k): _pulito(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_pulito(v) for v in x]
+    if isinstance(x, (np.floating, np.integer)):
+        return _pulito(float(x))
+    if isinstance(x, np.bool_):
+        return bool(x)
+    return x
+
+
+def scrivi_api(S: dict, prev: dict | None, docs: Path) -> None:
+    """API statica e gratuita su GitHub Pages: docs/api/v1/segnali.json (stato attuale) e storia.json (7 giorni).
+    GitHub Pages risponde con Access-Control-Allow-Origin: *, quindi si legge anche da altre pagine web."""
+    g = S["gdelt"]
+    pmap = {x["serie"]: x for x in (prev or {}).get("serie", [])}
+
+    def p_(serie, oriz):
+        v = pmap.get(serie, {}).get("orizzonti", {}).get(oriz, {})
+        return dict(probabilita=v.get("probabilita"), banda_90=v.get("banda_90")) if "probabilita" in v else None
+    feed = pd.read_csv(FEED_CSV) if FEED_CSV.exists() else pd.DataFrame()
+    notizie = []
+    if not feed.empty:
+        f = feed[feed["internazionale"].fillna(True).astype(bool)] if "internazionale" in feed else feed
+        for _, r in f.sort_values("impatto", ascending=False).head(15).iterrows():
+            notizie.append(dict(titolo=r.get("titolo"), url=r["url"], impatto=r["impatto"], testate=r.get("testate"),
+                                luogo=r.get("luogo"), paese_fips=r.get("paese"), canali=str(r.get("canali") or "").strip(","),
+                                teatri=str(r.get("teatri") or "").strip(",")))
+    cor = S.get("corridoi", {})
+    segnali = dict(
+        versione="v1", generato=datetime.now(timezone.utc).isoformat(timespec="minutes"), slot_gdelt=g["ts"],
+        stato=S["stato"], regime=S.get("regime", {}).get("regime"),
+        indice=dict(sorpresa_1h=g["indice"], pressione_24h=S.get("pressioni", {}).get("p24"),
+                    pressione_7g=S.get("pressioni", {}).get("p7"), pressione_30g=S.get("pressioni", {}).get("p30"),
+                    composito=S.get("composito", {}).get("valore")),
+        canale=g["canale"], canali_z=g["z_canali"], regioni_z=g["z_regioni"],
+        teatri={k: dict(z=v["z"], notizie_ultima_ora=v["n"], prob_allerta_1g=p_(k, "1 giorno"), prob_allerta_7g=p_(k, "7 giorni"))
+                for k, v in g.get("teatri", {}).items()},
+        previsione_globale=dict(prob_allerta_1g=p_("Indice globale", "1 giorno"), prob_allerta_7g=p_("Indice globale", "7 giorni")),
+        stretti={k: dict(z_notizie=v.get("z_notizie"), transiti_7g=v.get("transiti_7g"), variazione_transiti_pct=v.get("variazione_pct"),
+                         z_transiti=v.get("z_transiti"), rischio=v.get("rischio")) for k, v in cor.get("stretti", {}).items()},
+        rotte=cor.get("rotte"), transiti_ultimo_giorno=cor.get("ultimo_giorno"),
+        assicurazioni=[dict(linea=r["linea"], livello=r["livello"], z=r["z"]) for r in S.get("assicurazioni", {}).get("linee", [])],
+        mercati={x["simbolo"]: dict(nome=x["nome"], prezzo=x["prezzo"], var_giorno=x["var_giorno"], z_15m=x["z_15m"], aperto=x.get("aperto"))
+                 for x in S.get("mercati", []) if x["simbolo"] in PRINCIPALI},
+        panieri={k: dict(var_giorno=v["var_giorno"], vs_mercato=v["relativo_giorno"]) for k, v in S.get("panieri", {}).items()},
+        notizie=notizie,
+        avvertenze="Regole di lavoro trasparenti, non consulenza finanziaria. Probabilita' dall'indice giornaliero "
+                   "GDELT 1.0, verificate fuori campione: vedi previsioni.json nel ramo storico.")
+    api = docs / "api" / "v1"
+    api.mkdir(parents=True, exist_ok=True)
+    (api / "segnali.json").write_text(json.dumps(_pulito(segnali), ensure_ascii=False, indent=1))
+    if STORIA_CSV.exists():
+        h = pd.read_csv(STORIA_CSV)
+        h = h[pd.to_datetime(h["ora"], utc=True) > datetime.now(timezone.utc) - timedelta(days=7)]
+        cols = [c_ for c_ in ("ora", "stato", "indice", "pressione", "composito") if c_ in h]
+        (api / "storia.json").write_text(json.dumps(_pulito(h[cols].to_dict("records"))))
+    (docs / "api" / "index.html").write_text(API_HTML, encoding="utf-8")
+    (docs / "en").mkdir(exist_ok=True)
+    (docs / "en" / "index.html").write_text(EN_HTML, encoding="utf-8")
+
+
+API_HTML = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Geopolitical risk signals API</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:15px/1.5 -apple-system,Helvetica,sans-serif;
+max-width:760px;margin:30px auto;padding:0 16px;color:#1a1817}code,pre{background:#f3ece8;padding:2px 5px;border-radius:4px}
+pre{padding:10px;overflow:auto}</style></head><body>
+<h1>Geopolitical risk signals API</h1>
+<p>Free, static JSON updated about every 15 minutes by GitHub Actions. No key needed, CORS open.
+Italian field names; values are z-scores unless stated.</p>
+<ul><li><a href="v1/segnali.json"><code>v1/segnali.json</code></a>: current state, surprise and pressure indices, channels,
+theaters with alert probabilities (1 and 7 days, 90% band), straits with news z and real ship transits (IMF PortWatch),
+trade routes, insurance lines, main markets, baskets, top news.</li>
+<li><a href="v1/storia.json"><code>v1/storia.json</code></a>: last 7 days of the index (one row per cycle).</li></ul>
+<pre>fetch("v1/segnali.json").then(r =&gt; r.json()).then(s =&gt; console.log(s.stato, s.indice.pressione_24h))</pre>
+<p>Glossary: <b>stato</b> state (NORMALE, NOTIZIA, CONFERMATA, MERCATO SENZA NOTIZIA); <b>sorpresa_1h</b> last-hour surprise;
+<b>pressione</b> pressure (mean index over 24h / 7d / 30d); <b>teatri</b> crisis theaters; <b>stretti</b> straits;
+<b>rotte</b> trade routes; <b>assicurazioni</b> insurance lines (livello: normale, attenzione, alto); <b>mercati</b> markets;
+<b>panieri</b> equal-weight baskets vs reference index.</p>
+<p>Limits: working rules, not financial advice or an actuarial model. Market prices from Yahoo Finance (unofficial, ~15 min
+delay). Forecasts come from the daily GDELT 1.0 index and are validated out of sample (see the <code>storico</code> branch).
+English dashboard: <a href="../en/">../en/</a>.</p></body></html>"""
+
+EN_HTML = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Geopolitical risk monitor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="300">
+<style>body{font:15px/1.45 -apple-system,Helvetica,sans-serif;margin:0;background:#fff8f5;color:#1a1817}
+header{padding:16px 22px;color:#fff;background:#0d7680}h1{margin:0;font-size:26px}main{padding:14px 22px;display:grid;
+grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}table{border-collapse:collapse;width:100%}
+td,th{padding:4px 8px;border-bottom:1px solid #e8c4b9;text-align:right}td:first-child,th:first-child{text-align:left}
+small{color:#5b524e}a{color:#0d7680}</style></head><body><header id="h"><h1>Loading...</h1></header><main id="m"></main>
+<script>
+const COL={"NORMALE":"#0d7680","NOTIZIA":"#c2410c","CONFERMATA":"#990f3d","MERCATO SENZA NOTIZIA":"#7c3aed"};
+const ST={"NORMALE":"NORMAL","NOTIZIA":"NEWS SHOCK","CONFERMATA":"CONFIRMED BY MARKETS","MERCATO SENZA NOTIZIA":"MARKET MOVE WITHOUT NEWS"};
+const LV={"normale":"normal","attenzione":"watch","alto":"high","n.d.":"n/a"};
+const f=(v,d=2)=>v==null?"n/a":(v>0?"+":"")+v.toFixed(d), p=v=>v==null?"n/a":Math.round(v*100)+"%";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+fetch("../api/v1/segnali.json").then(r=>r.json()).then(s=>{
+ const h=document.getElementById("h"); h.style.background=COL[s.stato]||"#333";
+ h.innerHTML=`<h1>${ST[s.stato]||s.stato}</h1>Last-hour surprise <b>${f(s.indice.sorpresa_1h)}</b> · 24h pressure <b>${f(s.indice.pressione_24h)}</b>
+ · regime ${s.regime==="CRISI PERSISTENTE"?"<b>PERSISTENT CRISIS</b>":"normal"} · channel ${esc(s.canale)} · updated ${esc(s.generato)} UTC
+ · <a style="color:#fff" href="../">Italian version</a> · <a style="color:#fff" href="../api/">API</a>`;
+ const th=Object.entries(s.teatri).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${f(v.z,1)}</td><td>${p(v.prob_allerta_1g?.probabilita)}</td><td>${p(v.prob_allerta_7g?.probabilita)}${v.prob_allerta_7g?.banda_90?` <small>(${p(v.prob_allerta_7g.banda_90[0])}-${p(v.prob_allerta_7g.banda_90[1])})</small>`:""}</td></tr>`).join("");
+ const sr=Object.entries(s.stretti).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.transiti_7g==null?"n/a":v.transiti_7g.toFixed(0)}</td><td>${v.variazione_transiti_pct==null?"n/a":f(v.variazione_transiti_pct,0)+"%"}</td><td>${f(v.z_notizie,1)}</td><td>${v.rischio==null?"n/a":v.rischio.toFixed(1)}</td></tr>`).join("");
+ const ins=s.assicurazioni.map(r=>`<tr><td>${esc(r.linea)}</td><td>${LV[r.livello]||r.livello}</td><td>${f(r.z,1)}</td></tr>`).join("");
+ const mk=Object.values(s.mercati).map(x=>`<tr><td>${esc(x.nome)}</td><td>${x.prezzo?.toFixed(2)}</td><td>${f(x.var_giorno)}</td><td>${f(x.z_15m,1)}</td></tr>`).join("");
+ const nw=s.notizie.slice(0,10).map(n=>`<li><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.titolo||n.url)}</a> <small>impact ${n.impatto?.toFixed(1)}, ${n.testate??1} outlet(s)</small></li>`).join("");
+ document.getElementById("m").innerHTML=`
+ <section><h3>Crisis theaters</h3><table><tr><th>theater</th><th>news z</th><th>alert 1 day</th><th>alert 7 days</th></tr>${th}</table>
+ <small>Alert probabilities from the daily GDELT index, validated out of sample; band = 90% bootstrap range.</small></section>
+ <section><h3>Straits: news and real ship transits</h3><table><tr><th>strait</th><th>ships/day (7d)</th><th>vs 3 years</th><th>news z</th><th>risk</th></tr>${sr}</table>
+ <small>Transits: IMF PortWatch up to ${esc(s.transiti_ultimo_giorno)}. Oil/LNG shares: EIA.</small></section>
+ <section><h3>Insurance lines</h3><table><tr><th>line</th><th>level</th><th>z</th></tr>${ins}</table>
+ <small>Transparent working rules, not an actuarial model.</small></section>
+ <section><h3>Main markets (Yahoo, ~15 min delay)</h3><table><tr><th>market</th><th>price</th><th>day %</th><th>15-min z</th></tr>${mk}</table></section>
+ <section><h3>Top international news, last 24 hours</h3><ul>${nw}</ul></section>`;
+}).catch(e=>{document.getElementById("h").innerHTML="<h1>Data not available yet</h1>"});
+</script></body></html>"""
+
+
 def registra(stato: str, g: dict, conf: list[str], anom: list[str]) -> None:
     riga = pd.DataFrame([dict(ora=datetime.now(timezone.utc).isoformat(timespec="seconds"), stato=stato, slot=g["ts"],
                               indice=round(g["indice"], 2), canale=g["canale"], conferma="; ".join(conf),
@@ -1044,7 +1298,8 @@ def main() -> None:
                 lente, t_lente = fonti_lente(), datetime.now()
             comp = composito(g, q, lente)
             stato, conf, anom = classifica(g, q, a.soglia, a.z_mercato)
-            ass = assicurazioni(g, q, comp, pan)
+            cor = corridoi(g)
+            ass = assicurazioni(g, q, comp, pan, cor)
             pres = pressioni(g)
             cruscotto(g, q, stato, conf, anom, a.soglia, refresh=max(30, a.intervallo), comp=comp, ass=ass, pan=pan)
             salva_storia(g, comp, stato, q, pan=pan, pres=pres)
@@ -1064,7 +1319,7 @@ def main() -> None:
                 sitrep_f.write_text(oggi)
             # stato.json completo per la piattaforma (il cruscotto lo scrive gia', qui si aggiungono le parti nuove)
             S = json.loads((DIR / "stato.json").read_text())
-            S.update(pressioni=pres, regime=reg, qualita=qualita(g, q, lente, inizio_ciclo, modo))
+            S.update(pressioni=pres, regime=reg, qualita=qualita(g, q, lente, inizio_ciclo, modo), corridoi=cor)
             (DIR / "stato.json").write_text(json.dumps(S, default=str, indent=1))
             print(f"{datetime.now():%H:%M:%S}  {stato:22s} indice {g['indice']:+.2f}  composito {comp['valore']:+.2f}  canale {g['canale']:10s} "
                   f"mercati letti {len(q)}/{len(MERCATI)}")
@@ -1078,10 +1333,33 @@ def main() -> None:
                     ultima_notifica = datetime.now()
                 stato_prec = stato
                 stato_f.write_text(stato)
+            prev = leggi_storico("previsioni.json")
+            docs = Path(__file__).resolve().parent / "docs"
             if a.cloud:
-                docs = Path(__file__).resolve().parent / "docs"
                 docs.mkdir(exist_ok=True)
                 shutil.copy(DIR / "cruscotto.html", docs / "index.html")
+                scrivi_api(S, prev, docs)
+            # report PDF settimanale: il lunedi' al primo ciclo dopo le 6:00 UTC (o se manca del tutto)
+            pdf_f, sett = DIR / "report_settimanale.pdf", datetime.now(timezone.utc).strftime("%G-W%V")
+            pdf_meta = DIR / "ultimo_pdf.txt"
+            fatto = pdf_meta.read_text().strip() if pdf_meta.exists() else ""
+            if (not pdf_f.exists()) or (datetime.now(timezone.utc).weekday() == 0 and datetime.now(timezone.utc).hour >= 6
+                                         and fatto != sett):
+                try:
+                    from report_pdf import crea_pdf
+                    crea_pdf(S, pd.read_csv(STORIA_CSV) if STORIA_CSV.exists() else pd.DataFrame(),
+                             pd.read_csv(FEED_CSV) if FEED_CSV.exists() else pd.DataFrame(), prev,
+                             leggi_storico("backtest_storico.json"), pdf_f)
+                    if fatto != sett and pdf_meta.exists():
+                        repo = os.environ.get("GITHUB_REPOSITORY", "")
+                        link = (f"https://{repo.split('/')[0]}.github.io/{repo.split('/')[1]}/report_settimanale.pdf"
+                                if "/" in repo else str(pdf_f))
+                        invia_rapporto(f"Report settimanale {sett}", f"Il report PDF della settimana e' pronto: {link}")
+                    pdf_meta.write_text(sett)
+                except Exception as ex:  # noqa: BLE001
+                    print("Report PDF non creato:", ex)
+            if a.cloud and pdf_f.exists():
+                shutil.copy(pdf_f, docs / "report_settimanale.pdf")
         except KeyboardInterrupt:
             break
         except Exception as ex:  # noqa: BLE001  (rete assente ecc.: riprova al ciclo dopo)

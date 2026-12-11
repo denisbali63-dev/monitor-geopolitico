@@ -5,3 +5,5 @@ statsmodels>=0.14
 plotly>=5.20
 openpyxl
 xlrd
+matplotlib
+fpdf2

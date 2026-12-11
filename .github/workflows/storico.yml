@@ -40,7 +40,7 @@ jobs:
         run: |
           mkdir -p /tmp/pub/gdelt_live_dati/realtime
           cd gdelt_live_dati/realtime
-          cp storico_giornaliero.csv storico_indice.csv backtest_storico.json backtest_allerte_storiche.csv previsioni.json /tmp/pub/gdelt_live_dati/realtime/ 2>/dev/null || cp storico_giornaliero.csv /tmp/pub/gdelt_live_dati/realtime/
+          cp storico_giornaliero.csv storico_indice.csv backtest_storico.json backtest_allerte_storiche.csv previsioni.json scenari.json /tmp/pub/gdelt_live_dati/realtime/ 2>/dev/null || cp storico_giornaliero.csv /tmp/pub/gdelt_live_dati/realtime/
           cd /tmp/pub
           git init -q -b storico
           git config user.name "monitor-bot"

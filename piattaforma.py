@@ -52,6 +52,28 @@ def leggi(nome: str) -> bytes | None:
         return None
 
 
+@st.cache_data(ttl=1800, show_spinner=False)
+def leggi_storico(nome: str) -> bytes | None:
+    """Previsioni, backtest e scenari: ramo `storico` (aggiornato una volta al giorno)."""
+    try:
+        if DATI_URL:
+            url = DATI_URL.replace("/dati/", "/storico/").rstrip("/") + "/" + nome
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "piattaforma"}), timeout=20) as r:
+                return r.read()
+        p = LOCALE / nome
+        return p.read_bytes() if p.exists() else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def json_storico(nome: str) -> dict | None:
+    b = leggi_storico(nome)
+    try:
+        return json.loads(b) if b else None
+    except ValueError:
+        return None
+
+
 def csv(nome: str) -> pd.DataFrame:
     b = leggi(nome)
     return pd.read_csv(io.BytesIO(b), dtype={"ts": str, "slot": str}) if b else pd.DataFrame()
@@ -62,6 +84,201 @@ def fmt(v, d=2, segno=True) -> str:
         return "n.d." if v is None or np.isnan(v) else (f"{v:+.{d}f}" if segno else f"{v:.{d}f}")
     except TypeError:
         return str(v)
+
+
+def transiti_tab(S: dict, TEA: dict | None) -> None:
+    cor = S.get("corridoi") or {}
+    if not cor.get("stretti"):
+        st.info("Transiti reali delle navi non disponibili in questo ciclo" + (f": {cor['errore']}" if cor.get("errore") else "."))
+        return
+    st.markdown(f"**Navi che passano davvero** (IMF PortWatch, dati AIS fino al {cor['ultimo_giorno']}) **e notizie.** "
+                "Lo stress di uno stretto somma le notizie sopra la norma e il calo dei transiti rispetto ai 3 anni precedenti; "
+                "il rischio lo pesa per l'esposizione (petrolio e GNL da EIA, capacita' container da PortWatch).")
+    C = pd.DataFrame(cor["stretti"]).T.reset_index().rename(columns={"index": "stretto"})
+    if TEA and TEA["stretti"]:
+        C = C[C["stretto"].isin(TEA["stretti"] + ["Capo di Buona Speranza"])]
+    st.dataframe(C.sort_values("rischio", ascending=False, na_position="last")[
+        ["stretto", "transiti_7g", "media_3_anni", "variazione_pct", "z_transiti", "petroliere_7g", "z_notizie", "quota_petrolio",
+         "quota_gnl", "quota_container", "esposizione", "rischio"]], width="stretch", hide_index=True,
+        column_config={"transiti_7g": st.column_config.NumberColumn("navi/giorno (7 g)", format="%.0f"),
+                       "media_3_anni": st.column_config.NumberColumn("media 3 anni", format="%.0f"),
+                       "variazione_pct": st.column_config.NumberColumn("variazione %", format="%+.0f"),
+                       "z_transiti": st.column_config.NumberColumn("z transiti", format="%+.1f"),
+                       "petroliere_7g": st.column_config.NumberColumn("petroliere/giorno", format="%.0f"),
+                       "z_notizie": st.column_config.NumberColumn("z notizie", format="%+.1f"),
+                       "quota_petrolio": "petrolio %", "quota_gnl": "GNL %",
+                       "quota_container": st.column_config.NumberColumn("container % (stretti monitorati)", format="%.0f"),
+                       "esposizione": st.column_config.NumberColumn("esposizione", format="%.1f"),
+                       "rischio": st.column_config.NumberColumn("rischio", format="%.1f")})
+    if cor.get("deviazione_capo_pct") is not None:
+        st.caption(f"Capo di Buona Speranza, la rotta alternativa a Suez e al Mar Rosso: {cor['deviazione_capo_pct']:+.0f}% di navi "
+                   "rispetto ai 3 anni precedenti. Taiwan: secondo CSIS ci passa oltre un quinto del commercio marittimo mondiale. "
+                   "La quota container e' calcolata solo tra gli stretti di questa tabella.")
+    R = pd.DataFrame(cor.get("rotte", {})).T.reset_index().rename(columns={"index": "rotta"})
+    if not R.empty:
+        R["stretti"] = R["stretti"].apply(lambda x: " -> ".join(x))
+        st.markdown("**Rotte commerciali** (il rischio di una rotta e' quello del suo stretto peggiore)")
+        st.dataframe(R.sort_values("rischio", ascending=False), width="stretch", hide_index=True,
+                     column_config={"rischio": st.column_config.NumberColumn("rischio", format="%.1f"),
+                                    "punto_critico": "punto critico"})
+    T = csv("transiti.csv")
+    if not T.empty:
+        scelti = st.multiselect("Navi al giorno, media mobile 7 giorni", sorted(T["stretto"].unique()),
+                                default=[x for x in ("Hormuz", "Suez", "Bab el-Mandeb", "Capo di Buona Speranza") if x in set(T["stretto"])])
+        T["date"] = pd.to_datetime(T["date"])
+        h = T[T["stretto"].isin(scelti)].pivot_table(index="date", columns="stretto", values="n_total").rolling(7, min_periods=4).mean()
+        st.plotly_chart(px.line(h, height=320, labels={"value": "navi al giorno", "date": ""}), width="stretch")
+    st.divider()
+
+
+def previsioni_tab(teatro: str) -> None:
+    P, B = json_storico("previsioni.json"), json_storico("backtest_storico.json")
+    if not P:
+        st.info("Le previsioni compaiono quando il calcolo sullo storico (workflow storico-e-previsioni) ha finito: la prima "
+                "volta servono 2-3 esecuzioni per scaricare circa 1.800 giorni di GDELT.")
+        return
+    st.markdown(f"**Probabilita' che l'indice superi {P['soglia']:g} (z) domani ed entro 7 giorni.** Modello logistico sui "
+                "livelli e sull'andamento dell'ultima settimana dell'indice giornaliero; la banda e' il 90% di un bootstrap a "
+                "blocchi di 30 giorni. Ogni riga dice anche quanto il modello ha funzionato fuori campione.")
+    righe = []
+    for s_ in P["serie"]:
+        for oriz, v in s_["orizzonti"].items():
+            ver = v.get("verifica", {})
+            righe.append(dict(serie=s_["serie"], orizzonte=oriz, probabilita=v.get("probabilita"),
+                              banda=(f"{v['banda_90'][0]:.0%} - {v['banda_90'][1]:.0%}" if v.get("banda_90") else ""),
+                              frequenza_storica=v.get("frequenza_storica"), skill_fuori_campione=ver.get("skill"),
+                              auc_fuori_campione=ver.get("auc"), giorni_verificati=ver.get("n"), nota=v.get("nota", "")))
+    D = pd.DataFrame(righe)
+    if teatro != "Tutti":
+        D = D[D["serie"].isin(["Indice globale", teatro])]
+    st.dataframe(D, width="stretch", hide_index=True,
+                 column_config={"probabilita": st.column_config.ProgressColumn("probabilita'", min_value=0, max_value=1, format="percent"),
+                                "frequenza_storica": st.column_config.NumberColumn("frequenza storica", format="percent"),
+                                "skill_fuori_campione": st.column_config.NumberColumn("skill (Brier)", format="%+.2f",
+                                    help="1 - Brier del modello / Brier della frequenza storica: sopra 0 il modello fa meglio "
+                                         "che usare la media; sotto 0 fa peggio"),
+                                "auc_fuori_campione": st.column_config.NumberColumn("AUC", format="%.2f",
+                                    help="0,5 = come tirare a caso, 1 = perfetto")})
+    st.caption(f"Ultimo giorno dei dati: {P['serie'][0].get('ultimo_giorno')}. Previsioni create il {P['creato'][:16]} UTC. "
+               "Indice giornaliero da GDELT 1.0 (non quello a 15 minuti). Le bande non contano tutta l'incertezza del modello: "
+               "vanno lette come ordine di grandezza.")
+    with st.expander("Calibrazione fuori campione (quando il modello dice X%, quante volte e' successo?)"):
+        for s_ in P["serie"]:
+            for oriz, v in s_["orizzonti"].items():
+                cal = v.get("verifica", {}).get("calibrazione")
+                if cal:
+                    st.markdown(f"*{s_['serie']}, {oriz}*")
+                    st.dataframe(pd.DataFrame(cal), width="stretch", hide_index=True,
+                                 column_config={"previsto": st.column_config.NumberColumn(format="percent"),
+                                                "osservato": st.column_config.NumberColumn(format="percent")})
+    M = P.get("mercati", {})
+    if M.get("mercati"):
+        st.markdown(f"**Mercati nei 5 giorni successivi, dato il livello di oggi dell'indice** (fascia {M['fascia_oggi']} di "
+                    f"{M['fasce']}, indice {M['indice_oggi']:+.2f}).")
+        st.dataframe(pd.DataFrame(M["mercati"])[["mercato", "mediana", "p10", "p90", "mediana_tutti", "n",
+                                                 "copertura_banda_fuori_campione"]], width="stretch", hide_index=True,
+                     column_config={"mediana": st.column_config.NumberColumn("mediana %", format="%+.2f"),
+                                    "p10": st.column_config.NumberColumn("10% peggiore", format="%+.2f"),
+                                    "p90": st.column_config.NumberColumn("10% migliore", format="%+.2f"),
+                                    "mediana_tutti": st.column_config.NumberColumn("mediana di tutti i giorni", format="%+.2f"),
+                                    "n": "giorni simili",
+                                    "copertura_banda_fuori_campione": st.column_config.NumberColumn(
+                                        "copertura della banda fuori campione", format="percent",
+                                        help="la banda 10-90% dovrebbe contenere l'80% dei casi; molto meno vuol dire che "
+                                             "l'incertezza e' sottostimata")})
+    I = leggi_storico("storico_indice.csv")
+    if I:
+        S_ = pd.read_csv(io.BytesIO(I), parse_dates=["data"])
+        col = "indice_live" if teatro == "Tutti" else f"z_{teatro}"
+        if col in S_:
+            fig = px.line(S_, x="data", y=col, height=280, labels={col: "z", "data": ""},
+                          title="Indice giornaliero dal 2022" + ("" if teatro == "Tutti" else f", {teatro}"))
+            fig.add_hline(y=P["soglia"], line_dash="dash", line_color="#990f3d")
+            st.plotly_chart(fig.update_layout(margin=dict(t=40, b=0)), width="stretch")
+    if B and B.get("complessivo"):
+        st.markdown(f"**Backtest walk-forward delle allerte** ({B['periodo'][0]} - {B['periodo'][1]}). {B['metodo']}")
+        tipo = st.radio("Rendimenti", ["operativa", "reazione"], horizontal=True,
+                        format_func=lambda x: {"operativa": "operativi (dalla chiusura del giorno dopo l'allerta)",
+                                               "reazione": "reazione (dal giorno prima, comprende il giorno dell'allerta)"}[x])
+        C = pd.DataFrame(B["complessivo"])
+        C = C[C["tipo"] == tipo]
+        st.dataframe(C[["mercato", "orizzonte", "segno_atteso", "n_allerte", "media_allerte", "media_tutti",
+                        "quota_direzione_attesa", "quota_base", "t"]], width="stretch", hide_index=True,
+                     column_config={"orizzonte": "sedute", "segno_atteso": "direzione attesa",
+                                    "media_allerte": st.column_config.NumberColumn("media dopo le allerte %", format="%+.2f"),
+                                    "media_tutti": st.column_config.NumberColumn("media di tutti i giorni %", format="%+.2f"),
+                                    "quota_direzione_attesa": st.column_config.NumberColumn("nella direzione attesa", format="percent"),
+                                    "quota_base": st.column_config.NumberColumn("un giorno qualsiasi", format="percent"),
+                                    "t": st.column_config.NumberColumn("t", format="%+.2f")})
+        st.caption("t oltre +-2: differenza difficile da attribuire al caso. Con poche decine di allerte i risultati sono "
+                   "fragili e possono cambiare con un anno in piu' di dati.")
+        A = leggi_storico("backtest_allerte_storiche.csv")
+        if A:
+            with st.expander("Le allerte storiche una per una"):
+                st.dataframe(pd.read_csv(io.BytesIO(A)), width="stretch", hide_index=True)
+
+
+def scenari_e_perdite(A: dict) -> None:
+    st.divider()
+    st.markdown("**Scenari di stress da episodi veri.** Come si sono mossi i mercati nelle 10 sedute dopo episodi "
+                "geopolitici simili (dati Yahoo giornalieri). Servono per lo stress degli investimenti (ORSA).")
+    SC = json_storico("scenari.json")
+    if not SC:
+        st.info("Gli scenari compaiono quando il calcolo sullo storico ha finito.")
+        return
+    sc = SC["scenari"]
+    nome = st.selectbox("Scenario", list(sc))
+    d = sc[nome]
+    M = pd.DataFrame(d["mercati"])
+    st.caption(f"Inizio: {d['data']}. {d['nota']}.")
+    if M.empty:
+        st.info("Dati di mercato non disponibili per questo scenario.")
+        return
+    st.dataframe(M[["mercato", "giorno_1", "sedute_10", "minimo", "massimo"]], width="stretch", hide_index=True,
+                 column_config={k: st.column_config.NumberColumn(k.replace("_", " ") + " %", format="%+.2f")
+                                for k in ("giorno_1", "sedute_10", "minimo", "massimo")})
+    st.markdown("**Il tuo portafoglio di investimenti** (modifica le cifre): perdita se lo scenario si ripetesse uguale.")
+    base = pd.DataFrame({"attivo": ["Azioni Europa", "Azioni USA", "Azioni emergenti", "Oro", "High yield USA", "Azioni assicurative"],
+                         "mercato_di_riferimento": ["Euro Stoxx 50", "S&P 500", "Mercati emergenti", "Oro", "High yield USA", "Munich Re"],
+                         "importo": [0.0] * 6})
+    E = st.data_editor(base, width="stretch", hide_index=True, key="inv_" + nome,
+                       column_config={"mercato_di_riferimento": st.column_config.SelectboxColumn(options=M["mercato"].tolist()),
+                                      "importo": st.column_config.NumberColumn(format="%,.0f")})
+    mov = M.set_index("mercato")
+    E["peggiore_%"] = E["mercato_di_riferimento"].map(mov["minimo"])
+    E["dopo_10_sedute_%"] = E["mercato_di_riferimento"].map(mov["sedute_10"])
+    E["perdita_peggiore"] = E["importo"] * E["peggiore_%"].clip(upper=0).fillna(0) / 100
+    if E["importo"].sum() > 0:
+        st.dataframe(E, width="stretch", hide_index=True)
+        st.metric("Perdita nel punto peggiore delle 10 sedute", f"{E['perdita_peggiore'].sum():,.0f}")
+        st.caption("Un episodio passato non si ripete uguale: e' un ordine di grandezza, non una previsione. Il punto peggiore "
+                   "di ogni mercato puo' cadere in giorni diversi.")
+
+    st.markdown("**Perdita indicativa sul portafoglio assicurativo.** Esposizione x probabilita' che il teatro vada in "
+                "allerta entro 7 giorni (previsioni) x tasso di danno se succede. I tassi di danno qui sotto sono **ipotesi "
+                "illustrative da sostituire** con quelle dell'ufficio attuariale: nessuna fonte pubblica li fornisce.")
+    P = json_storico("previsioni.json") or {}
+    prob = {s_["serie"]: s_["orizzonti"].get("7 giorni", {}).get("probabilita") for s_ in P.get("serie", [])}
+    tassi = st.data_editor(pd.DataFrame({"linea": [r["linea"] for r in A["linee"]],
+                                         "tasso_di_danno_%": [2.0, 1.0, 0.5, 1.0, 0.5, 0.5, 0.0]}),
+                           width="stretch", hide_index=True, key="tassi")
+    up = st.file_uploader("Portafoglio per teatro (CSV con colonne teatro, linea, esposizione)", type="csv", key="pf_teatri")
+    modello = pd.DataFrame({"teatro": list(TEATRI)[:3], "linea": [r["linea"] for r in A["linee"]][:3], "esposizione": [1_000_000] * 3})
+    st.download_button("Scarica un modello di file", modello.to_csv(index=False).encode(), file_name="portafoglio_teatri.csv")
+    if up is not None:
+        try:
+            E2 = pd.read_csv(up)
+            E2.columns = [c_.strip().lower() for c_ in E2.columns]
+            E2["probabilita_7g"] = E2["teatro"].map(prob)
+            E2["tasso_di_danno_%"] = E2["linea"].map(tassi.set_index("linea")["tasso_di_danno_%"]).fillna(0)
+            E2["perdita_indicativa"] = (pd.to_numeric(E2["esposizione"], errors="coerce").fillna(0) * E2["probabilita_7g"].fillna(0)
+                                        * E2["tasso_di_danno_%"] / 100)
+            st.dataframe(E2, width="stretch", hide_index=True,
+                         column_config={"probabilita_7g": st.column_config.NumberColumn(format="percent"),
+                                        "perdita_indicativa": st.column_config.NumberColumn(format="%,.0f")})
+            st.metric("Perdita attesa indicativa, prossimi 7 giorni", f"{E2['perdita_indicativa'].sum():,.0f}")
+        except Exception:  # noqa: BLE001
+            st.error("Il file deve avere le colonne teatro, linea, esposizione (teatro come nella barra laterale).")
 
 
 def qualita_tab(Q: dict, ritardo: float) -> None:
@@ -229,6 +446,7 @@ def assicurazioni_tab(S: dict, g: dict, storia: pd.DataFrame, merc_st: pd.DataFr
                      column_config={"paese": "paese (codice FIPS)",
                                     "impatto_medio": st.column_config.NumberColumn("impatto medio", format="%.1f")})
         esposizione_portafoglio(feed, A)
+    scenari_e_perdite(A)
 
 
 def esposizione_portafoglio(feed: pd.DataFrame, A: dict) -> None:
@@ -325,8 +543,8 @@ def pagina(teatro: str = "Tutti") -> None:
     c[3].metric("Notizie geopolitiche, ultima ora", f"{g.get('notizie_geo', 0)} su {g.get('notizie_tot', 0)}")
     c[4].metric("De-escalation", fmt(g.get("z_deesc")), help="tregue e negoziati tra Stati, z rispetto alla norma")
 
-    tabs = st.tabs(["Panorama", "Mappa", "Notizie", "Stretti marittimi", "Mercati", "Assicurazioni", "Allerte",
-                    "Qualita' dei dati", "Metodo"])
+    tabs = st.tabs(["Panorama", "Mappa", "Notizie", "Stretti e rotte", "Mercati", "Assicurazioni", "Previsioni e backtest",
+                    "Allerte", "Qualita' dei dati", "Metodo"])
 
     # ---------------- Panorama
     with tabs[0]:
@@ -431,7 +649,9 @@ def pagina(teatro: str = "Tutti") -> None:
                 m &= f["titolo"].fillna("").str.contains(q, case=False, regex=False)
             vis = f[m].sort_values(["ora", "impatto"], ascending=False)
             st.caption(f"{len(vis)} notizie su {len(f)} nelle ultime 24 ore")
-            st.dataframe(vis[["ora", "impatto", "titolo", "luogo", "regione", "canali", "stretti", "url"]], width="stretch",
+            if "testate" not in vis:
+                vis = vis.assign(testate=1)
+            st.dataframe(vis[["ora", "impatto", "testate", "titolo", "luogo", "regione", "canali", "stretti", "url"]], width="stretch",
                          hide_index=True, height=560,
                          column_config={"url": st.column_config.LinkColumn("fonte", display_text="apri"),
                                         "impatto": st.column_config.ProgressColumn("impatto", min_value=0, max_value=10, format="%.1f"),
@@ -439,6 +659,7 @@ def pagina(teatro: str = "Tutti") -> None:
 
     # ---------------- Stretti
     with tabs[3]:
+        transiti_tab(S, TEA)
         righe = []
         for k, d in STRETTI.items():
             if TEA and TEA["stretti"] and k not in TEA["stretti"]:
@@ -521,8 +742,12 @@ def pagina(teatro: str = "Tutti") -> None:
     with tabs[5]:
         assicurazioni_tab(S, g, storia, merc_st, feed)
 
-    # ---------------- Allerte
+    # ---------------- Previsioni e backtest
     with tabs[6]:
+        previsioni_tab(teatro)
+
+    # ---------------- Allerte
+    with tabs[7]:
         if registro.empty:
             st.info("Nessun cambio di stato registrato.")
         else:
@@ -530,11 +755,11 @@ def pagina(teatro: str = "Tutti") -> None:
             verifica_a_posteriori(registro, merc_st)
 
     # ---------------- Qualita' dei dati
-    with tabs[7]:
+    with tabs[8]:
         qualita_tab(Q, ritardo)
 
     # ---------------- Metodo
-    with tabs[8]:
+    with tabs[9]:
         st.markdown("""
 **Cosa misura.** Ogni 15 minuti il monitor legge gli eventi GDELT 2.0 e i temi GKG. Tiene solo le notizie davvero
 geopolitiche: eventi di conflitto con attori statali o tra paesi diversi, su un tema di conflitto, senza la cronaca
@@ -579,4 +804,9 @@ with st.sidebar:
     st.header("Teatro di crisi")
     _teatro = st.radio("Mostra", ["Tutti", *TEATRI], index=0,
                        help="Filtra mappa, notizie, stretti e mercati sul teatro scelto (paesi e parole chiave)")
+    if DATI_URL and "raw.githubusercontent.com/" in DATI_URL:
+        _u, _r = DATI_URL.split("raw.githubusercontent.com/")[1].split("/")[:2]
+        _pages = f"https://{_u}.github.io/{_r}/"
+        st.markdown(f"[Report PDF settimanale]({_pages}report_settimanale.pdf) · [English version]({_pages}en/) · "
+                    f"[API dei segnali]({_pages}api/)")
 pagina(_teatro)
