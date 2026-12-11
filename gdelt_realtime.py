@@ -63,6 +63,8 @@ LOG_CSV = DIR / "registro_allerte.csv"
 URL_LAST = "http://data.gdeltproject.org/gdeltv2/lastupdate.txt"
 URL_SLOT = "http://data.gdeltproject.org/gdeltv2/{ts}.export.CSV.zip"
 URL_YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/{s}?interval=5m&range=5d"
+# variazione ufficiale del giorno, fino a 20 simboli per richiesta (verificato l'11/12/2026: con 25 risponde 400)
+URL_SPARK = "https://query1.finance.yahoo.com/v7/finance/spark?symbols={s}&range=5d&interval=1d"
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"}
 
 # GDELT 2.0 export: 61 colonne (verificato sul file 20261211110000)
@@ -466,6 +468,21 @@ def mercati(tutti: bool = True) -> list[dict]:
         for q in ex.map(quotazione, simboli):
             if q:
                 _CACHE_MERCATI[q["simbolo"]] = q
+    # la variazione del giorno ufficiale di Yahoo (sulla chiusura o sul settlement di ieri) sostituisce la stima dalle
+    # barre a 5 minuti, che per i future puo' differire di qualche punto
+    for i in range(0, len(simboli), 20):
+        try:
+            j = json.loads(_get(URL_SPARK.format(s=urllib.parse.quote(",".join(simboli[i:i + 20]))), timeout=20))
+            for r in j["spark"]["result"]:
+                m = r["response"][0]["meta"]
+                x = _CACHE_MERCATI.get(r["symbol"])
+                pct = m.get("regularMarketChangePercent")
+                if x is None or pct is None:
+                    continue
+                pz = float(m.get("regularMarketPrice", x["prezzo"]))
+                x["var_giorno"] = float(pct) if r["symbol"] != "^TNX" else pz - pz / (1 + float(pct) / 100)
+        except Exception:  # noqa: BLE001  (resta la stima dalle barre a 5 minuti)
+            pass
     return [_CACHE_MERCATI[s_] for s_ in MERCATI if s_ in _CACHE_MERCATI]
 
 
