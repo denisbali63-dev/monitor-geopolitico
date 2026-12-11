@@ -96,6 +96,33 @@ STRETTI = {
 }
 RAGGIO_KM = 350
 
+# Preset per teatro di crisi (idea da nabylb/aegis-intelligence, licenza MIT): paesi (codici FIPS di GDELT), parole
+# chiave nel titolo o nell'URL, stretti e mercati da guardare, centro della mappa
+TEATRI = {
+    "Medio Oriente e Golfo": dict(paesi="IS WE GZ LE SY IZ IR SA YM JO KU QA AE BA MU",
+                                  parole=("israel", "gaza", "iran", "tehran", "hezbollah", "hamas", "houthi", "hormuz"),
+                                  stretti=["Hormuz", "Suez", "Bab el-Mandeb"],
+                                  mercati=["BZ=F", "^OVX", "TA35.TA", "KSA", "FRO", "STNG", "DHT", "GC=F"],
+                                  centro=(29, 47), scala=4),
+    "Russia-Ucraina": dict(paesi="RS UP BO MD",
+                           parole=("ukrain", "russia", "kremlin", "kyiv", "moscow", "putin", "zelensky", "crimea", "donbas"),
+                           stretti=["Stretti turchi", "Stretti danesi"],
+                           mercati=["TTF=F", "ZW=F", "ZC=F", "PA=F", "RHM.DE", "^STOXX50E", "EURCHF=X"],
+                           centro=(50, 33), scala=4),
+    "Taiwan e Asia orientale": dict(paesi="TW CH RP KN KS JA",
+                                    parole=("taiwan", "south china sea", "taipei", "pyongyang", "north korea"),
+                                    stretti=["Taiwan", "Malacca"],
+                                    mercati=["^TWII", "EWT", "^HSI", "FXI", "^KS11", "^N225", "USDCNY=X", "HG=F"],
+                                    centro=(26, 122), scala=3.5),
+    "Mar Rosso e Corno d'Africa": dict(paesi="YM ER DJ SO SU EG ET",
+                                       parole=("red sea", "houthi", "mandeb", "gulf of aden", "suez", "somali"),
+                                       stretti=["Bab el-Mandeb", "Suez"],
+                                       mercati=["MAERSK-B.CO", "HLAG.DE", "ZIM", "BDRY", "BZ=F", "FRO"],
+                                       centro=(17, 41), scala=4),
+    "India-Pakistan": dict(paesi="IN PK AF", parole=("kashmir", "pakistan", "india"),
+                           stretti=[], mercati=["^BSESN", "EEM", "GC=F", "USDCNY=X"], centro=(30, 72), scala=4),
+}
+
 
 def _dist_km(lat, lon, lat0, lon0):
     la, lo, la0, lo0 = map(np.radians, (lat, lon, lat0, lon0))
@@ -312,6 +339,11 @@ def slot_stats(ts: str, gkg: bool = True, definizione: str = "quadclass") -> dic
         hit = vicino | citato
         out[f"s_{nome}"] = int(hit.sum())
         agg.loc[hit, "stretti"] = agg.loc[hit, "stretti"] + nome + ","
+    agg["teatri"] = ""
+    for nome, d in TEATRI.items():
+        hit = agg["paese"].isin(d["paesi"].split()) | testo.apply(lambda t, p=d["parole"]: any(w in t for w in p))
+        out[f"t_{nome}"] = int(hit.sum())
+        agg.loc[hit, "teatri"] = agg.loc[hit, "teatri"] + nome + ","
     agg["ts"] = ts
     out["_feed"] = agg.reset_index().round({"tono": 2, "impatto": 1, "lat": 3, "lon": 3}).to_dict("records")
     return out
@@ -367,10 +399,11 @@ def indice_ora(store: pd.DataFrame, finestra: int = 4) -> dict:
     """Somma gli ultimi `finestra` slot (1 ora) e li confronta con tutte le ore precedenti della baseline."""
     s = store[store["n"] > 0].sort_values("ts").reset_index(drop=True)
     regs = [*REGIONI, "Altro"]
-    for c_ in ("n_estremi", "n_deesc", "n_gkg", *[f"s_{k}" for k in STRETTI], *[f"a_{k}" for k in TEMI_ASSIC]):
+    for c_ in ("n_estremi", "n_deesc", "n_gkg", *[f"s_{k}" for k in STRETTI], *[f"a_{k}" for k in TEMI_ASSIC],
+               *[f"t_{k}" for k in TEATRI]):
         if c_ not in s:
             s[c_] = np.nan
-    cols = [f"s_{k}" for k in STRETTI] + [f"a_{k}" for k in TEMI_ASSIC] + ["n_gkg", "n", "n_geo", "n_estremi", "n_deesc", "tone_sum", "n_tone"] + [f"w_{c}" for c in CANALI] + [f"r_{r}" for r in regs]
+    cols = [f"s_{k}" for k in STRETTI] + [f"t_{k}" for k in TEATRI] + [f"a_{k}" for k in TEMI_ASSIC] + ["n_gkg", "n", "n_geo", "n_estremi", "n_deesc", "tone_sum", "n_tone"] + [f"w_{c}" for c in CANALI] + [f"r_{r}" for r in regs]
     roll = s[cols].rolling(finestra).sum()
     roll["quota"] = roll["n_geo"] / roll["n"]
     roll["tono"] = roll["tone_sum"] / roll["n_tone"]
@@ -402,6 +435,13 @@ def indice_ora(store: pd.DataFrame, finestra: int = 4) -> dict:
     base, cur = roll.iloc[:-finestra].dropna(subset=["quota"]), roll.iloc[-1]
     z_ass = {k: z(f"ass_{k}") for k in TEMI_ASSIC}
     n_ass = {k: int(cur[f"a_{k}"]) if pd.notna(cur[f"a_{k}"]) else 0 for k in TEMI_ASSIC}
+    zte = {}
+    for k in TEATRI:  # notizie sul teatro nell'ultima ora, z rispetto alla norma (come per gli stretti)
+        roll[f"te_{k}"] = roll[f"t_{k}"] / roll["n"]
+        base_k = roll.iloc[:-finestra][f"te_{k}"].dropna()
+        sd = base_k.std()
+        zte[k] = dict(n=int(cur[f"t_{k}"]) if pd.notna(cur[f"t_{k}"]) else 0,
+                      z=float((roll.iloc[-1][f"te_{k}"] - base_k.mean()) / sd) if sd and sd > 0 else float("nan"))
     zc = {c: z(f"q_{c}") for c in CANALI}
     zr = {r: z(f"g_{r}") for r in regs}
     ch = max(zc, key=lambda k: -np.inf if math.isnan(zc[k]) else zc[k])
@@ -419,7 +459,8 @@ def indice_ora(store: pd.DataFrame, finestra: int = 4) -> dict:
           - (serie["tono"] - base["tono"].mean()) / base["tono"].std()) / 2
     pressione = float(zs.tail(96).mean()) if len(zs) else float("nan")  # media dell'indice nelle ultime 24 ore
     return dict(ts=cur["ts"], indice=indice, z_quota=zq, z_tono=zt, z_estremi=ze, z_deesc=zd, pressione=pressione, stretti=zst,
-                canale=ch, z_canali=zc, z_regioni=zr, z_assic=z_ass, n_assic=n_ass,
+                canale=ch, z_canali=zc, z_regioni=zr, z_assic=z_ass, n_assic=n_ass, teatri=zte,
+                slot_presenti=int(len(s)), slot_attesi=int(len(store)),
                 notizie_geo=int(cur["n_geo"]), notizie_tot=int(cur["n"]),
                 affidabile=bool(cur["n"] >= base["n"].quantile(0.25)), esempi=esempi,
                 paesi=dict(sorted(paesi.items(), key=lambda x: -x[1])[:6]),
@@ -727,7 +768,7 @@ Eventi estremi (Goldstein &le; -7) z {fz(g['z_estremi'])}. De-escalation (tregue
 
 
 def salva_storia(g: dict, comp: dict, stato: str, q: list[dict], giorni: int = 30, giorni_mercati: int = 14,
-                 pan: dict | None = None) -> None:
+                 pan: dict | None = None, pres: dict | None = None) -> None:
     """Storico per la piattaforma: una riga per ciclo con indice e componenti; le quotazioni al massimo ogni
     14 minuti (in locale il ciclo e' di un minuto e il file diventerebbe enorme)."""
     ora = datetime.now(timezone.utc).isoformat(timespec="minutes")
@@ -738,6 +779,8 @@ def salva_storia(g: dict, comp: dict, stato: str, q: list[dict], giorni: int = 3
                 **{f"regione_{k}": v for k, v in g["z_regioni"].items()},
                 **{f"stretto_{k}": v["z"] for k, v in g["stretti"].items()},
                 **{f"assic_{k}": v for k, v in g.get("z_assic", {}).items()},
+                **{f"teatro_{k}": v["z"] for k, v in g.get("teatri", {}).items()},
+                **{f"pressione_{k}": v for k, v in (pres or {}).items() if k in ("p7", "p30", "composta")},
                 **{f"paniere_{k}": v["var_giorno"] for k, v in (pan or {}).items()})
     adesso = datetime.now(timezone.utc)
     lim = (adesso - timedelta(days=giorni)).isoformat(timespec="minutes")
@@ -753,8 +796,130 @@ def salva_storia(g: dict, comp: dict, stato: str, q: list[dict], giorni: int = 3
         df[df["ora"] >= limite].round(4).to_csv(path, index=False)
 
 
+# --------------------------------------------------------------------------
+# Pressione su piu' orizzonti e cambio di regime
+# --------------------------------------------------------------------------
+def pressioni(g: dict) -> dict:
+    """Pressione a 24 ore, 7 e 30 giorni e pressione composta 0,5*24h + 0,3*7g + 0,2*30g (formula di
+    ipalumbo73/hormuz-index). 7 e 30 giorni sono medie dell'indice salvato a ogni ciclo: finche' lo storico e' piu'
+    corto si usa quello che c'e' (da 1 giorno per i 7 giorni, da 7 per i 30) e lo si dichiara."""
+    out = dict(p24=g["pressione"], p7=float("nan"), p30=float("nan"), giorni_storia=0.0)
+    if STORIA_CSV.exists():
+        h = pd.read_csv(STORIA_CSV, usecols=["ora", "indice"])
+        h["ora"] = pd.to_datetime(h["ora"], utc=True)
+        h = h.dropna()
+        if len(h):
+            ora = h["ora"].max()
+            out["giorni_storia"] = float((ora - h["ora"].min()).total_seconds() / 86400)
+            # una media a 7 giorni su poche ore direbbe solo cosa e' successo oggi: si calcola da 1 giorno di storico
+            # (7 giorni da 1, 30 giorni da 7)
+            if out["giorni_storia"] >= 1:
+                out["p7"] = float(h.loc[h["ora"] > ora - pd.Timedelta(days=7), "indice"].mean())
+            if out["giorni_storia"] >= 7:
+                out["p30"] = float(h.loc[h["ora"] > ora - pd.Timedelta(days=30), "indice"].mean())
+    pesi = {"p24": 0.5, "p7": 0.3, "p30": 0.2}
+    val = {k: out[k] for k in pesi if not math.isnan(out[k])}
+    out["composta"] = sum(pesi[k] * v for k, v in val.items()) / sum(pesi[k] for k in val) if val else float("nan")
+    return out
+
+
+def regime(prec: str | None, ore: float = 6, entra: float = 1.0, esce: float = 0.5) -> dict:
+    """CRISI PERSISTENTE quando la pressione a 24 ore resta sopra `entra` per almeno `ore` ore; si esce quando scende
+    sotto `esce` (isteresi, per non oscillare). Idea delle allerte di cambio di regime di
+    SecondOrderEdge/Iran_Conflict_Dashboard."""
+    out = dict(regime=prec or "NORMALE", ore_sopra=0.0)
+    if not STORIA_CSV.exists():
+        return out
+    h = pd.read_csv(STORIA_CSV, usecols=["ora", "pressione"]).dropna()
+    if h.empty:
+        return out
+    h["ora"] = pd.to_datetime(h["ora"], utc=True)
+    h = h.sort_values("ora")
+    sotto = h[h["pressione"] <= entra]
+    inizio = sotto["ora"].max() if len(sotto) else h["ora"].min()
+    out["ore_sopra"] = float((h["ora"].max() - inizio).total_seconds() / 3600) if h["pressione"].iloc[-1] > entra else 0.0
+    ultima = float(h["pressione"].iloc[-1])
+    if out["ore_sopra"] >= ore:
+        out["regime"] = "CRISI PERSISTENTE"
+    elif out["regime"] == "CRISI PERSISTENTE" and ultima >= esce:
+        out["regime"] = "CRISI PERSISTENTE"
+    else:
+        out["regime"] = "NORMALE"
+    return out
+
+
+# --------------------------------------------------------------------------
+# Qualita' dei dati (idea della pagina "data quality" di VanshGupta18/Forsyt, licenza MIT)
+# --------------------------------------------------------------------------
+def qualita(g: dict, q: list[dict], lente: dict, inizio_ciclo: datetime, modo: str) -> dict:
+    adesso = datetime.now(timezone.utc)
+    t_slot = datetime.strptime(str(g["ts"]), "%Y%m%d%H%M%S").replace(tzinfo=timezone.utc)
+    letti = {x["simbolo"] for x in q}
+    gpr = lente.get("gpr_act", {})
+    try:
+        n_feed = len(pd.read_csv(FEED_CSV, usecols=["url"])) if FEED_CSV.exists() else 0
+    except Exception:  # noqa: BLE001
+        n_feed = 0
+    return dict(
+        ora_ciclo=adesso.isoformat(timespec="minutes"), durata_ciclo_s=round((datetime.now() - inizio_ciclo).total_seconds(), 1),
+        versione=modo, gdelt_ultimo_slot=t_slot.isoformat(timespec="minutes"),
+        gdelt_ritardo_min=round((adesso - t_slot).total_seconds() / 60, 1),
+        slot_presenti=g.get("slot_presenti"), slot_attesi=g.get("slot_attesi"), ore_baseline=g.get("n_ore_base"),
+        notizie_ultima_ora=g.get("notizie_tot"), volume_affidabile=g.get("affidabile"),
+        mercati_letti=len(q), mercati_totali=len(MERCATI), mercati_aperti=sum(bool(x.get("aperto")) for x in q),
+        mercati_mancanti=[MERCATI[s_] for s_ in MERCATI if s_ not in letti],
+        gpr_ultimo_dato=gpr.get("data"), gpr_errore=lente.get("errore_gpr"),
+        vix_storico=bool(lente.get("sd_vix_giorno")), vix_errore=lente.get("errore_vix"), notizie_nel_feed=n_feed)
+
+
+# --------------------------------------------------------------------------
+# Rapporto sintetico (SITREP, idea di nabylb/aegis-intelligence): ogni mattina su GitHub e Telegram
+# --------------------------------------------------------------------------
+def sitrep(stato: str, g: dict, q: list[dict], comp: dict, ass: dict, pan: dict, pres: dict, reg: dict) -> str:
+    by = {x["simbolo"]: x for x in q}
+    f = fmt_z
+    righe = [f"Stato: {stato}. Regime: {reg['regime']}.",
+             f"Sorpresa ultima ora {f(g['indice'])}; pressione 24h {f(pres['p24'])}, 7g {f(pres['p7'])}, 30g {f(pres['p30'])}, "
+             f"composta {f(pres['composta'])}. Indice composito {f(comp.get('valore'))}."]
+    zc = sorted(((k, v) for k, v in g["z_canali"].items() if not math.isnan(v)), key=lambda kv: -kv[1])[:3]
+    righe.append("Canali piu' sopra la norma: " + ", ".join(f"{k} {f(v)}" for k, v in zc) + ".")
+    te = sorted(((k, v["z"]) for k, v in g.get("teatri", {}).items() if not math.isnan(v["z"])), key=lambda kv: -kv[1])
+    if te:
+        righe.append("Teatri: " + ", ".join(f"{k} {f(v)}" for k, v in te) + ".")
+    st_ = sorted(((k, v["z"]) for k, v in g["stretti"].items() if not math.isnan(v["z"])), key=lambda kv: -kv[1])[:3]
+    if st_:
+        righe.append("Stretti piu' sotto pressione: " + ", ".join(f"{k} {f(v)}" for k, v in st_) + ".")
+    att = [f"{r['linea']} ({r['livello']})" for r in ass["linee"] if r["livello"] in ("alto", "attenzione")]
+    righe.append("Assicurazioni: " + (", ".join(att) if att else "tutte le linee nella norma") + ".")
+    mk = [f"{by[s_]['nome']} {by[s_]['var_giorno']:+.2f}{'' if s_ == '^TNX' else '%'}"
+          for s_ in ("^STOXX50E", "^GSPC", "^VIX", "BZ=F", "TTF=F", "GC=F") if s_ in by]
+    righe.append("Mercati (ultima seduta): " + ", ".join(mk) + ".")
+    if pan:
+        righe.append("Panieri vs mercato: " + ", ".join(f"{k} {v['relativo_giorno']:+.2f}" for k, v in pan.items()
+                                                        if not math.isnan(v["relativo_giorno"])) + " punti.")
+    if FEED_CSV.exists():
+        fd = pd.read_csv(FEED_CSV).sort_values("impatto", ascending=False).head(5)
+        righe.append("Notizie piu' rilevanti nelle ultime 24 ore:")
+        righe += [f"- {(r['titolo'] if isinstance(r['titolo'], str) and r['titolo'] else r['url'][:90])} "
+                  f"(impatto {r['impatto']}) {r['url']}" for _, r in fd.iterrows()]
+    return "\n".join(righe)
+
+
+def invia_rapporto(titolo: str, testo: str) -> None:
+    """Come avvisa(), ma senza notifica sul Mac (il rapporto e' lungo)."""
+    avvisa_github(titolo, testo)
+    tok, chat = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+    if tok and chat:
+        dati = urllib.parse.urlencode({"chat_id": chat, "text": f"{titolo}\n{testo}"[:4000],
+                                       "disable_web_page_preview": "true"}).encode()
+        try:
+            urllib.request.urlopen(f"https://api.telegram.org/bot{tok}/sendMessage", dati, timeout=20).read()
+        except Exception as ex:  # noqa: BLE001
+            print("Telegram non raggiungibile:", ex)
+
+
 def registra(stato: str, g: dict, conf: list[str], anom: list[str]) -> None:
-    riga = pd.DataFrame([dict(ora=datetime.now().isoformat(timespec="seconds"), stato=stato, slot=g["ts"],
+    riga = pd.DataFrame([dict(ora=datetime.now(timezone.utc).isoformat(timespec="seconds"), stato=stato, slot=g["ts"],
                               indice=round(g["indice"], 2), canale=g["canale"], conferma="; ".join(conf),
                               anomalie="; ".join(anom))])
     riga.to_csv(LOG_CSV, mode="a", header=not LOG_CSV.exists(), index=False)
@@ -850,14 +1015,17 @@ def main() -> None:
     ultima_notifica = datetime.min
     lente, t_lente = {}, datetime.min
     t_tutti = datetime.min
-    modo = "v5_" + ("leggero" if a.senza_gkg else "gkg") + "_" + a.definizione  # v3: nuove colonne (estremi, de-escalation)
+    modo = "v6_" + ("leggero" if a.senza_gkg else "gkg") + "_" + a.definizione  # v3: nuove colonne (estremi, de-escalation)
     modo_f = DIR / "modo.txt"
     if modo_f.exists() and modo_f.read_text() != modo:  # cambiate le opzioni: la baseline va ricostruita
         store = pd.DataFrame()
     modo_f.write_text(modo)
     print("Monitor avviato. Cruscotto:", DIR / "cruscotto.html", "(Ctrl+C per fermare)")
+    reg_f = DIR / "ultimo_regime.txt"
+    sitrep_f = DIR / "ultimo_sitrep.txt"
     while True:
         try:
+            inizio_ciclo = datetime.now()
             store = aggiorna_gdelt(store, a.giorni_base, not a.senza_gkg, a.definizione)
             g = indice_ora(store)
             # in cloud un ciclo ogni 15 minuti: tutti i mercati; in locale i secondari ogni 5 minuti
@@ -870,8 +1038,27 @@ def main() -> None:
             comp = composito(g, q, lente)
             stato, conf, anom = classifica(g, q, a.soglia, a.z_mercato)
             ass = assicurazioni(g, q, comp, pan)
+            pres = pressioni(g)
             cruscotto(g, q, stato, conf, anom, a.soglia, refresh=max(30, a.intervallo), comp=comp, ass=ass, pan=pan)
-            salva_storia(g, comp, stato, q, pan=pan)
+            salva_storia(g, comp, stato, q, pan=pan, pres=pres)
+            reg_prec = reg_f.read_text().strip() if reg_f.exists() else None
+            reg = regime(reg_prec)
+            if reg_prec is not None and reg["regime"] != reg_prec:
+                avvisa(f"Cambio di regime: {reg['regime']}",
+                       f"pressione 24 ore {fmt_z(g['pressione'])}" + (f", sopra 1 da {reg['ore_sopra']:.0f} ore"
+                                                                       if reg["regime"] != "NORMALE" else ", tornata sotto 0,5"))
+            reg_f.write_text(reg["regime"])
+            rapporto = sitrep(stato, g, q, comp, ass, pan, pres, reg)
+            (DIR / "sitrep.txt").write_text(rapporto, encoding="utf-8")
+            # rapporto del mattino: al primo ciclo dopo le 6:00 UTC (7:00 in Italia d'inverno, 8:00 d'estate)
+            oggi = datetime.now(timezone.utc).date().isoformat()
+            if datetime.now(timezone.utc).hour >= 6 and (not sitrep_f.exists() or sitrep_f.read_text().strip() != oggi):
+                invia_rapporto(f"Rapporto del mattino, {oggi}", rapporto)
+                sitrep_f.write_text(oggi)
+            # stato.json completo per la piattaforma (il cruscotto lo scrive gia', qui si aggiungono le parti nuove)
+            S = json.loads((DIR / "stato.json").read_text())
+            S.update(pressioni=pres, regime=reg, qualita=qualita(g, q, lente, inizio_ciclo, modo))
+            (DIR / "stato.json").write_text(json.dumps(S, default=str, indent=1))
             print(f"{datetime.now():%H:%M:%S}  {stato:22s} indice {g['indice']:+.2f}  composito {comp['valore']:+.2f}  canale {g['canale']:10s} "
                   f"mercati letti {len(q)}/{len(MERCATI)}")
             if stato != stato_prec:

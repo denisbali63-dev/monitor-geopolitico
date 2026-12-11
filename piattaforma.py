@@ -27,7 +27,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from gdelt_live import ESITI_TESI
-from gdelt_realtime import GRUPPI_MERCATI, GRUPPO_DI, LINEE_ASSIC, MERCATI, PANIERI, STRETTI
+from gdelt_realtime import ATTESI, GRUPPI_MERCATI, GRUPPO_DI, LINEE_ASSIC, MERCATI, PANIERI, STRETTI, TEATRI
 
 st.set_page_config(page_title="Rischio geopolitico live", layout="wide", page_icon="🌍")
 
@@ -62,6 +62,76 @@ def fmt(v, d=2, segno=True) -> str:
         return "n.d." if v is None or np.isnan(v) else (f"{v:+.{d}f}" if segno else f"{v:.{d}f}")
     except TypeError:
         return str(v)
+
+
+def qualita_tab(Q: dict, ritardo: float) -> None:
+    if not Q:
+        st.info("La pagina si riempie dal prossimo ciclo del monitor aggiornato.")
+        return
+    ok = lambda b: "✅" if b else "⚠️"  # noqa: E731
+    righe = [
+        ("Notizie GDELT", ok(ritardo < 45), f"ultimo file delle {Q.get('gdelt_ultimo_slot', '')[11:16]} UTC, "
+                                            f"{ritardo:.0f} minuti fa (GDELT pubblica ogni 15 minuti)"),
+        ("Storico di confronto", ok((Q.get("slot_presenti") or 0) >= 0.9 * (Q.get("slot_attesi") or 1)),
+         f"{Q.get('slot_presenti')} file su {Q.get('slot_attesi')} ({Q.get('ore_baseline')} ore di baseline)"),
+        ("Volume dell'ultima ora", ok(Q.get("volume_affidabile")),
+         f"{Q.get('notizie_ultima_ora')} notizie" + ("" if Q.get("volume_affidabile") else ": basso, sorpresa poco affidabile")),
+        ("Mercati", ok(Q.get("mercati_letti") == Q.get("mercati_totali")),
+         f"{Q.get('mercati_letti')} letti su {Q.get('mercati_totali')}, {Q.get('mercati_aperti')} aperti ora"
+         + (f"; mancano: {', '.join(Q['mercati_mancanti'])}" if Q.get("mercati_mancanti") else "")),
+        ("GPR Caldara-Iacoviello", ok(Q.get("gpr_ultimo_dato") and not Q.get("gpr_errore")),
+         f"ultimo dato {Q.get('gpr_ultimo_dato') or 'n.d.'} (esce con alcuni giorni di ritardo)"
+         + (f"; errore: {Q['gpr_errore']}" if Q.get("gpr_errore") else "")),
+        ("Storico VIX per il composito", ok(Q.get("vix_storico")), "presente" if Q.get("vix_storico") else str(Q.get("vix_errore"))),
+        ("Feed delle notizie", ok((Q.get("notizie_nel_feed") or 0) > 0), f"{Q.get('notizie_nel_feed')} notizie nelle ultime 24 ore"),
+        ("Ciclo del monitor", ok((Q.get("durata_ciclo_s") or 0) < 600),
+         f"ultimo alle {Q.get('ora_ciclo', '')[11:16]} UTC, durata {Q.get('durata_ciclo_s')} s, versione {Q.get('versione')}"),
+    ]
+    st.dataframe(pd.DataFrame(righe, columns=["fonte", "stato", "dettaglio"]), width="stretch", hide_index=True)
+    st.caption("Un dato vecchio o mancante non ferma il monitor: le allerte usano quello che c'e', e qui si vede cosa manca.")
+
+
+def verifica_a_posteriori(registro: pd.DataFrame, merc_st: pd.DataFrame) -> None:
+    """Per ogni allerta passata: cosa hanno fatto i mercati attesi per quel canale 1, 4 e 24 ore dopo
+    (idea dell'"hindsight validator" di BasilSuhail, licenza MIT)."""
+    st.markdown("**Verifica a posteriori delle allerte.** Per ogni NOTIZIA o CONFERMATA si guarda se i mercati attesi per "
+                "quel canale si sono mossi nella direzione prevista nelle ore successive.")
+    al = registro[registro["stato"].isin(["NOTIZIA", "CONFERMATA"])].copy()
+    if al.empty or merc_st.empty:
+        st.caption("Servono allerte passate e lo storico dei mercati (14 giorni).")
+        return
+    al["t"] = pd.to_datetime(al["ora"], utc=True, errors="coerce", format="mixed")
+    m = merc_st.copy()
+    m["t"] = pd.to_datetime(m["ora"], utc=True, errors="coerce", format="mixed")
+    piv = m.pivot_table(index="t", columns="simbolo", values="prezzo").sort_index().ffill()
+    righe = []
+    for _, a in al.dropna(subset=["t"]).iterrows():
+        attesi = ATTESI.get(a["canale"], {})
+        dopo0 = piv[piv.index >= a["t"]]
+        if dopo0.empty:
+            continue
+        p0, r = dopo0.iloc[0], dict(ora=a["t"].tz_convert(None), stato=a["stato"], canale=a["canale"])
+        for ore in (1, 4, 24):
+            d = piv[piv.index >= a["t"] + pd.Timedelta(hours=ore)]
+            if d.empty:
+                r[f"coerenti_{ore}h"] = None
+                continue
+            mosse = [segno * (d.iloc[0][s_] / p0[s_] - 1) for s_, segno in attesi.items()
+                     if s_ in piv and pd.notna(p0.get(s_)) and pd.notna(d.iloc[0].get(s_)) and d.iloc[0][s_] != p0[s_]]
+            r[f"coerenti_{ore}h"] = f"{sum(x > 0 for x in mosse)} su {len(mosse)}" if mosse else None
+            r[f"_q{ore}"] = (sum(x > 0 for x in mosse) / len(mosse)) if mosse else np.nan
+        righe.append(r)
+    if not righe:
+        st.caption("Nessuna allerta con dati di mercato successivi.")
+        return
+    R = pd.DataFrame(righe)
+    st.dataframe(R[[c_ for c_ in R.columns if not c_.startswith("_")]], width="stretch", hide_index=True)
+    if "_q24" in R and R["_q24"].notna().any():
+        q = R["_q24"].dropna()
+        st.metric("Allerte con la maggioranza dei mercati nella direzione attesa a 24 ore",
+                  f"{(q > 0.5).sum()} su {len(q)}")
+    st.caption("Con poche allerte questo numero dice poco: e' la base per misurare nel tempo quanto vale il segnale. "
+               "I prezzi sono quelli salvati ogni 15 minuti; i mercati chiusi non si muovono.")
 
 
 COL_LIV = {"alto": "#990f3d", "attenzione": "#c2410c", "normale": "#0d7680", "n.d.": "#777"}
@@ -158,10 +228,57 @@ def assicurazioni_tab(S: dict, g: dict, storia: pd.DataFrame, merc_st: pd.DataFr
         st.dataframe(P, width="stretch", hide_index=True,
                      column_config={"paese": "paese (codice FIPS)",
                                     "impatto_medio": st.column_config.NumberColumn("impatto medio", format="%.1f")})
+        esposizione_portafoglio(feed, A)
+
+
+def esposizione_portafoglio(feed: pd.DataFrame, A: dict) -> None:
+    """Il portafoglio dell'assicuratore (somme assicurate per paese e linea) incrociato con il rischio di oggi.
+    Il file resta nel browser della sessione: non viene salvato ne' inviato altrove."""
+    st.markdown("**Il tuo portafoglio.** Carica un CSV con le colonne `paese`, `linea`, `esposizione` (somme assicurate, "
+                "in qualsiasi valuta). Il paese puo' essere il codice FIPS usato da GDELT o il nome in inglese; la linea "
+                "una di quelle sopra. Il file resta in questa sessione e non viene salvato.")
+    f = feed.copy()
+    f["nome_paese"] = f["luogo"].fillna("").str.split(",").str[-1].str.strip()
+    nomi = (f[f["nome_paese"] != ""].groupby("paese")["nome_paese"].agg(lambda x: x.mode().iloc[0]))
+    P = f.groupby("paese").agg(notizie=("url", "count"), impatto=("impatto", "mean"))
+    P["punteggio"] = (P["notizie"] * P["impatto"]) / max((P["notizie"] * P["impatto"]).max(), 1e-9) * 100
+    P["nome"] = nomi.reindex(P.index).fillna("")
+    linee = [r["linea"] for r in A["linee"]]
+    top = P.sort_values("punteggio", ascending=False).head(5).index.tolist() or ["UP"]
+    modello = pd.DataFrame({"paese": top, "linea": (linee * len(top))[:len(top)], "esposizione": [1_000_000] * len(top)})
+    st.download_button("Scarica un modello di file", modello.to_csv(index=False).encode(), file_name="portafoglio_modello.csv")
+    up = st.file_uploader("Portafoglio (CSV)", type="csv")
+    if up is None:
+        return
+    try:
+        E = pd.read_csv(up)
+        E.columns = [c_.strip().lower() for c_ in E.columns]
+        assert {"paese", "linea", "esposizione"} <= set(E.columns)
+    except Exception:  # noqa: BLE001
+        st.error("Il file deve avere le colonne paese, linea, esposizione.")
+        return
+    da_nome = {v.lower(): k for k, v in P["nome"].items() if v}
+    E["codice"] = E["paese"].astype(str).str.strip().map(lambda x: x.upper() if x.upper() in P.index else da_nome.get(x.lower()))
+    liv = {r["linea"]: r for r in A["linee"]}
+    fatt = {"alto": 1.0, "attenzione": 0.5, "normale": 0.1}
+    E["punteggio_paese"] = E["codice"].map(P["punteggio"]).fillna(0)
+    E["livello_linea"] = E["linea"].map(lambda x: liv.get(x, {}).get("livello", "n.d."))
+    E["esposizione_a_rischio"] = (pd.to_numeric(E["esposizione"], errors="coerce").fillna(0) * E["punteggio_paese"] / 100
+                                  * E["livello_linea"].map(fatt).fillna(0.1))
+    st.dataframe(E.sort_values("esposizione_a_rischio", ascending=False), width="stretch", hide_index=True,
+                 column_config={"punteggio_paese": st.column_config.NumberColumn("rischio paese 0-100", format="%.0f"),
+                                "esposizione_a_rischio": st.column_config.NumberColumn("esposizione a rischio", format="%,.0f")})
+    tot = pd.to_numeric(E["esposizione"], errors="coerce").sum()
+    st.metric("Esposizione a rischio oggi", f"{E['esposizione_a_rischio'].sum():,.0f}",
+              help="somma di esposizione x rischio paese (0-100, dalle notizie delle ultime 24 ore) x peso del livello della "
+                   "linea (alto 1, attenzione 0,5, normale 0,1)")
+    st.caption(f"Su un'esposizione totale di {tot:,.0f}. E' un indicatore di priorita' per decidere dove guardare, "
+               "non una stima di perdita: non usa probabilita' di sinistro ne' dati di danno. Paesi non trovati nelle notizie "
+               "delle ultime 24 ore hanno rischio 0.")
 
 
 @st.fragment(run_every="5m")
-def pagina() -> None:
+def pagina(teatro: str = "Tutti") -> None:
     raw = leggi("stato.json")
     if not raw:
         st.title("Rischio geopolitico live")
@@ -172,8 +289,14 @@ def pagina() -> None:
     g, comp = S["gdelt"], S.get("composito", {})
     feed, storia, merc_st, registro = csv("feed.csv"), csv("indice_storia.csv"), csv("mercati_storia.csv"), csv("registro_allerte.csv")
     if not feed.empty:
-        for c_ in ("canali", "stretti", "titolo", "luogo"):
+        if "teatri" not in feed:
+            feed["teatri"] = ""
+        for c_ in ("canali", "stretti", "titolo", "luogo", "teatri"):
             feed[c_] = feed[c_].fillna("").astype(str).str.strip(",")
+    TEA = TEATRI.get(teatro)
+    if TEA and not feed.empty:  # preset per teatro: si tengono solo le notizie del teatro scelto
+        feed = feed[feed["teatri"].str.contains(teatro, regex=False) | feed["paese"].isin(TEA["paesi"].split())]
+    pres, reg, Q = S.get("pressioni", {}), S.get("regime", {}), S.get("qualita", {})
     stato = S["stato"]
     t_slot = datetime.strptime(str(g["ts"]), "%Y%m%d%H%M%S").replace(tzinfo=timezone.utc)
     ritardo = (datetime.now(timezone.utc) - t_slot).total_seconds() / 60
@@ -184,15 +307,26 @@ def pagina() -> None:
                 f"<b>{g['canale']}</b> · notizie fino alle {t_slot.astimezone():%H:%M} "
                 f"({ritardo:.0f} min fa)</div>", unsafe_allow_html=True)
     if ritardo > 60:
-        st.warning("I dati hanno piu' di un'ora: il monitor potrebbe essere fermo.")
+        st.warning("I dati hanno piu' di un'ora: il monitor potrebbe essere fermo. Dettagli nella scheda Qualita' dei dati.")
+    if reg.get("regime") == "CRISI PERSISTENTE":
+        st.error(f"Regime: CRISI PERSISTENTE. La pressione a 24 ore e' sopra 1 da {reg.get('ore_sopra', 0):.0f} ore: "
+                 "non e' un picco isolato.")
+    if TEA:
+        zt = g.get("teatri", {}).get(teatro, {})
+        st.info(f"Vista per teatro: **{teatro}**. Notizie del teatro nell'ultima ora: {zt.get('n', 'n.d.')}, "
+                f"z rispetto alla norma {fmt(zt.get('z'))}. Mappa, notizie, stretti e mercati sono filtrati.")
     c = st.columns(5)
     c[0].metric("Sorpresa, ultima ora", fmt(g["indice"]), help="z-score della quota di notizie geopolitiche e del tono")
-    c[1].metric("Pressione, 24 ore", fmt(g.get("pressione")), help="media dell'indice nell'ultima giornata")
+    c[1].metric("Pressione, 24 ore", fmt(g.get("pressione")),
+                help=(f"media dell'indice nell'ultima giornata. 7 giorni {fmt(pres.get('p7'))}, 30 giorni {fmt(pres.get('p30'))}, "
+                      f"composta (0,5·24h + 0,3·7g + 0,2·30g) {fmt(pres.get('composta'))}; storico disponibile "
+                      f"{pres.get('giorni_storia', 0):.1f} giorni") if pres else "media dell'indice nell'ultima giornata")
     c[2].metric("Indice composito", fmt(comp.get("valore")), help=comp.get("fonte", ""))
     c[3].metric("Notizie geopolitiche, ultima ora", f"{g.get('notizie_geo', 0)} su {g.get('notizie_tot', 0)}")
     c[4].metric("De-escalation", fmt(g.get("z_deesc")), help="tregue e negoziati tra Stati, z rispetto alla norma")
 
-    tabs = st.tabs(["Panorama", "Mappa", "Notizie", "Stretti marittimi", "Mercati", "Assicurazioni", "Allerte", "Metodo"])
+    tabs = st.tabs(["Panorama", "Mappa", "Notizie", "Stretti marittimi", "Mercati", "Assicurazioni", "Allerte",
+                    "Qualita' dei dati", "Metodo"])
 
     # ---------------- Panorama
     with tabs[0]:
@@ -214,6 +348,26 @@ def pagina() -> None:
         zr = pd.Series(g["z_regioni"]).dropna().sort_values()
         b.plotly_chart(px.bar(zr, orientation="h", height=220, labels={"value": "z", "index": ""},
                               title="Regioni").update_layout(showlegend=False, margin=dict(t=40, b=0)), width="stretch")
+        if pres:
+            p_ = st.columns(4)
+            p_[0].metric("Pressione 24 ore", fmt(pres.get("p24")))
+            p_[1].metric("Pressione 7 giorni", fmt(pres.get("p7")))
+            p_[2].metric("Pressione 30 giorni", fmt(pres.get("p30")))
+            p_[3].metric("Pressione composta", fmt(pres.get("composta")), help="0,5·24h + 0,3·7g + 0,2·30g (hormuz-index)")
+            if pres.get("giorni_storia", 0) < 7:
+                st.caption(f"Lo storico copre {pres.get('giorni_storia', 0):.1f} giorni: la media a 7 giorni compare dopo 1 giorno, "
+                           "quella a 30 dopo 7, e la composta usa le medie disponibili.")
+        zte = {k: v.get("z") for k, v in g.get("teatri", {}).items()}
+        if zte:
+            zt = pd.Series(zte, dtype=float).dropna().sort_values()
+            st.plotly_chart(px.bar(zt, orientation="h", height=220, labels={"value": "z", "index": ""},
+                                   title="Teatri di crisi, ultima ora").update_layout(showlegend=False, margin=dict(t=40, b=0)),
+                            width="stretch")
+        rap = leggi("sitrep.txt")
+        if rap:
+            with st.expander("Rapporto sintetico (lo stesso che arriva ogni mattina su GitHub e Telegram)"):
+                st.text(rap.decode("utf-8"))
+                st.download_button("Scarica il rapporto", rap, file_name="rapporto_geopolitico.txt")
         es = ESITI_TESI.get(g["canale"], {})
         st.info(f"**Se lo shock si conferma, canale {g['canale']}.** Evidenza storica: {es.get('evidenza', '')}\n\n"
                 f"**Portafoglio:** {es.get('portafoglio', '')}\n\n**IPO:** {es.get('ipo', '')}\n\n"
@@ -244,6 +398,8 @@ def pagina() -> None:
                                text=[f"{k}: z {fmt(zs.get(k))}" for k in STRETTI], mode="markers+text", textposition="top center",
                                marker=dict(symbol="diamond", size=11, color="black"), name="stretti", hoverinfo="text")
             fig.update_layout(margin=dict(t=0, b=0, l=0, r=0), legend=dict(orientation="h"))
+            if TEA:
+                fig.update_geos(center=dict(lat=TEA["centro"][0], lon=TEA["centro"][1]), projection_scale=TEA["scala"])
             st.plotly_chart(fig, width="stretch")
             st.caption("Punti = notizie geopolitiche (dimensione = impatto). Rombi = stretti marittimi. "
                        "Le coordinate di GDELT sono spesso il centro del paese: la mappa indica dove, non il punto esatto.")
@@ -282,6 +438,8 @@ def pagina() -> None:
     with tabs[3]:
         righe = []
         for k, d in STRETTI.items():
+            if TEA and TEA["stretti"] and k not in TEA["stretti"]:
+                continue
             v = g.get("stretti", {}).get(k, {})
             z = v.get("z", float("nan"))
             righe.append(dict(stretto=k, petrolio_mbd=d["mbd"], quota_commercio_pct=d["quota"], notizie_ultima_ora=v.get("n", 0),
@@ -313,6 +471,13 @@ def pagina() -> None:
                 Mk["gruppo"] = Mk["simbolo"].map(GRUPPO_DI).fillna("Altro")
             if "aperto" not in Mk:
                 Mk["aperto"] = True
+            if TEA:
+                st.markdown(f"**Mercati da guardare per {teatro}**")
+                st.dataframe(Mk[Mk["simbolo"].isin(TEA["mercati"])][["nome", "prezzo", "var_giorno", "var_15m", "z_15m", "aperto"]],
+                             width="stretch", hide_index=True,
+                             column_config={"var_giorno": st.column_config.NumberColumn("oggi %", format="%+.2f"),
+                                            "var_15m": st.column_config.NumberColumn("15 min %", format="%+.2f"),
+                                            "z_15m": st.column_config.NumberColumn("z 15 min", format="%+.1f")})
             pan = S.get("panieri", {})
             if pan:
                 P = pd.DataFrame(pan).T.reset_index().rename(columns={"index": "paniere"})
@@ -359,9 +524,14 @@ def pagina() -> None:
             st.info("Nessun cambio di stato registrato.")
         else:
             st.dataframe(registro.iloc[::-1], width="stretch", hide_index=True)
+            verifica_a_posteriori(registro, merc_st)
+
+    # ---------------- Qualita' dei dati
+    with tabs[7]:
+        qualita_tab(Q, ritardo)
 
     # ---------------- Metodo
-    with tabs[7]:
+    with tabs[8]:
         st.markdown("""
 **Cosa misura.** Ogni 15 minuti il monitor legge gli eventi GDELT 2.0 e i temi GKG. Tiene solo le notizie davvero
 geopolitiche: eventi di conflitto con attori statali o tra paesi diversi, su un tema di conflitto, senza la cronaca
@@ -381,6 +551,17 @@ assicuratori e riassicuratori si confrontano con il mercato di riferimento.
 **Mercati.** Circa 80 titoli in 11 gruppi. Solo i mercati principali possono far scattare MERCATO SENZA NOTIZIA, e un
 mercato chiuso non conferma ne' smentisce una notizia.
 
+**Pressione e regime.** Oltre alla pressione a 24 ore ci sono le medie a 7 e 30 giorni e una pressione composta
+(0,5·24h + 0,3·7g + 0,2·30g). Se la pressione a 24 ore resta sopra 1 per 6 ore il regime passa a CRISI PERSISTENTE e
+arriva un'allerta; torna NORMALE quando scende sotto 0,5.
+
+**Teatri di crisi.** Dalla barra laterale si sceglie un teatro (Medio Oriente e Golfo, Russia-Ucraina, Taiwan e Asia
+orientale, Mar Rosso e Corno d'Africa, India-Pakistan): la piattaforma filtra notizie, mappa, stretti e mercati. Una notizia
+appartiene al teatro se avviene in uno dei suoi paesi o ne cita le parole chiave.
+
+**Rapporto del mattino.** Ogni giorno, al primo ciclo dopo le 6:00 UTC, un riassunto arriva nell'issue di GitHub e su
+Telegram. Lo stesso testo e' nel Panorama.
+
 **Impatto di una notizia (0-10).** 1,5·log(1+articoli) + 1,5·log(1+fonti) + 0,4·gravita' Goldstein, con un massimo di 10.
 
 **Fonti.** GDELT 2.0 (eventi e GKG), Yahoo Finance (ritardo ~15 min, servizio non ufficiale), GPR giornaliero
@@ -391,4 +572,8 @@ in tempo reale. Il canale viene dai temi GKG ed e' un suggerimento. Non e' consu
 """)
 
 
-pagina()
+with st.sidebar:
+    st.header("Teatro di crisi")
+    _teatro = st.radio("Mostra", ["Tutti", *TEATRI], index=0,
+                       help="Filtra mappa, notizie, stretti e mercati sul teatro scelto (paesi e parole chiave)")
+pagina(_teatro)

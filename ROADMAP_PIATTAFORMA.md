@@ -17,11 +17,18 @@ Ricerca dell'11/12/2026 sui progetti open source più vicini al nostro: monitor 
 | Allerte come issue GitHub, più Telegram facoltativo | Iran_Conflict_Dashboard | `avvisa()` |
 | Mercati estesi a 78 titoli in 11 gruppi (assicuratori, riassicuratori, difesa, Asia, materie prime, credito), con panieri e flag "mercato aperto" | Iran_Conflict_Dashboard (17 strumenti), Forsyt (doppio segnale notizie e mercati) | scheda Mercati |
 | Lato assicurativo: livello per 7 linee (marine war, aviazione, violenza politica, rischio politico e credito, energia, cyber, investimenti), accumulo tra regioni, panieri assicurativi, prova di trigger parametrico | sviluppo nostro, con temi GKG verificati in CatoMinor/GDELT-GKG-Themes | scheda Assicurazioni |
+| Pagina "Qualita' dei dati": ritardo GDELT, storico di confronto, mercati letti e aperti, GPR, VIX, feed, durata del ciclo | Forsyt | scheda Qualita' dei dati |
+| Pressione a 24 ore, 7 e 30 giorni e pressione composta 0,5·24h + 0,3·7g + 0,2·30g | hormuz-index | Panorama |
+| Allerta di cambio di regime: CRISI PERSISTENTE se la pressione resta sopra 1 per 6 ore, uscita sotto 0,5 | Iran_Conflict_Dashboard | intestazione e allerte |
+| Preset per teatro di crisi (5 teatri) con z delle notizie del teatro, mappa centrata, stretti e mercati dedicati | Aegis | barra laterale |
+| Rapporto del mattino (SITREP) su GitHub e Telegram, e nel Panorama | Aegis | `sitrep()` |
+| Verifica a posteriori delle allerte: mercati attesi nella direzione prevista a 1, 4 e 24 ore | BasilSuhail | scheda Allerte |
+| Portafoglio dell'assicuratore: CSV con esposizioni per paese e linea, incrociato con il rischio del giorno | sviluppo nostro | scheda Assicurazioni |
 | Indice composito con pesi solo se battono la media fuori campione, test walk-forward | Iran_Conflict_Dashboard, Gold-Regime-Risk-Engine | `backtest.py` |
 
 ## Prossimi passi, in ordine di valore
 
-### Facili (un pomeriggio ciascuno)
+### Facili (fatti l'11/12/2026, vedi la tabella sopra)
 
 1. **Pagina "qualità dei dati"** (Forsyt). Mostra a che ora è arrivato l'ultimo file GDELT, quanti mercati sono stati letti, se GPR e FRED sono aggiornati, e mette in evidenza quando un dato è vecchio. Oggi l'informazione c'è nei file ma non ha una scheda sua.
 2. **Allerte di cambio di regime** (Iran_Conflict_Dashboard). Oltre al superamento della soglia, avvisare quando la pressione a 24 ore resta sopra 1 per più di 6 ore: è il segnale che una crisi non è un picco isolato.
@@ -35,13 +42,13 @@ Ricerca dell'11/12/2026 sui progetti open source più vicini al nostro: monitor 
 7. **Ritmo della minaccia** (Aegis, "threat tempo"). Velocità con cui crescono le notizie su un paese: utile per vedere un'escalation prima che arrivi al picco.
 8. **Indice 0-100 con intervallo di confidenza** (Iran_Conflict_Dashboard, ICEI). Trasformare la sorpresa in una scala 0-100 più leggibile, con un intervallo bootstrap per dire quanto è incerta.
 9. **Fonte di riserva RSS** (Iran_Conflict_Dashboard). Se GDELT salta un giro, leggere i feed RSS di agenzie (Reuters, AP, ANSA) per non restare al buio.
-10. **Verifica a posteriori** (BasilSuhail, "hindsight validator"). Per ogni allerta passata, controllare cosa hanno fatto i mercati nei 5 giorni dopo e mostrare la percentuale di allerte "giuste". È il modo onesto di dire quanto vale il segnale.
+10. **Verifica a posteriori** (prima versione fatta: ora serve tempo per accumulare allerte) (BasilSuhail, "hindsight validator"). Per ogni allerta passata, controllare cosa hanno fatto i mercati nei 5 giorni dopo e mostrare la percentuale di allerte "giuste". È il modo onesto di dire quanto vale il segnale.
 11. **Costo di deviazione delle rotte** (SHIPLANE). Per ogni stretto, i giorni di navigazione in più e il costo stimato se chiude, ad esempio Suez contro Capo di Buona Speranza.
 
 ### Lato assicurativo, prossimi passi
 
 - **Premi war risk reali.** Oggi la piattaforma misura le notizie e i titoli assicurativi, non i premi. Se si trova una fonte pubblica dei premi addizionali war risk marine per area, si può confrontare con l'indice degli stretti.
-- **Portafoglio dell'assicuratore.** Caricare un file con le somme assicurate per paese e linea e moltiplicarle per il livello di rischio: diventa una mappa di esposizione reale.
+- **Portafoglio dell'assicuratore.** Fatto in una prima versione (indicatore di priorita'); il passo dopo e' usare frequenze e severita' storiche per stimare una perdita attesa.
 - **Taratura dei trigger parametrici** su anni di storia GDELT (punto 14), per stimare frequenza di attivazione e rischio di base.
 
 ### Più ambiziosi (richiedono più lavoro o un servizio esterno gratuito)
