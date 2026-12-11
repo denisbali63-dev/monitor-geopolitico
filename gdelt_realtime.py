@@ -314,6 +314,9 @@ GRUPPI_MERCATI = {
                                         "LRE.L": "Lancashire (Lloyd's)", "CB": "Chubb", "AIG": "AIG", "TRV": "Travelers",
                                         "KIE": "Assicurativi USA (KIE)"},
     "Cyber": {"CIBR": "Cybersecurity (CIBR)", "IHAK": "Cybersecurity (IHAK)"},
+    # legati alle dichiarazioni dei capi azienda (dichiarazioni.py) e ai temi dei portafogli
+    "Chip e materie critiche": {"NVDA": "Nvidia", "TSM": "TSMC (ADR)", "ASML.AS": "ASML", "SMH": "Semiconduttori (SMH)",
+                                "REMX": "Terre rare (REMX)", "URA": "Uranio (URA)"},
 }
 MERCATI = {s_: n_ for gr in GRUPPI_MERCATI.values() for s_, n_ in gr.items()}
 GRUPPO_DI = {s_: g_ for g_, gr in GRUPPI_MERCATI.items() for s_ in gr}
@@ -808,11 +811,94 @@ def classifica(g: dict, q: list[dict], soglia: float, z_mkt: float) -> tuple[str
     return "NORMALE", conf, anom
 
 
+# --------------------------------------------------------------------------
+# Lettura semplice: semaforo e frasi in italiano corrente (piattaforma e cruscotto)
+# --------------------------------------------------------------------------
+VERDE, GIALLO, ROSSO, GRIGIO = "#0d7680", "#c98a00", "#990f3d", "#8a8580"
+SEMAFORO_STATO = {"NORMALE": VERDE, "NOTIZIA": GIALLO, "MERCATO SENZA NOTIZIA": GIALLO, "CONFERMATA": ROSSO}
+SPIEGA_STATO = {
+    "NORMALE": "Nessuna tensione geopolitica fuori dall'ordinario nell'ultima ora.",
+    "NOTIZIA": "Le notizie geopolitiche sono molto sopra la norma, ma i mercati non lo confermano ancora.",
+    "CONFERMATA": "Le notizie geopolitiche sono molto sopra la norma e i mercati si muovono nella direzione attesa.",
+    "MERCATO SENZA NOTIZIA": "Un mercato importante si muove in modo anomalo senza notizie geopolitiche che lo spieghino.",
+}
+
+
+def livello(z) -> tuple[str, str, str]:
+    """z rispetto alla norma -> (parole, colore, pallino). Soglie: 1 e 2 deviazioni standard."""
+    try:
+        z = float(z)
+    except (TypeError, ValueError):
+        return "dato mancante", GRIGIO, "⚪"
+    if math.isnan(z):
+        return "dato mancante", GRIGIO, "⚪"
+    if z < 1:
+        return "nella norma", VERDE, "🟢"
+    if z < 2:
+        return "sopra la norma", GIALLO, "🟡"
+    return "molto sopra la norma", ROSSO, "🔴"
+
+
+def _pct(v: float, punti: bool = False) -> str:
+    return (f"{v:+.2f} punti" if punti else f"{v:+.1f}%").replace(".", ",")
+
+
+def in_breve(S: dict) -> dict:
+    """Riassunto in parole semplici dello stato attuale: titolo, colore, frase e punti elenco."""
+    g, stato = S.get("gdelt", {}), S.get("stato", "NORMALE")
+    punti = []
+    reg = S.get("regime", {}) or {}
+    if reg.get("regime") == "CRISI PERSISTENTE":
+        punti.append(f"🔴 Tensione persistente: la pressione delle notizie e' alta da {reg.get('ore_sopra', 0):.0f} ore, "
+                     "non e' un picco isolato.")
+    te = sorted(((k, v.get("z")) for k, v in g.get("teatri", {}).items()),
+                key=lambda kv: -(kv[1] if isinstance(kv[1], (int, float)) and not math.isnan(kv[1]) else -99))
+    if te:
+        sopra = [(k, z) for k, z in te if livello(z)[0] != "nella norma" and livello(z)[0] != "dato mancante"]
+        if sopra:
+            punti.append("Teatri di crisi: " + "; ".join(f"{livello(z)[2]} {k} {livello(z)[0]}" for k, z in sopra[:3]) + ".")
+        else:
+            punti.append("🟢 Teatri di crisi: tutti nella norma nell'ultima ora.")
+    cor = (S.get("corridoi") or {}).get("stretti", {})
+    cali = sorted(((k, v) for k, v in cor.items() if isinstance(v.get("variazione_pct"), (int, float))
+                   and not math.isnan(v["variazione_pct"]) and v["variazione_pct"] <= -30), key=lambda kv: kv[1]["variazione_pct"])
+    for k, v in cali[:2]:
+        punti.append(f"🔴 {k}: passano {v.get('transiti_7g', 0):.0f} navi al giorno contro {v.get('media_3_anni', 0):.0f} di media "
+                     f"({_pct(v['variazione_pct'])}).")
+    by = {x["simbolo"]: x for x in S.get("mercati", [])}
+    nomi = {"^STOXX50E": "Euro Stoxx 50", "^GSPC": "S&P 500", "BZ=F": "petrolio Brent", "TTF=F": "gas europeo", "GC=F": "oro",
+            "^VIX": "volatilita' (VIX)"}
+    mk = [f"{n} {_pct(by[s_]['var_giorno'])}" for s_, n in nomi.items() if s_ in by
+          and isinstance(by[s_].get("var_giorno"), (int, float)) and not math.isnan(by[s_]["var_giorno"])]
+    if mk:
+        punti.append("Mercati, ultima seduta: " + ", ".join(mk) + ".")
+    dich = (S.get("dichiarazioni") or {}).get("rilevanti_24h") or []
+    for d in [d for d in dich if d.get("rilevanza") == "alta"][:2]:
+        punti.append(f"📢 {d['ente']}: {str(d['titolo'])[:110]} (tono {d['tono']}).")
+    alte = [r["linea"] for r in (S.get("assicurazioni") or {}).get("linee", []) if r.get("livello") == "alto"]
+    att = [r["linea"] for r in (S.get("assicurazioni") or {}).get("linee", []) if r.get("livello") == "attenzione"]
+    punti.append(("🔴 Assicurazioni, livello alto: " + ", ".join(alte) + ".") if alte else
+                 ("🟡 Assicurazioni da tenere d'occhio: " + ", ".join(att) + ".") if att else
+                 "🟢 Assicurazioni: tutte le linee nella norma.")
+    return dict(titolo={"NORMALE": "Situazione normale", "NOTIZIA": "Notizie in aumento", "CONFERMATA": "Allerta confermata",
+                        "MERCATO SENZA NOTIZIA": "Mercato in movimento"}.get(stato, stato),
+                colore=SEMAFORO_STATO.get(stato, GRIGIO), frase=SPIEGA_STATO.get(stato, ""), punti=punti)
+
+
+def html_in_breve(B: dict, ora: str = "") -> str:
+    e = lambda x: html.escape(str(x))  # noqa: E731
+    return (f"<div style='border-left:8px solid {B['colore']};background:#fff;padding:14px 18px;border-radius:10px;"
+            f"box-shadow:0 1px 4px #0001;margin:0 0 12px 0'><div style='font-size:13px;color:#5b524e'>Oggi in breve{e(ora)}</div>"
+            f"<div style='font-size:26px;font-weight:800;color:{B['colore']}'>{e(B['titolo'])}</div>"
+            f"<div style='font-size:16px;margin:4px 0 8px 0'>{e(B['frase'])}</div><ul style='margin:0;padding-left:20px;"
+            f"font-size:15px;line-height:1.5'>" + "".join(f"<li>{e(p)}</li>" for p in B["punti"]) + "</ul></div>")
+
+
 def cruscotto(g: dict, q: list[dict], stato: str, conf: list[str], anom: list[str], soglia: float, refresh: int,
               comp: dict, ass: dict | None = None, pan: dict | None = None) -> None:
     ass, pan = ass or {"linee": []}, pan or {}
     e = lambda x: html.escape(str(x))  # noqa: E731
-    col = {"CONFERMATA": "#990f3d", "NOTIZIA": "#c2410c", "MERCATO SENZA NOTIZIA": "#7c3aed", "NORMALE": "#0d7680"}[stato]
+    col = SEMAFORO_STATO.get(stato, GRIGIO)
     es = ESITI_TESI[g["canale"]]
     righe_m = "".join(
         f"<tr><td style='text-align:left'>{e(x['nome'])}</td><td>{x['prezzo']:,.2f}</td>"
@@ -848,6 +934,12 @@ def cruscotto(g: dict, q: list[dict], stato: str, conf: list[str], anom: list[st
     else:
         svg = ""
     t_slot = datetime.strptime(g["ts"], "%Y%m%d%H%M%S").replace(tzinfo=timezone.utc).astimezone()
+    try:
+        prec = json.loads((DIR / "stato.json").read_text()) if (DIR / "stato.json").exists() else {}
+    except ValueError:
+        prec = {}
+    breve = html_in_breve(in_breve(dict(stato=stato, gdelt=g, mercati=q, assicurazioni=ass, regime=prec.get("regime"),
+                                         corridoi=prec.get("corridoi"), dichiarazioni=prec.get("dichiarazioni"))))
     page = f"""<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta http-equiv="refresh" content="{refresh}">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(stato)} · rischio geopolitico live</title>
 <style>body{{font:15px/1.45 -apple-system,Helvetica,sans-serif;margin:0;background:#fff8f5;color:#1a1817}}
@@ -855,8 +947,11 @@ header{{background:{col};color:#fff;padding:18px 24px}}h1{{margin:0;font-size:28
 grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}}table{{border-collapse:collapse;width:100%}}
 td,th{{padding:4px 8px;border-bottom:1px solid #e8c4b9;text-align:right;white-space:nowrap}}h3{{margin:6px 0}}
 .box{{background:#ffe3dc;padding:10px 14px;border-radius:8px}}small{{color:#5b524e}}a{{color:#0d7680}}</style></head><body>
-<header><h1>{e(stato)}</h1>Indice GDELT ultima ora <b>{g['indice']:+.2f}</b> (soglia {soglia:g}) · canale piu' sopra la norma:
-<b>{e(g['canale'])}</b> · notizie fino alle {t_slot:%H:%M} · aggiornato {datetime.now():%H:%M:%S}</header><main>
+<header><h1>{e(stato)}</h1>Notizie fino alle {t_slot:%H:%M} · aggiornato {datetime.now():%H:%M:%S}</header>
+<div style="padding:16px 24px 0 24px;max-width:900px">{breve}</div>
+<details style="padding:0 24px"><summary style="cursor:pointer;font-weight:600">Dettagli tecnici (indici, z, tabelle)</summary>
+<p><small>Indice GDELT ultima ora <b>{g['indice']:+.2f}</b> (soglia {soglia:g}) · canale piu' sopra la norma: <b>{e(g['canale'])}</b>.
+z = di quante deviazioni standard il dato e' sopra la sua norma: sotto 1 normale, 1-2 sopra la norma, oltre 2 molto sopra.</small></p><main>
 <section><h3>Mercati (Yahoo, ritardo ~15 min)</h3><table><tr><th style='text-align:left'>mercato</th><th>prezzo</th>
 <th>oggi</th><th>15 min</th><th>z 15 min</th><th>ora UTC</th></tr>{righe_m}</table>
 <p><small>z 15 min: movimento degli ultimi 15 minuti rispetto ai 5 giorni precedenti. Oltre ±3 e' anomalo.</small></p>
@@ -880,7 +975,7 @@ Eventi estremi (Goldstein &le; -7) z {fz(g['z_estremi'])}. De-escalation (tregue
 <h3>Regioni (z rispetto alla norma)</h3><table>{zr}</table>
 <h3>Notizie dell'ultima ora per canale</h3><ul>{news}</ul><p>Paesi (FIPS): {e(', '.join(f'{k} {v}' for k, v in g['paesi'].items()))}</p>
 <p><small>Regole di lavoro da medie in campione, non testate fuori campione. Non e' consulenza finanziaria.</small></p></section>
-</main></body></html>"""
+</main></details></body></html>"""
     (DIR / "cruscotto.html").write_text(page, encoding="utf-8")
     (DIR / "stato.json").write_text(json.dumps(dict(stato=stato, gdelt={k: v for k, v in g.items() if k != "storia"},
                                                     mercati=q, conferma=conf, anomalie=anom, composito=comp,
@@ -1214,7 +1309,7 @@ def aggiorna_dichiarazioni() -> dict:
     # decisioni (tassi, riunioni OPEC): avviso completo (issue GitHub e Telegram); le altre rilevanti solo su Telegram
     for r in [r for r in nuove if r["decisione"]][:3]:
         avvisa(f"Dichiarazione: {r['ente']}", DC.testo_avviso(r, MERCATI))
-    altre = [r for r in nuove if not r["decisione"]][:5]
+    altre = [r for r in nuove if not r["decisione"] and r["ambito"] != "aziende"][:5]  # i CEO solo nella piattaforma
     if altre:
         telegram("Dichiarazioni rilevanti\n" + "\n\n".join(DC.testo_avviso(r, MERCATI) for r in altre))
     lim = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat(timespec="minutes")

@@ -27,7 +27,8 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from gdelt_live import ESITI_TESI
-from gdelt_realtime import ATTESI, GRUPPI_MERCATI, GRUPPO_DI, LINEE_ASSIC, MERCATI, PANIERI, STRETTI, TEATRI
+from gdelt_realtime import (ATTESI, GRUPPI_MERCATI, GRUPPO_DI, LINEE_ASSIC, MERCATI, PANIERI, STRETTI, TEATRI, html_in_breve,
+                             in_breve, livello)
 
 st.set_page_config(page_title="Rischio geopolitico live", layout="wide", page_icon="🌍")
 
@@ -136,6 +137,27 @@ def previsioni_tab(teatro: str) -> None:
     if not P:
         st.info("Le previsioni compaiono quando il calcolo sullo storico (workflow storico-e-previsioni) ha finito: la prima "
                 "volta servono 2-3 esecuzioni per scaricare circa 1.800 giorni di GDELT.")
+        return
+    st.markdown("**Probabilita' di una giornata di forte tensione** (indice molto sopra la norma), con quanto ci si puo' fidare "
+                "della stima: l'affidabilita' viene dalla verifica sugli anni che il modello non aveva visto.")
+    semp = []
+    for s_ in P["serie"]:
+        if teatro != "Tutti" and s_["serie"] not in ("Indice globale", teatro):
+            continue
+        for oriz, v in s_["orizzonti"].items():
+            ver = v.get("verifica", {})
+            auc, sk = ver.get("auc"), ver.get("skill")
+            aff = ("buona" if (auc or 0) >= 0.75 and (sk or 0) > 0.05 else "discreta" if (auc or 0) >= 0.65 and (sk or 0) > 0
+                   else "scarsa: vale come la media storica")
+            if v.get("probabilita") is not None:
+                semp.append({"area": s_["serie"], "quando": oriz, "probabilita'": v["probabilita"],
+                             "di solito": v.get("frequenza_storica"), "affidabilita'": aff})
+    if semp:
+        st.dataframe(pd.DataFrame(semp), width="stretch", hide_index=True,
+                     column_config={"probabilita'": st.column_config.ProgressColumn("probabilita'", min_value=0, max_value=1, format="percent"),
+                                    "di solito": st.column_config.NumberColumn("di solito", format="percent",
+                                                                               help="quante volte e' successo in media")})
+    if not st.toggle("Mostra i dettagli tecnici (bande, skill, AUC, calibrazione, backtest)", key="prev_dettagli"):
         return
     st.markdown(f"**Probabilita' che l'indice superi {P['soglia']:g} (z) domani ed entro 7 giorni.** Modello logistico sui "
                 "livelli e sull'andamento dell'ultima settimana dell'indice giornaliero; la banda e' il 90% di un bootstrap a "
@@ -521,7 +543,7 @@ def dichiarazioni_tab(TEA_nome: str | None) -> None:
     if fonti:
         c[3].metric("Fonti lette", f"{sum(v.get('errore') is None for v in fonti.values())} su {len(fonti)}")
     f1, f2, f3, f4 = st.columns(4)
-    amb = f1.multiselect("Ambito", ["monetaria", "sanzioni", "energia"])
+    amb = f1.multiselect("Ambito", ["monetaria", "sanzioni", "aziende"], format_func=lambda x: {"monetaria": "banche centrali", "sanzioni": "sanzioni e UE", "aziende": "capi azienda (CEO)"}[x])
     ent = f2.multiselect("Ente", sorted(D["ente"].dropna().unique()))
     ril = f3.multiselect("Rilevanza", ["alta", "media", "bassa"], default=["alta", "media"])
     ton = f4.multiselect("Tono", sorted(D["tono"].dropna().unique()))
@@ -549,7 +571,9 @@ def dichiarazioni_tab(TEA_nome: str | None) -> None:
                                 "dopo_1_ora": st.column_config.TextColumn("mercati dopo 1 ora"),
                                 "da_allora": st.column_config.TextColumn("mercati da allora")})
     st.caption("Fonti ufficiali: Federal Reserve, BCE, Bank of England, Bank of Japan, discorsi dei banchieri centrali "
-               "raccolti dalla BIS, OFAC (sanzioni USA), Consiglio dell'UE (anche le sanzioni). Il tono viene da un elenco "
+               "raccolti dalla BIS, OFAC (sanzioni USA), Consiglio dell'UE (anche le sanzioni) e, dal feed pubblico di Google "
+               "News, le dichiarazioni dei capi di Nvidia, TSMC, ASML, AMD, Intel, Aramco, Exxon, Chevron, Eni, Shell, "
+               "Rheinmetall, Lockheed, Leonardo, MP Materials, Lynas e Cameco. Il tono viene da un elenco "
                "di parole su titolo e sommario (per le decisioni sui tassi anche dal testo ufficiale): e' una prima lettura, "
                "non un'analisi. Il sito dell'OPEC rifiuta la lettura automatica: le sue notizie restano nel flusso GDELT. "
                "Per OFAC e i discorsi "
@@ -608,7 +632,23 @@ def _f(v, d=2, pct=True) -> str:
     return "n.d." if v is None or (isinstance(v, float) and np.isnan(v)) else f"{v:+.{d}f}{'%' if pct else ''}"
 
 
-def tabella_sintesi(R: list[dict]) -> pd.DataFrame:
+def lettura(a1: dict, a5: dict) -> tuple[str, dict, str]:
+    """Una frase al posto della statistica t: si guarda l'orizzonte (1 o 5 sedute) con la differenza piu' netta.
+    Restituisce anche l'orizzonte usato, per mostrare i numeri coerenti con la frase."""
+    x, h = max(((a1, "1 seduta"), (a5, "5 sedute")),
+               key=lambda d: abs(d[0]["t"]) if d[0].get("t") is not None and not np.isnan(d[0]["t"]) else -1)
+    t = x.get("t")
+    if t is None or np.isnan(t) or x.get("n", 0) < 5:
+        return "⚪ troppo pochi dati", x, h
+    verso = "peggio" if x["media_allerte"] < x["media_normale"] else "meglio"
+    if abs(t) >= 2:
+        return f"{'🔴' if verso == 'peggio' else '🟢'} {verso} del solito (differenza solida)", x, h
+    if abs(t) >= 1.5:
+        return f"🟡 tendenza a fare {verso} del solito (debole)", x, h
+    return "⚪ nessuna differenza chiara", x, h
+
+
+def tabella_sintesi(R: list[dict], tecnico: bool = False) -> pd.DataFrame:
     righe = []
     for r in R:
         if r.get("errore"):
@@ -617,6 +657,15 @@ def tabella_sintesi(R: list[dict]) -> pd.DataFrame:
         o5 = r["allerte_globali"]["operativa_5"]
         sc = r.get("scenari") or {}
         peggio = min(sc.items(), key=lambda kv: kv[1]["minimo"]) if sc else None
+        if not tecnico:
+            righe.append({"titolo": r.get("etichetta") or r.get("nome"),
+                          "temi": "vedi esposizione tematica" if r["simbolo"] == "PORTAFOGLIO" else
+                          "; ".join(sorted({t["teatro"] for t in r.get("temi", [])})) or "nessuno riconosciuto",
+                          "nei giorni di allerta": (lt := lettura(a1, a5))[0],
+                          "media nelle allerte": f"{_f(lt[1]['media_allerte'])} in {lt[2]}",
+                          "media di un giorno qualsiasi": f"{_f(lt[1]['media_normale'])} in {lt[2]}",
+                          "caso peggiore negli scenari": f"{peggio[1]['minimo']:+.1f}% ({peggio[0]})" if peggio else "n.d."})
+            continue
         righe.append({"titolo": r.get("etichetta") or r.get("nome"), "simbolo": r["simbolo"],
                       "temi (dal nome)": "vedi esposizione tematica" if r["simbolo"] == "PORTAFOGLIO" else
                       "; ".join(sorted({t["teatro"] for t in r.get("temi", [])})) or "nessuno riconosciuto",
@@ -702,7 +751,8 @@ def portafoglio_tab(TEA_nome: str | None) -> None:
     if not mostra:
         return
     st.subheader("Allerte globali del backtest: come si e' mosso ogni titolo" if R else "Titoli tematici di riferimento")
-    st.dataframe(tabella_sintesi(mostra), width="stretch", hide_index=True)
+    tecnico = st.toggle("Mostra i numeri tecnici (statistica t, 5 sedute, entrata il giorno dopo)", key="pf_tecnico")
+    st.dataframe(tabella_sintesi(mostra, tecnico), width="stretch", hide_index=True)
     st.caption("Media dei rendimenti nei giorni di allerta (dalla chiusura prima del giorno di allerta) contro un giorno "
                "qualsiasi degli stessi anni. Allerte fuori campione: soglia fissata solo con gli anni precedenti. Con t tra "
                "-2 e +2 la differenza puo' essere solo caso. '5 sedute dal giorno dopo' = quello che avrebbe visto chi "
@@ -742,7 +792,14 @@ def portafoglio_tab(TEA_nome: str | None) -> None:
         D = csv("dichiarazioni.csv")
         if not D.empty and tea_pf:
             D["teatri"] = D["teatri"].fillna("").astype(str)
-            sel = D[D["teatri"].apply(lambda s: any(t in s for t in tea_pf)) | D["decisione"].astype(str).str.lower().eq("true")]
+            # temi delle dichiarazioni dei CEO -> parole nei nomi dei titoli del portafoglio
+            parole_tema = {"semiconduttori": ("semicond", "chip"), "terre rare": ("rare earth", "strategic metal"),
+                           "petrolio": ("oil", "energy"), "difesa": ("defen", "aerospace"), "uranio": ("uranium", "nuclear")}
+            nomi_pf = " ".join(str(r.get("nome", "")) for r in R).lower()
+            temi_pf = {t for t, ps in parole_tema.items() if any(p_ in nomi_pf for p_ in ps)}
+            D["temi"] = D["temi"].fillna("").astype(str) if "temi" in D else ""
+            sel = D[D["teatri"].apply(lambda s: any(t in s for t in tea_pf)) | D["decisione"].astype(str).str.lower().eq("true")
+                    | D["temi"].isin(temi_pf)]
             if not sel.empty:
                 st.subheader("Dichiarazioni recenti che toccano i temi di questi titoli")
                 st.dataframe(sel.sort_values("pubblicato", ascending=False).head(20)[
@@ -774,88 +831,102 @@ def pagina(teatro: str = "Tutti") -> None:
     t_slot = datetime.strptime(str(g["ts"]), "%Y%m%d%H%M%S").replace(tzinfo=timezone.utc)
     ritardo = (datetime.now(timezone.utc) - t_slot).total_seconds() / 60
 
-    # ---------------- intestazione
-    st.markdown(f"<div style='background:{COLORI_STATO.get(stato, '#333')};color:#fff;padding:14px 20px;border-radius:10px'>"
-                f"<span style='font-size:28px;font-weight:800'>{stato}</span>&nbsp;&nbsp; canale piu' sopra la norma: "
-                f"<b>{g['canale']}</b> · notizie fino alle {t_slot.astimezone():%H:%M} "
-                f"({ritardo:.0f} min fa)</div>", unsafe_allow_html=True)
-    if ritardo > 60:
-        st.warning("I dati hanno piu' di un'ora: il monitor potrebbe essere fermo. Dettagli nella scheda Qualita' dei dati.")
-    if reg.get("regime") == "CRISI PERSISTENTE":
-        st.error(f"Regime: CRISI PERSISTENTE. La pressione a 24 ore e' sopra 1 da {reg.get('ore_sopra', 0):.0f} ore: "
-                 "non e' un picco isolato.")
+    # ---------------- intestazione: "Oggi in breve" in parole semplici, i numeri tecnici dentro un riquadro apribile
+    st.markdown("<style>@media (max-width:640px){.block-container{padding:0.6rem 0.6rem 2rem 0.6rem}"
+                "h1,h2{font-size:1.3rem}}</style>", unsafe_allow_html=True)
+    B = in_breve(S)
     if TEA:
         zt = g.get("teatri", {}).get(teatro, {})
-        st.info(f"Vista per teatro: **{teatro}**. Notizie del teatro nell'ultima ora: {zt.get('n', 'n.d.')}, "
-                f"z rispetto alla norma {fmt(zt.get('z'))}. Mappa, notizie, stretti e mercati sono filtrati.")
-    c = st.columns(5)
-    c[0].metric("Sorpresa, ultima ora", fmt(g["indice"]), help="z-score della quota di notizie geopolitiche e del tono")
-    c[1].metric("Pressione, 24 ore", fmt(g.get("pressione")),
-                help=(f"media dell'indice nell'ultima giornata. 7 giorni {fmt(pres.get('p7'))}, 30 giorni {fmt(pres.get('p30'))}, "
-                      f"composta (0,5·24h + 0,3·7g + 0,2·30g) {fmt(pres.get('composta'))}; storico disponibile "
-                      f"{pres.get('giorni_storia', 0):.1f} giorni") if pres else "media dell'indice nell'ultima giornata")
-    c[2].metric("Indice composito", fmt(comp.get("valore")), help=comp.get("fonte", ""))
-    c[3].metric("Notizie geopolitiche, ultima ora", f"{g.get('notizie_geo', 0)} su {g.get('notizie_tot', 0)}")
-    c[4].metric("De-escalation", fmt(g.get("z_deesc")), help="tregue e negoziati tra Stati, z rispetto alla norma")
+        lv = livello(zt.get("z"))
+        B["punti"].insert(0, f"{lv[2]} Vista per {teatro}: notizie dell'ultima ora {lv[0]} ({zt.get('n', 'n.d.')} notizie). "
+                             "Mappa, notizie, stretti e mercati sono filtrati.")
+    st.markdown(html_in_breve(B, f" · notizie fino alle {t_slot.astimezone():%H:%M} ({ritardo:.0f} min fa)"), unsafe_allow_html=True)
+    if ritardo > 60:
+        st.warning("I dati hanno piu' di un'ora: il monitor potrebbe essere fermo. Dettagli in Dettagli tecnici > Qualita' dei dati.")
+    with st.expander("Numeri tecnici dell'ultima ora"):
+        c = st.columns(3)
+        c[0].metric("Sorpresa, ultima ora", fmt(g["indice"]), help="z-score della quota di notizie geopolitiche e del tono")
+        c[1].metric("Pressione, 24 ore", fmt(g.get("pressione")),
+                    help=(f"media dell'indice nell'ultima giornata. 7 giorni {fmt(pres.get('p7'))}, 30 giorni {fmt(pres.get('p30'))}, "
+                          f"composta {fmt(pres.get('composta'))}") if pres else "media dell'indice nell'ultima giornata")
+        c[2].metric("Indice composito", fmt(comp.get("valore")), help=comp.get("fonte", ""))
+        c = st.columns(3)
+        c[0].metric("Notizie geopolitiche, ultima ora", f"{g.get('notizie_geo', 0)} su {g.get('notizie_tot', 0)}")
+        c[1].metric("De-escalation", fmt(g.get("z_deesc")), help="tregue e negoziati tra Stati, z rispetto alla norma")
+        c[2].metric("Stato tecnico", stato, help=f"canale piu' sopra la norma: {g['canale']}")
+        st.caption("z = di quante deviazioni standard un dato e' sopra la sua norma. Sotto 1: nella norma (verde); "
+                   "da 1 a 2: sopra la norma (giallo); oltre 2: molto sopra la norma (rosso).")
 
-    tabs = st.tabs(["Panorama", "Mappa", "Notizie", "Dichiarazioni", "Stretti e rotte", "Mercati", "Assicurazioni",
-                    "Previsioni e backtest", "Portafoglio", "Allerte", "Qualita' dei dati", "Metodo"])
-    with tabs[3]:
+    top = st.tabs(["Oggi", "Notizie", "Mappa e rotte", "Mercati e assicurazioni", "Portafoglio", "Previsioni", "Dettagli tecnici"])
+    with top[1]:
+        t_n = st.tabs(["Notizie", "Dichiarazioni: banche centrali, sanzioni, CEO"])
+    with top[2]:
+        t_m = st.tabs(["Mappa", "Stretti e rotte"])
+    with top[3]:
+        t_k = st.tabs(["Mercati", "Assicurazioni"])
+    with top[6]:
+        t_d = st.tabs(["Allerte", "Qualita' dei dati", "Metodo"])
+    with t_n[1]:
         dichiarazioni_tab(teatro if TEA else None)
-    with tabs[8]:
+    with top[4]:
         portafoglio_tab(teatro if TEA else None)
-    tabs = [tabs[i] for i in (0, 1, 2, 4, 5, 6, 7, 9, 10, 11)]  # le schede sotto mantengono la numerazione di prima
+    # stessa numerazione delle sezioni di prima: 0 Panorama, 1 Mappa, 2 Notizie, 3 Stretti, 4 Mercati, 5 Assicurazioni,
+    # 6 Previsioni, 7 Allerte, 8 Qualita', 9 Metodo
+    tabs = [top[0], t_m[0], t_n[0], t_m[1], t_k[0], t_k[1], top[5], t_d[0], t_d[1], t_d[2]]
 
-    # ---------------- Panorama
+    # ---------------- Oggi (ex Panorama): grafici semplici con il semaforo, il resto in riquadri apribili
     with tabs[0]:
         a, b = st.columns([3, 2])
         if not storia.empty:
             h = storia.copy()
             h["ora"] = pd.to_datetime(h["ora"])
             fig = go.Figure()
-            for col_, nome, w in (("indice", "sorpresa (1 h)", 1), ("pressione", "pressione (24 h)", 3), ("composito", "composito", 1.5)):
-                fig.add_scatter(x=h["ora"], y=h[col_], name=nome, mode="lines", line=dict(width=w))
-            fig.add_hline(y=2, line_dash="dash", line_color="#990f3d")
-            fig.update_layout(height=360, margin=dict(t=10, b=10), legend=dict(orientation="h"))
+            top_y = max(3.0, float(pd.to_numeric(h["pressione"], errors="coerce").max() or 0) + 0.5)
+            for y0, y1, colore in ((-10, 1, "#0d7680"), (1, 2, "#c98a00"), (2, top_y, "#990f3d")):
+                fig.add_hrect(y0=y0, y1=y1, fillcolor=colore, opacity=0.08, line_width=0)
+            fig.add_scatter(x=h["ora"], y=h["pressione"], name="tensione (media 24 ore)", mode="lines", line=dict(width=3, color="#1a1817"))
+            fig.add_scatter(x=h["ora"], y=h["indice"], name="ultima ora", mode="lines", line=dict(width=1, color="#8a8580"))
+            fig.update_layout(height=320, margin=dict(t=30, b=10), legend=dict(orientation="h"), title="Tensione delle notizie",
+                              yaxis=dict(range=[min(-1.5, float(pd.to_numeric(h["indice"], errors="coerce").min() or 0)), top_y]))
             a.plotly_chart(fig, width="stretch")
+            a.caption("Fascia verde: nella norma. Gialla: sopra la norma. Rossa: molto sopra la norma.")
         else:
             a.info("Lo storico si riempie a ogni ciclo del monitor.")
-        zc = pd.Series(g["z_canali"]).dropna().sort_values()
-        b.plotly_chart(px.bar(zc, orientation="h", height=200, labels={"value": "z", "index": ""},
-                              title="Canali economici").update_layout(showlegend=False, margin=dict(t=40, b=0)), width="stretch")
-        zr = pd.Series(g["z_regioni"]).dropna().sort_values()
-        b.plotly_chart(px.bar(zr, orientation="h", height=220, labels={"value": "z", "index": ""},
-                              title="Regioni").update_layout(showlegend=False, margin=dict(t=40, b=0)), width="stretch")
-        if pres:
-            p_ = st.columns(4)
-            p_[0].metric("Pressione 24 ore", fmt(pres.get("p24")))
-            p_[1].metric("Pressione 7 giorni", fmt(pres.get("p7")))
-            p_[2].metric("Pressione 30 giorni", fmt(pres.get("p30")))
-            p_[3].metric("Pressione composta", fmt(pres.get("composta")), help="0,5·24h + 0,3·7g + 0,2·30g (hormuz-index)")
-            if pres.get("giorni_storia", 0) < 7:
-                st.caption(f"Lo storico copre {pres.get('giorni_storia', 0):.1f} giorni: la media a 7 giorni compare dopo 1 giorno, "
-                           "quella a 30 dopo 7, e la composta usa le medie disponibili.")
         zte = {k: v.get("z") for k, v in g.get("teatri", {}).items()}
         if zte:
             zt = pd.Series(zte, dtype=float).dropna().sort_values()
-            st.plotly_chart(px.bar(zt, orientation="h", height=220, labels={"value": "z", "index": ""},
-                                   title="Teatri di crisi, ultima ora").update_layout(showlegend=False, margin=dict(t=40, b=0)),
-                            width="stretch")
+            lv = [livello(v) for v in zt.values]
+            fig = go.Figure(go.Bar(x=zt.values, y=zt.index, orientation="h", marker_color=[x[1] for x in lv],
+                                   text=[x[0] for x in lv], textposition="auto"))
+            fig.update_layout(height=280, margin=dict(t=30, b=0), title="Teatri di crisi, ultima ora", xaxis_title="")
+            b.plotly_chart(fig, width="stretch")
+        conf, anom = S.get("conferma", []), S.get("anomalie", [])
+        if conf or anom:
+            st.caption(("Conferma di mercato: " + "; ".join(conf) + ". " if conf else "")
+                       + ("Movimenti anomali: " + "; ".join(anom) if anom else ""))
+        es = ESITI_TESI.get(g["canale"], {})
+        with st.expander(f"Cosa e' successo in passato quando prevaleva il canale '{g['canale']}'"):
+            st.markdown(f"**Evidenza storica:** {es.get('evidenza', '')}\n\n**Portafoglio:** {es.get('portafoglio', '')}\n\n"
+                        f"**IPO:** {es.get('ipo', '')}\n\n**Assicurazioni:** {es.get('assicurazioni', '')}")
+        with st.expander("Dettagli: canali economici, regioni e tensione su 7 e 30 giorni"):
+            c1, c2 = st.columns(2)
+            zc = pd.Series(g["z_canali"]).dropna().sort_values()
+            c1.plotly_chart(px.bar(zc, orientation="h", height=220, labels={"value": "z", "index": ""},
+                                   title="Canali economici").update_layout(showlegend=False, margin=dict(t=40, b=0)), width="stretch")
+            zr = pd.Series(g["z_regioni"]).dropna().sort_values()
+            c2.plotly_chart(px.bar(zr, orientation="h", height=220, labels={"value": "z", "index": ""},
+                                   title="Regioni").update_layout(showlegend=False, margin=dict(t=40, b=0)), width="stretch")
+            if pres:
+                p_ = st.columns(4)
+                p_[0].metric("Pressione 24 ore", fmt(pres.get("p24")))
+                p_[1].metric("Pressione 7 giorni", fmt(pres.get("p7")))
+                p_[2].metric("Pressione 30 giorni", fmt(pres.get("p30")))
+                p_[3].metric("Pressione composta", fmt(pres.get("composta")), help="0,5·24h + 0,3·7g + 0,2·30g")
         rap = leggi("sitrep.txt")
         if rap:
-            with st.expander("Rapporto sintetico (lo stesso che arriva ogni mattina su GitHub e Telegram)"):
+            with st.expander("Rapporto completo (lo stesso che arriva ogni mattina su GitHub e Telegram)"):
                 st.text(rap.decode("utf-8"))
                 st.download_button("Scarica il rapporto", rap, file_name="rapporto_geopolitico.txt")
-        es = ESITI_TESI.get(g["canale"], {})
-        st.info(f"**Se lo shock si conferma, canale {g['canale']}.** Evidenza storica: {es.get('evidenza', '')}\n\n"
-                f"**Portafoglio:** {es.get('portafoglio', '')}\n\n**IPO:** {es.get('ipo', '')}\n\n"
-                f"**Assicurazioni:** {es.get('assicurazioni', '')}")
-        conf, anom = S.get("conferma", []), S.get("anomalie", [])
-        testo_c = ("Conferma di mercato: " + "; ".join(conf) + ". ") if conf else "Nessuna conferma di mercato. "
-        st.caption(testo_c + (("Movimenti anomali: " + "; ".join(anom)) if anom else ""))
-        alte = [r["linea"] for r in S.get("assicurazioni", {}).get("linee", []) if r["livello"] == "alto"]
-        if alte:
-            st.warning("Lato assicurativo, livello alto: " + ", ".join(alte) + ". Dettagli nella scheda Assicurazioni.")
 
     # ---------------- Mappa
     with tabs[1]:

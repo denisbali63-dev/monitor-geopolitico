@@ -5,6 +5,8 @@ Legge ogni 15 minuti, da fonti ufficiali e gratuite, i comunicati e i discorsi c
 
 - banche centrali: Federal Reserve, BCE, Bank of England, Bank of Japan e i discorsi di tutti i banchieri centrali
   raccolti dalla BIS (feed RSS ufficiali);
+- capi delle grandi aziende legate ai temi geopolitici (Nvidia, TSMC, ASML, AMD, Intel; Aramco, Exxon, Chevron, Eni,
+  Shell; Rheinmetall, Lockheed, Leonardo; MP Materials, Lynas, Cameco): titoli dal feed pubblico di Google News;
 - sanzioni e misure economiche: OFAC "recent actions" (sanzioni USA) e Consiglio dell'UE (comunicati, comprese le
   sanzioni).
 
@@ -26,6 +28,7 @@ import hashlib
 import html
 import json
 import re
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
@@ -59,6 +62,41 @@ FONTI = [
     dict(id="consiglio_ue", ente="Consiglio UE", tipo="rss", ambito="sanzioni", area="UE",
          url="https://www.consilium.europa.eu/en/rss/pressreleases.ashx"),
 ]
+
+# Grandi aziende: dichiarazioni dei capi azienda che muovono i mercati, dal feed pubblico di Google News (ultimi 2 giorni)
+LEADER = {
+    "jensen huang": dict(azienda="Nvidia", tema="semiconduttori", mercati=["NVDA", "SMH", "TSM"], teatro="Taiwan e Asia orientale"),
+    "c.c. wei": dict(azienda="TSMC", tema="semiconduttori", mercati=["TSM", "^TWII", "SMH"], teatro="Taiwan e Asia orientale"),
+    "lisa su": dict(azienda="AMD", tema="semiconduttori", mercati=["SMH", "NVDA"], teatro="Taiwan e Asia orientale"),
+    "christophe fouquet": dict(azienda="ASML", tema="semiconduttori", mercati=["ASML.AS", "SMH"], teatro="Taiwan e Asia orientale"),
+    "lip-bu tan": dict(azienda="Intel", tema="semiconduttori", mercati=["SMH"], teatro="Taiwan e Asia orientale"),
+    "amin nasser": dict(azienda="Saudi Aramco", tema="petrolio", mercati=["BZ=F", "CL=F", "XLE"], teatro="Medio Oriente e Golfo"),
+    "darren woods": dict(azienda="ExxonMobil", tema="petrolio", mercati=["BZ=F", "CL=F", "XLE"], teatro="Medio Oriente e Golfo"),
+    "mike wirth": dict(azienda="Chevron", tema="petrolio", mercati=["BZ=F", "CL=F", "XLE"], teatro="Medio Oriente e Golfo"),
+    "claudio descalzi": dict(azienda="Eni", tema="petrolio", mercati=["ENI.MI", "BZ=F", "TTF=F"], teatro="Medio Oriente e Golfo"),
+    "wael sawan": dict(azienda="Shell", tema="petrolio", mercati=["SHEL.L", "BZ=F", "TTF=F"], teatro="Medio Oriente e Golfo"),
+    "armin papperger": dict(azienda="Rheinmetall", tema="difesa", mercati=["RHM.DE", "ITA"], teatro="Russia-Ucraina"),
+    "jim taiclet": dict(azienda="Lockheed Martin", tema="difesa", mercati=["LMT", "ITA"], teatro=""),
+    "roberto cingolani": dict(azienda="Leonardo", tema="difesa", mercati=["LDO.MI", "ITA"], teatro=""),
+    "james litinsky": dict(azienda="MP Materials", tema="terre rare", mercati=["REMX"], teatro="Taiwan e Asia orientale"),
+    "amanda lacaze": dict(azienda="Lynas", tema="terre rare", mercati=["REMX"], teatro="Taiwan e Asia orientale"),
+    "tim gitzel": dict(azienda="Cameco", tema="uranio", mercati=["URA"], teatro="Russia-Ucraina"),
+}
+GNEWS = "https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en"
+
+
+def _q(nomi: list[str]) -> str:
+    return urllib.parse.quote("(" + " OR ".join(f'"{n}"' for n in nomi) + ") when:2d")
+
+
+for _id, _temi in (("ceo_chip", ("semiconduttori",)), ("ceo_petrolio", ("petrolio",)), ("ceo_difesa", ("difesa",)),
+                   ("ceo_terre_rare_uranio", ("terre rare", "uranio"))):
+    FONTI.append(dict(id=_id, ente="Capi azienda (Google News)", tipo="rss", ambito="aziende", area="Mondo",
+                      url=GNEWS.format(q=_q([k for k, v in LEADER.items() if v["tema"] in _temi]))))
+# parole che rendono geopolitica la dichiarazione di un capo azienda
+GEO_AZIENDE = ("china", "chinese", "beijing", "taiwan", "export control", "export restriction", "tariff", "sanction", "war",
+               "russia", "ukraine", "iran", "middle east", "hormuz", "red sea", "strait", "trade", "geopolit", "national security",
+               "ban", "opec", "supply chain", "rare earth")
 
 # --------------------------------------------------------------------------
 # Dizionari (frasi in minuscolo; si cercano in titolo + sommario)
@@ -202,6 +240,10 @@ def classifica(d: dict, f: dict, teatri: dict) -> dict:
         pi, me = _trova(testo, PIU_OFFERTA), _trova(testo, MENO_OFFERTA)
         tono = "piu' offerta" if len(pi) > len(me) else "meno offerta" if len(me) > len(pi) else "n.d."
         parole = pi + me
+    elif f["ambito"] == "aziende":
+        es, di = _trova(testo, ESCALATION), _trova(testo, DISTENSIONE)
+        tono = "escalation" if len(es) > len(di) else "distensione" if len(di) > len(es) else "n.d."
+        parole = es + di
     else:
         es, di = _trova(testo, ESCALATION), _trova(testo, DISTENSIONE)
         tono = "escalation" if len(es) > len(di) else "distensione" if len(di) > len(es) else "n.d."
@@ -214,6 +256,20 @@ def classifica(d: dict, f: dict, teatri: dict) -> dict:
     for p in paesi:
         merc += PAESI_MERCATI[p]
     merc = list(dict.fromkeys(merc))[:6]
+    temi = ""
+    if f["ambito"] == "aziende":
+        chi = [k for k in LEADER if k in testo]
+        geo = _trova(testo, GEO_AZIENDE)
+        if chi:
+            L_ = LEADER[chi[0]]
+            ente = f"{L_['azienda']} ({chi[0].title()})"
+            temi = L_["tema"]
+            merc = list(dict.fromkeys(L_["mercati"] + merc))[:6]
+            if geo and L_["teatro"] and L_["teatro"] not in tea:
+                tea.append(L_["teatro"])
+        ril = "alta" if chi and geo else "media" if chi else "bassa"
+        return dict(ente=ente, tono=tono, parole_chiave=", ".join((parole + geo)[:4]), rilevanza=ril, decisione=False,
+                    teatri="; ".join(tea), paesi=", ".join(paesi), mercati=" ".join(merc), temi=temi)
     decisione = bool(_trova(testo, DECISIONI))
     if decisione or (f["ambito"] == "sanzioni" and tono != "n.d." and (tea or paesi)):
         ril = "alta"
@@ -222,7 +278,7 @@ def classifica(d: dict, f: dict, teatri: dict) -> dict:
     else:
         ril = "bassa"
     return dict(ente=ente, tono=tono, parole_chiave=", ".join(parole[:4]), rilevanza=ril, decisione=decisione,
-                teatri="; ".join(tea), paesi=", ".join(paesi), mercati=" ".join(merc))
+                teatri="; ".join(tea), paesi=", ".join(paesi), mercati=" ".join(merc), temi=temi)
 
 
 def tono_dal_testo(T: pd.DataFrame, max_letture: int = 4) -> pd.DataFrame:
@@ -262,6 +318,11 @@ def _una_fonte(f: dict) -> tuple[dict, list[dict], str | None]:
     try:
         b = _get(f["url"])
         el = leggi_rss(b) if f["tipo"] == "rss" else leggi_html(b, f)
+        if "news.google.com" in f["url"]:
+            for d in el:
+                m = re.match(r"^(.*\S)\s+-\s+([^-]+)$", d["titolo"])
+                if m:
+                    d["titolo"], d["sommario"] = m.group(1), "testata: " + m.group(2)
         if el:
             return f, el, None
         err = "nessuna voce trovata"
