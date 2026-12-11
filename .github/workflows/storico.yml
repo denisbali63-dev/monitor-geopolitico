@@ -1,4 +1,4 @@
-# Storico giornaliero GDELT dal 2022, backtest walk-forward e previsioni (storico.py).
+# Storico giornaliero GDELT dal 2022, backtest walk-forward e previsioni (storico.py). 
 # Ogni mattina aggiunge il giorno prima; i risultati vanno nel ramo `storico`, riscritto a ogni esecuzione.
 # La prima volta scarica circa 1.800 file giornalieri: lanciarlo a mano 2-3 volte (600-900 giorni per volta).
 name: storico-e-previsioni
