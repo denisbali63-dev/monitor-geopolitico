@@ -220,7 +220,26 @@ TEATRI = {
                                        centro=(17, 41), scala=4),
     "India-Pakistan": dict(paesi="IN PK AF", parole=("kashmir", "pakistan", "india"),
                            stretti=[], mercati=["^BSESN", "EEM", "GC=F", "USDCNY=X"], centro=(30, 72), scala=4),
+    "Penisola coreana": dict(paesi="KN KS", parole=("north korea", "pyongyang", "kim jong", "dprk", "korean peninsula"),
+                             stretti=[], mercati=["^KS11", "JPY=X", "^N225", "GC=F"], centro=(38, 127), scala=5),
+    "Mar Cinese Meridionale": dict(paesi="RP VM MY BX", parole=("south china sea", "spratly", "scarborough", "paracel",
+                                                                "second thomas shoal"),
+                                   stretti=["Malacca", "Taiwan"], mercati=["^HSI", "FXI", "USDCNY=X", "HG=F"], centro=(13, 114), scala=4),
+    "America Latina": dict(paesi="VE CO MX CU HA EC PE BR AR BL NU GT HO ES",
+                           parole=("venezuela", "maduro", "caracas", "colombia", "cartel", "cuba", "havana", "haiti", "ecuador"),
+                           stretti=["Panama"], mercati=["CL=F", "BZ=F", "EEM", "EMB"], centro=(0, -70), scala=2.2),
+    "Nord Africa e Sahel": dict(paesi="LY ML NG UV CD NI AG CG CT MZ TS MO",
+                                parole=("sahel", "bamako", "malian", "niamey", "burkina", "africa corps", "libya", "tripoli", "benghazi",
+                                        "congo", "goma", "boko haram", "mozambique"),
+                                stretti=[], mercati=["BZ=F", "GC=F", "EMB", "TTF=F"], centro=(15, 12), scala=2.5),
+    "Balcani e Caucaso": dict(paesi="RI KV BK MK MJ AM AJ GG TU",
+                              parole=("serbia", "kosovo", "bosnia", "armenia", "azerbaijan", "nagorno", "tbilisi", "turkey",
+                                      "erdogan", "ankara"),
+                              stretti=["Stretti turchi"], mercati=["XU100.IS", "USDTRY=X", "TTF=F", "^STOXX50E"], centro=(42, 32), scala=4),
+    # tutto cio' che non rientra nei teatri sopra (conteggio calcolato a parte)
+    "Resto del mondo": dict(paesi="", parole=(), stretti=[], mercati=["^GSPC", "^VIX", "GC=F"], centro=(20, 0), scala=1),
 }
+RESTO = "Resto del mondo"
 
 
 def _dist_km(lat, lon, lat0, lon0):
@@ -452,6 +471,9 @@ def slot_stats(ts: str, gkg: bool = True, definizione: str = "quadclass") -> dic
         hit = agg["paese"].isin(d["paesi"].split()) | testo.apply(lambda t, p=d["parole"]: any(w in t for w in p))
         out[f"t_{nome}"] = int(hit.sum())
         agg.loc[hit, "teatri"] = agg.loc[hit, "teatri"] + nome + ","
+    resto = agg["teatri"] == ""
+    out[f"t_{RESTO}"] = int(resto.sum())
+    agg.loc[resto, "teatri"] = RESTO + ","
     agg["ts"] = ts
     out["_feed"] = agg.reset_index().round({"tono": 2, "impatto": 1, "lat": 3, "lon": 3}).to_dict("records")
     return out
@@ -1252,7 +1274,7 @@ small{color:#5b524e}a{color:#0d7680}</style></head><body><header id="h"><h1>Load
 const COL={"NORMALE":"#0d7680","NOTIZIA":"#c2410c","CONFERMATA":"#990f3d","MERCATO SENZA NOTIZIA":"#7c3aed"};
 const ST={"NORMALE":"NORMAL","NOTIZIA":"NEWS SHOCK","CONFERMATA":"CONFIRMED BY MARKETS","MERCATO SENZA NOTIZIA":"MARKET MOVE WITHOUT NEWS"};
 const LV={"normale":"normal","attenzione":"watch","alto":"high","n.d.":"n/a"};
-const EN={"Medio Oriente e Golfo":"Middle East and Gulf","Russia-Ucraina":"Russia-Ukraine","Taiwan e Asia orientale":"Taiwan and East Asia",
+const EN={"Medio Oriente e Golfo":"Middle East and Gulf","Penisola coreana":"Korean Peninsula","Mar Cinese Meridionale":"South China Sea","America Latina":"Latin America","Nord Africa e Sahel":"North Africa and Sahel","Balcani e Caucaso":"Balkans, Turkey and Caucasus","Resto del mondo":"Rest of the world","Russia-Ucraina":"Russia-Ukraine","Taiwan e Asia orientale":"Taiwan and East Asia",
 "Mar Rosso e Corno d'Africa":"Red Sea and Horn of Africa","Stretti turchi":"Turkish Straits","Stretti danesi":"Danish Straits",
 "Capo di Buona Speranza":"Cape of Good Hope","Marine war (scafi e carichi)":"Marine war (hull and cargo)","Aviazione war risk":"Aviation war risk",
 "Violenza politica e terrorismo":"Political violence and terrorism","Rischio politico e credito commerciale":"Political risk and trade credit",

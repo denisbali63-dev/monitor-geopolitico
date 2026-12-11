@@ -24,7 +24,7 @@ from gdelt_realtime import TEATRI, _get
 from storico import SCENARI, allerte, rendimenti, welch_t
 
 URL_CERCA = "https://query1.finance.yahoo.com/v1/finance/search?q={q}&quotesCount=6&newsCount=0"
-URL_SERIE = "https://query1.finance.yahoo.com/v8/finance/chart/{s}?interval=1d&range=10y"
+URL_SERIE = "https://query1.finance.yahoo.com/v8/finance/chart/{s}?interval=1d&range=max"
 
 # parole nel nome -> (teatro o "tutti i teatri", motivo). Descrizione qualitativa del canale, non una stima.
 TEMI = [
@@ -208,7 +208,8 @@ def analisi(sym: str, ind: pd.DataFrame, A: pd.DataFrame, c: pd.Series | None = 
         if p == 0 or p + 10 > len(c):
             continue
         cum = (c.iloc[p: p + 10] / c.iloc[p - 1] - 1) * 100
-        sc[nome] = dict(giorno_1=float(cum.iloc[0]), sedute_10=float(cum.iloc[-1]), minimo=float(cum.min()))
+        sc[nome] = dict(giorno_1=float(cum.iloc[0]), sedute_10=float(cum.iloc[-1]), minimo=float(cum.min()),
+                        teatro=s.get("teatro", ""), data=s["data"])
     out["scenari"] = sc
     return out
 

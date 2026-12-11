@@ -664,7 +664,8 @@ def tabella_sintesi(R: list[dict], tecnico: bool = False) -> pd.DataFrame:
                           "nei giorni di allerta": (lt := lettura(a1, a5))[0],
                           "media nelle allerte": f"{_f(lt[1]['media_allerte'])} in {lt[2]}",
                           "media di un giorno qualsiasi": f"{_f(lt[1]['media_normale'])} in {lt[2]}",
-                          "caso peggiore negli scenari": f"{peggio[1]['minimo']:+.1f}% ({peggio[0]})" if peggio else "n.d."})
+                          "caso peggiore negli scenari": f"{peggio[1]['minimo']:+.1f}% ({peggio[0]})" if peggio else "n.d.",
+                          "scenari con dati": len(sc)})
             continue
         righe.append({"titolo": r.get("etichetta") or r.get("nome"), "simbolo": r["simbolo"],
                       "temi (dal nome)": "vedi esposizione tematica" if r["simbolo"] == "PORTAFOGLIO" else
@@ -777,11 +778,18 @@ def portafoglio_tab(TEA_nome: str | None) -> None:
     nomi_sc = list(dict.fromkeys(k for r in mostra for k in (r.get("scenari") or {})))
     if nomi_sc:
         st.subheader("Scenari storici: variazione nelle prime 10 sedute (minimo tra parentesi)")
-        st.dataframe(pd.DataFrame({k: [f"{x['sedute_10']:+.1f}% ({x['minimo']:+.1f}%)" if (x := (r.get("scenari") or {}).get(k)) else ""
-                                       for r in mostra] for k in nomi_sc},
-                                  index=[r.get("etichetta") or r.get("nome") or r["simbolo"] for r in mostra]), width="stretch")
-        st.caption("Dalla chiusura prima dell'evento. Un evento passato non si ripete uguale: serve a vedere la direzione e "
-                   "l'ordine di grandezza dei movimenti, non a prevederli.")
+        tea_sc = {k: next(((r.get("scenari") or {}).get(k, {}).get("teatro", "") for r in mostra if k in (r.get("scenari") or {})), "")
+                  for k in nomi_sc}
+        filtro = st.selectbox("Teatro degli scenari", ["Tutti", *sorted({t for t in tea_sc.values() if t})], key="pf_sc_teatro")
+        scelti = [k for k in nomi_sc if filtro == "Tutti" or tea_sc[k] == filtro]
+        etich = [r.get("etichetta") or r.get("nome") or r["simbolo"] for r in mostra]
+        T_sc = pd.DataFrame({e_: [f"{x['sedute_10']:+.1f}% ({x['minimo']:+.1f}%)" if (x := (r.get("scenari") or {}).get(k)) else "n.d."
+                                  for k in scelti] for e_, r in zip(etich, mostra)}, index=scelti)
+        T_sc.insert(0, "teatro", [tea_sc[k] for k in scelti])
+        st.dataframe(T_sc, width="stretch", height=min(40 + 35 * len(T_sc), 720))
+        st.caption(f"{len(nomi_sc)} episodi veri dal 1990 a oggi, dalla chiusura prima dell'evento. 'n.d.' = il titolo non "
+                   "esisteva ancora. Un evento passato non si ripete uguale: serve a vedere direzione e ordine di grandezza, "
+                   "non a prevedere.")
     # temi e dichiarazioni collegate
     with st.expander("Perche' questi temi (dal nome del titolo)"):
         st.dataframe(pd.DataFrame([dict(titolo=r.get("etichetta") or r.get("nome"), teatro=t["teatro"], motivo=t["motivo"],
@@ -898,7 +906,7 @@ def pagina(teatro: str = "Tutti") -> None:
             lv = [livello(v) for v in zt.values]
             fig = go.Figure(go.Bar(x=zt.values, y=zt.index, orientation="h", marker_color=[x[1] for x in lv],
                                    text=[x[0] for x in lv], textposition="auto"))
-            fig.update_layout(height=280, margin=dict(t=30, b=0), title="Teatri di crisi, ultima ora", xaxis_title="")
+            fig.update_layout(height=80 + 26 * len(zt), margin=dict(t=30, b=0), title="Teatri di crisi, ultima ora", xaxis_title="")
             b.plotly_chart(fig, width="stretch")
         conf, anom = S.get("conferma", []), S.get("anomalie", [])
         if conf or anom:
@@ -1152,7 +1160,7 @@ in tempo reale. Il canale viene dai temi GKG ed e' un suggerimento. Non e' consu
 
 with st.sidebar:
     st.header("Teatro di crisi")
-    _teatro = st.radio("Mostra", ["Tutti", *TEATRI], index=0,
+    _teatro = st.selectbox("Mostra", ["Tutti", *TEATRI], index=0,
                        help="Filtra mappa, notizie, stretti e mercati sul teatro scelto (paesi e parole chiave)")
     if DATI_URL and "raw.githubusercontent.com/" in DATI_URL:
         _u, _r = DATI_URL.split("raw.githubusercontent.com/")[1].split("/")[:2]

@@ -30,7 +30,7 @@ import numpy as np
 import pandas as pd
 
 import gdelt_live as L
-from gdelt_realtime import DIR, TEATRI, _get
+from gdelt_realtime import DIR, RESTO, TEATRI, _get
 
 STORICO_CSV = DIR / "storico_giornaliero.csv"
 INDICE_CSV = DIR / "storico_indice.csv"
@@ -60,8 +60,11 @@ def un_giorno(d: date) -> dict | None:
         return None
     st, _ = L.statistiche(df, d)
     conf = df["quad"].isin([3, 4])
+    tutti = set()
     for nome, t in TEATRI.items():
+        tutti |= set(t["paesi"].split())
         st[f"t_{nome}"] = int((conf & df["geo"].isin(t["paesi"].split())).sum())
+    st[f"t_{RESTO}"] = int((conf & ~df["geo"].isin(tutti)).sum())  # notizie conflittuali fuori dai teatri
     return st
 
 
@@ -70,7 +73,15 @@ def aggiorna_storico(dal: date, max_giorni: int) -> pd.DataFrame:
     fatti = set(s["data"].astype(str))
     ieri = datetime.now(timezone.utc).date() - timedelta(days=1)
     mancanti = [dal + timedelta(days=i) for i in range((ieri - dal).days + 1)]
-    mancanti = [d for d in mancanti if d.isoformat() not in fatti][-max_giorni:]  # prima i piu' recenti
+    # giorni gia' scaricati ma senza i conteggi di un teatro aggiunto dopo: si riscaricano (prima i piu' recenti)
+    col_t = [f"t_{k}" for k in TEATRI]
+    if len(s) and any(c_ not in s for c_ in col_t):
+        incompleti = set(s["data"].astype(str))
+    elif len(s):
+        incompleti = set(s.loc[s[col_t].isna().any(axis=1), "data"].astype(str))
+    else:
+        incompleti = set()
+    mancanti = [d for d in mancanti if d.isoformat() not in fatti or d.isoformat() in incompleti][-max_giorni:]
     if mancanti:
         print(f"Scarico {len(mancanti)} giorni GDELT 1.0 ({mancanti[0]} - {mancanti[-1]})...", flush=True)
         with ThreadPoolExecutor(6) as ex:
@@ -104,7 +115,7 @@ def costruisci_indice(s: pd.DataFrame) -> pd.DataFrame:
 # Mercati giornalieri
 # --------------------------------------------------------------------------
 def chiusure(sym: str) -> pd.Series:
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?interval=1d&range=10y"
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?interval=1d&range=max"
     r = json.loads(_get(url, timeout=30))["chart"]["result"][0]
     # giorno di borsa nel fuso della borsa, con l'ora legale di quel giorno: gmtoffset e' quello di OGGI e spostava di un
     # giorno le barre dei future (timestamp alle 4:00 UTC = mezzanotte di New York in ora legale)
@@ -350,14 +361,45 @@ def movimenti_attesi(ind: pd.DataFrame, rend: dict) -> dict:
 # Data dell'evento (il primo giorno in cui il mercato poteva reagire e' la prima seduta >= data). Il blocco di Taiwan
 # non ha precedenti: l'analogo disponibile (esercitazioni dell'agosto 2022) e' molto piu' lieve.
 SCENARI = {
-    "Hormuz quasi chiuso (marzo 2026)": dict(data="2026-03-01", nota="transiti crollati da circa 90 a meno di 5 navi al giorno "
-                                                                    "dal 1/3/2026 secondo IMF PortWatch"),
-    "Attacco agli impianti sauditi di Abqaiq (2019)": dict(data="2019-09-16", nota="shock petrolifero di un giorno"),
-    "Invasione dell'Ucraina (2022)": dict(data="2022-02-24", nota="guerra su larga scala in Europa"),
-    "Esercitazioni attorno a Taiwan (agosto 2022)": dict(data="2022-08-02", nota="analogo lieve: un blocco vero non ha precedenti"),
-    "Attacco del 7 ottobre in Israele (2023)": dict(data="2023-10-09", nota="prima seduta dopo l'attacco"),
-    "Mar Rosso, stop delle grandi compagnie (dicembre 2023)": dict(data="2023-12-15", nota="deviazioni dal Mar Rosso al Capo"),
-    "Guerra Israele-Iran (giugno 2025)": dict(data="2025-06-13", nota="attacchi diretti tra i due paesi"),
+    # data = giorno dell'evento; il primo giorno di borsa che lo poteva prezzare e' la prima seduta >= data, e la base e'
+    # la chiusura della seduta precedente. Eventi del fine settimana o a mercati chiusi: si usa il giorno dell'evento.
+    "Iraq invade il Kuwait (1990)": dict(data="1990-08-02", teatro="Medio Oriente e Golfo", nota="shock petrolifero e guerra del Golfo"),
+    "11 settembre (2001)": dict(data="2001-09-11", teatro="Resto del mondo", nota="Borse USA chiuse fino al 17 settembre"),
+    "Invasione dell'Iraq (2003)": dict(data="2003-03-20", teatro="Medio Oriente e Golfo", nota="i mercati erano saliti nei giorni prima"),
+    "Attentati di Madrid (2004)": dict(data="2004-03-11", teatro="Resto del mondo", nota="terrorismo in Europa"),
+    "Attentati di Londra (2005)": dict(data="2005-07-07", teatro="Resto del mondo", nota="terrorismo in Europa"),
+    "Guerra in Libia (2011)": dict(data="2011-02-21", teatro="Nord Africa e Sahel", nota="stop della produzione libica"),
+    "Crimea (2014)": dict(data="2014-03-03", teatro="Russia-Ucraina", nota="prima seduta dopo il voto della Duma sull'uso della forza"),
+    "Abbattimento del volo MH17 (2014)": dict(data="2014-07-17", teatro="Russia-Ucraina", nota="aereo civile abbattuto nel Donbas"),
+    "Attentati di Parigi (2015)": dict(data="2015-11-13", teatro="Resto del mondo", nota="venerdi' sera: reazione dal lunedi'"),
+    "Brexit (2016)": dict(data="2016-06-24", teatro="Resto del mondo", nota="risultato del referendum"),
+    "Tentato golpe in Turchia (2016)": dict(data="2016-07-15", teatro="Balcani e Caucaso", nota="venerdi' sera: reazione dal lunedi'"),
+    "Corea del Nord, 'fuoco e furia' (2017)": dict(data="2017-08-08", teatro="Penisola coreana", nota="minacce USA-Corea del Nord"),
+    "Corea del Nord, test della bomba H (2017)": dict(data="2017-09-03", teatro="Penisola coreana", nota="domenica: reazione dal lunedi'"),
+    "Dazi USA-Cina, inizio della guerra commerciale (2018)": dict(data="2018-03-22", teatro="Taiwan e Asia orientale",
+                                                                  nota="annuncio dei dazi della Sezione 301"),
+    "Dazi USA-Cina, rottura dei negoziati (2019)": dict(data="2019-05-05", teatro="Taiwan e Asia orientale", nota="domenica: dal lunedi'"),
+    "Attacco agli impianti sauditi di Abqaiq (2019)": dict(data="2019-09-16", teatro="Medio Oriente e Golfo", nota="shock petrolifero di un giorno"),
+    "Uccisione di Soleimani (2020)": dict(data="2020-01-03", teatro="Medio Oriente e Golfo", nota="tensione USA-Iran"),
+    "Caduta di Kabul (2021)": dict(data="2021-08-15", teatro="India-Pakistan", nota="domenica: reazione dal lunedi'"),
+    "Invasione dell'Ucraina (2022)": dict(data="2022-02-24", teatro="Russia-Ucraina", nota="guerra su larga scala in Europa"),
+    "Esercitazioni attorno a Taiwan (agosto 2022)": dict(data="2022-08-02", teatro="Taiwan e Asia orientale",
+                                                         nota="analogo lieve: un blocco vero non ha precedenti"),
+    "Esercitazioni 'Joint Sword' attorno a Taiwan (2023)": dict(data="2023-04-08", teatro="Taiwan e Asia orientale", nota="sabato: dal lunedi'"),
+    "Ammutinamento della Wagner (2023)": dict(data="2023-06-24", teatro="Russia-Ucraina", nota="sabato: reazione dal lunedi'"),
+    "Attacco del 7 ottobre in Israele (2023)": dict(data="2023-10-09", teatro="Medio Oriente e Golfo", nota="prima seduta dopo l'attacco"),
+    "Mar Rosso, stop delle grandi compagnie (dicembre 2023)": dict(data="2023-12-15", teatro="Mar Rosso e Corno d'Africa",
+                                                                    nota="deviazioni dal Mar Rosso al Capo"),
+    "Raid USA-UK sugli Houthi (2024)": dict(data="2024-01-12", teatro="Mar Rosso e Corno d'Africa", nota="inizio dei bombardamenti"),
+    "Primo attacco diretto dell'Iran a Israele (aprile 2024)": dict(data="2024-04-13", teatro="Medio Oriente e Golfo", nota="sabato: dal lunedi'"),
+    "Missili iraniani su Israele (ottobre 2024)": dict(data="2024-10-01", teatro="Medio Oriente e Golfo", nota="circa 180 missili balistici"),
+    "Dazi del 'Liberation Day' (2025)": dict(data="2025-04-03", teatro="Resto del mondo", nota="annunciati il 2 aprile a mercati USA chiusi"),
+    "India-Pakistan, operazione Sindoor (2025)": dict(data="2025-05-07", teatro="India-Pakistan", nota="raid indiani in Pakistan"),
+    "Guerra Israele-Iran (giugno 2025)": dict(data="2025-06-13", teatro="Medio Oriente e Golfo", nota="attacchi diretti tra i due paesi"),
+    "Raid USA sui siti nucleari iraniani (2025)": dict(data="2025-06-22", teatro="Medio Oriente e Golfo", nota="domenica: dal lunedi'"),
+    "Cattura di Maduro in Venezuela (2026)": dict(data="2026-01-03", teatro="America Latina", nota="sabato: reazione dal lunedi'"),
+    "Hormuz quasi chiuso (marzo 2026)": dict(data="2026-03-01", teatro="Medio Oriente e Golfo",
+                                             nota="transiti crollati da circa 90 a meno di 5 navi al giorno dal 1/3/2026 secondo IMF PortWatch"),
 }
 MERCATI_SCENARI = {**NOMI_BT, "G.MI": "Generali", "HNR1.DE": "Hannover Re", "^TNX": "Treasury 10 anni (punti)",
                    "HYG": "High yield USA", "EEM": "Mercati emergenti", "^TWII": "Taiwan (TAIEX)"}
@@ -386,7 +428,7 @@ def scenari(sedute: int = 10) -> dict:
                 cum = (fin / prima - 1) * 100
             righe.append(dict(mercato=MERCATI_SCENARI[s_], simbolo=s_, giorno_1=float(cum.iloc[0]), sedute_10=float(cum.iloc[-1]),
                               minimo=float(cum.min()), massimo=float(cum.max())))
-        out[nome] = dict(data=sc["data"], nota=sc["nota"], sedute=sedute, mercati=righe)
+        out[nome] = dict(data=sc["data"], nota=sc["nota"], teatro=sc.get("teatro", ""), sedute=sedute, mercati=righe)
     return out
 
 
