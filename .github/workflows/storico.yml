@@ -1,0 +1,50 @@
+# Storico giornaliero GDELT dal 2022, backtest walk-forward e previsioni (storico.py).
+# Ogni mattina aggiunge il giorno prima; i risultati vanno nel ramo `storico`, riscritto a ogni esecuzione.
+# La prima volta scarica circa 1.800 file giornalieri: lanciarlo a mano 2-3 volte (600-900 giorni per volta).
+name: storico-e-previsioni
+
+on:
+  schedule:
+    - cron: "40 6 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: storico
+  cancel-in-progress: false
+
+jobs:
+  storico:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-cloud.txt
+      - run: pip install -r requirements-cloud.txt
+      - name: Recupera lo storico gia' calcolato
+        run: |
+          if git fetch --depth 1 origin storico; then
+            git checkout FETCH_HEAD -- gdelt_live_dati/realtime || true
+          fi
+      - name: Storico, backtest e previsioni
+        run: python storico.py --max-giorni 900
+      - name: Pubblica nel ramo storico
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p /tmp/pub/gdelt_live_dati/realtime
+          cd gdelt_live_dati/realtime
+          cp storico_giornaliero.csv storico_indice.csv backtest_storico.json backtest_allerte_storiche.csv previsioni.json /tmp/pub/gdelt_live_dati/realtime/ 2>/dev/null || cp storico_giornaliero.csv /tmp/pub/gdelt_live_dati/realtime/
+          cd /tmp/pub
+          git init -q -b storico
+          git config user.name "monitor-bot"
+          git config user.email "monitor-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "storico $(date -u +%Y-%m-%dT%H:%M)"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" storico
