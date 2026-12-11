@@ -517,7 +517,7 @@ def dichiarazioni_tab(TEA_nome: str | None) -> None:
     c[0].metric("Dichiarazioni nelle ultime 24 ore", int((D["ora"] >= lim).sum()))
     c[1].metric("Rilevanti (alta) nelle 24 ore", int(((D["ora"] >= lim) & (D["rilevanza"] == "alta")).sum()))
     c[2].metric("Decisioni nei 30 giorni", int(D["decisione"].astype(str).str.lower().eq("true").sum()),
-                help="decisioni sui tassi e riunioni OPEC: queste arrivano anche come allerta")
+                help="decisioni sui tassi: queste arrivano anche come allerta")
     if fonti:
         c[3].metric("Fonti lette", f"{sum(v.get('errore') is None for v in fonti.values())} su {len(fonti)}")
     f1, f2, f3, f4 = st.columns(4)
@@ -549,8 +549,10 @@ def dichiarazioni_tab(TEA_nome: str | None) -> None:
                                 "dopo_1_ora": st.column_config.TextColumn("mercati dopo 1 ora"),
                                 "da_allora": st.column_config.TextColumn("mercati da allora")})
     st.caption("Fonti ufficiali: Federal Reserve, BCE, Bank of England, Bank of Japan, discorsi dei banchieri centrali "
-               "raccolti dalla BIS, Tesoro USA e OFAC (anche le sanzioni), Consiglio dell'UE, OPEC. Il tono viene da un elenco "
-               "di parole su titolo e sommario: e' una prima lettura, non un'analisi del testo. Per OFAC, OPEC e i discorsi "
+               "raccolti dalla BIS, OFAC (sanzioni USA), Consiglio dell'UE (anche le sanzioni). Il tono viene da un elenco "
+               "di parole su titolo e sommario (per le decisioni sui tassi anche dal testo ufficiale): e' una prima lettura, "
+               "non un'analisi. Il sito dell'OPEC rifiuta la lettura automatica: le sue notizie restano nel flusso GDELT. "
+               "Per OFAC e i discorsi "
                "BIS c'e' solo la data: l'ora e' quella in cui il monitor li ha visti. Il movimento dei mercati dopo una "
                "dichiarazione non dimostra che l'abbia causato lei.")
     if fonti:
@@ -1009,10 +1011,10 @@ allerte anno per anno (walk-forward) e stima la probabilita' di allerta a 1 e 7 
 verificata fuori campione (skill sul Brier, AUC, calibrazione). E' un indice giornaliero, diverso da quello a 15 minuti.
 
 **Dichiarazioni finanziarie.** Ogni 15 minuti il monitor legge i comunicati e i discorsi di Federal Reserve, BCE,
-Bank of England e Bank of Japan, i discorsi dei banchieri centrali raccolti dalla BIS, i comunicati del Tesoro USA e
-dell'OFAC (sanzioni), del Consiglio dell'UE e dell'OPEC. A ognuno assegna un tono (restrittivo o espansivo; escalation o
-distensione; piu' o meno offerta di petrolio) con un elenco di parole, i teatri e i mercati collegati, e misura come si
-sono mossi quei mercati un'ora dopo. Le decisioni sui tassi e le riunioni OPEC arrivano anche come allerta.
+Bank of England e Bank of Japan, i discorsi dei banchieri centrali raccolti dalla BIS, le azioni dell'OFAC (sanzioni USA)
+e i comunicati del Consiglio dell'UE. A ognuno assegna un tono (restrittivo o espansivo; escalation o distensione) con un
+elenco di parole, i teatri e i mercati collegati, e misura come si sono mossi quei mercati un'ora dopo. Per le decisioni
+sui tassi il tono si legge nel testo ufficiale, e la decisione arriva anche come allerta.
 
 **Portafoglio.** Per i titoli inseriti mostra i temi geopolitici (dal nome), il comportamento nei giorni di allerta del
 backtest, nei giorni di tensione di ogni teatro e negli scenari storici. E' uno strumento informativo: non dice cosa

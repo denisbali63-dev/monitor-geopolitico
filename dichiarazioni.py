@@ -5,16 +5,18 @@ Legge ogni 15 minuti, da fonti ufficiali e gratuite, i comunicati e i discorsi c
 
 - banche centrali: Federal Reserve, BCE, Bank of England, Bank of Japan e i discorsi di tutti i banchieri centrali
   raccolti dalla BIS (feed RSS ufficiali);
-- sanzioni e misure economiche: Tesoro USA (comunicati, comprese le sanzioni OFAC), OFAC "recent actions",
-  Consiglio dell'UE (comunicati, comprese le sanzioni);
-- energia: comunicati dell'OPEC.
+- sanzioni e misure economiche: OFAC "recent actions" (sanzioni USA) e Consiglio dell'UE (comunicati, comprese le
+  sanzioni).
+
+Provati e tolti l'11/12/2026: la pagina dei comunicati del Tesoro USA non contiene l'elenco nel codice HTML e il sito
+dell'OPEC rifiuta l'accesso automatico (HTTP 403). Le notizie su OPEC e Tesoro restano nel flusso GDELT.
 
 Per ogni dichiarazione: tono con un dizionario di parole (restrittivo/espansivo per la politica monetaria,
 escalation/distensione per sanzioni e misure, piu'/meno offerta per l'OPEC), rilevanza, teatri di crisi e mercati
 collegati, e il movimento di quei mercati dopo la pubblicazione (dalle quotazioni salvate ogni 15 minuti).
 
 Limiti dichiarati: il tono si basa su titolo e sommario, non sul testo completo, e su un elenco di parole: e' una prima
-lettura, non un'analisi; OFAC, Tesoro e OPEC non hanno un feed RSS e si leggono dalla pagina web (se cambia la pagina,
+lettura, non un'analisi (per le decisioni sui tassi si legge anche il testo ufficiale); OFAC non ha un feed RSS e si legge dalla pagina web (se cambia la pagina,
 la fonte risulta "non letta" nella qualita' dei dati); il movimento dei mercati dopo una dichiarazione non dice che
 sia stata la dichiarazione a causarlo. Non e' consulenza finanziaria.
 """
@@ -34,7 +36,6 @@ from pathlib import Path
 import pandas as pd
 
 UA = {"User-Agent": "Mozilla/5.0 (compatible; monitor-geopolitico/1.0; +https://github.com)"}
-GNEWS = "https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en"
 
 # tipo: rss (RSS 1.0/2.0 o Atom) oppure html (link estratti dalla pagina con un'espressione regolare)
 FONTI = [
@@ -52,18 +53,11 @@ FONTI = [
          url="https://www.boj.or.jp/en/rss/whatsnew.xml"),
     dict(id="bis_discorsi", ente="BIS (banchieri centrali)", tipo="rss", ambito="monetaria", area="Mondo",
          url="https://www.bis.org/doclist/cbspeeches.rss"),
-    dict(id="tesoro_usa", ente="Tesoro USA", tipo="html", ambito="sanzioni", area="USA",
-         url="https://home.treasury.gov/news/press-releases", base="https://home.treasury.gov",
-         regex=r'href="((?:https://home\.treasury\.gov)?/news/press-releases/[a-z]{2}\d+)/?"[^>]*>(.*?)</a>'),
     dict(id="ofac", ente="OFAC", tipo="html", ambito="sanzioni", area="USA",
          url="https://ofac.treasury.gov/recent-actions", base="https://ofac.treasury.gov",
          regex=r'href="(/recent-actions/(\d{8})[^"]*)"[^>]*>(.*?)</a>'),
     dict(id="consiglio_ue", ente="Consiglio UE", tipo="rss", ambito="sanzioni", area="UE",
          url="https://www.consilium.europa.eu/en/rss/pressreleases.ashx"),
-    dict(id="opec", ente="OPEC", tipo="html", ambito="energia", area="Mondo",
-         url="https://www.opec.org/press-releases.html", base="https://www.opec.org",
-         regex=r'href="((?:https://www\.opec\.org)?/?pr-detail/\d+-(\d{1,2}-[a-z]+-\d{4})\.html)"[^>]*>(.*?)</a>',
-         riserva=GNEWS.format(q="OPEC+site%3Aopec.org")),
 ]
 
 # --------------------------------------------------------------------------
@@ -276,15 +270,6 @@ def _una_fonte(f: dict) -> tuple[dict, list[dict], str | None]:
                 r'href="([^"]*(?:press-releases|recent-actions|pr-detail)[^"]*)"', b.decode("utf-8", "replace"))))[:5]) + ")"
     except Exception as ex:  # noqa: BLE001
         err = str(ex)[:120]
-    if f.get("riserva"):  # pagina non disponibile: titoli dal feed pubblico di Google News limitato al sito ufficiale
-        try:
-            el = leggi_rss(_get(f["riserva"]))
-            for d in el:
-                d["titolo"] = re.sub(r"\s+-\s+[^-]+$", "", d["titolo"])  # toglie " - nome della testata"
-            if el:
-                return f, el, None
-        except Exception as ex:  # noqa: BLE001
-            err = f"{err}; riserva: {str(ex)[:80]}"
     return f, [], err
 
 
@@ -294,6 +279,8 @@ def aggiorna(path: Path, teatri: dict, giorni: int = 30, fonti: list[dict] | Non
     pubblicazione e' l'ora di riferimento."""
     adesso = datetime.now(timezone.utc)
     vecchio = pd.read_csv(path) if path.exists() else pd.DataFrame()
+    if not vecchio.empty:  # voci di fonti non piu' usate
+        vecchio = vecchio[vecchio["fonte"].isin([f["id"] for f in (fonti or FONTI)])]
     noti = set(vecchio["id"]) if not vecchio.empty else set()
     primo_giro = vecchio.empty
     righe, stato = [], {}

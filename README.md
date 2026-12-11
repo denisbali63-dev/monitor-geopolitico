@@ -8,7 +8,7 @@ quando una notizia è confermata dai mercati.
 - Piattaforma: `piattaforma.py` (Streamlit): Panorama, Mappa, Notizie, Dichiarazioni, Stretti e rotte, Mercati, Assicurazioni, Previsioni e backtest, Portafoglio, Allerte, Qualita' dei dati, Metodo.
 - Messa online passo per passo: [PIATTAFORMA_ONLINE.md](PIATTAFORMA_ONLINE.md). Uso in locale: [LEGGIMI.md](LEGGIMI.md).
 - Storico, backtest e previsioni: `storico.py`, eseguito ogni mattina da `.github/workflows/storico.yml` (ramo `storico`).
-- Dichiarazioni finanziarie in tempo reale (`dichiarazioni.py`): Fed, BCE, BoE, BoJ, discorsi BIS, Tesoro USA e OFAC, Consiglio UE, OPEC, con tono, teatri e mercati collegati.
+- Dichiarazioni finanziarie in tempo reale (`dichiarazioni.py`): Fed, BCE, BoE, BoJ, discorsi BIS, OFAC, Consiglio UE, con tono, teatri e mercati collegati.
 - Portafoglio (`portafoglio.py`): esposizione geopolitica e comportamento storico dei titoli inseriti; strumento informativo, nessun consiglio di acquisto o vendita.
 - Report PDF settimanale, API JSON (`docs/api/v1/segnali.json`) e pagina in inglese (`docs/en/`) su GitHub Pages.
 - Idee e prossimi passi: [ROADMAP_PIATTAFORMA.md](ROADMAP_PIATTAFORMA.md).
