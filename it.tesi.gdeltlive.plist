@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Tiene sempre acceso il monitor in tempo reale (riparte da solo se si chiude o al riavvio del Mac).
+     Sostituire CARTELLA con il percorso della cartella del terminale, poi:
+       cp it.tesi.gdeltlive.plist ~/Library/LaunchAgents/
+       launchctl load ~/Library/LaunchAgents/it.tesi.gdeltlive.plist
+     Per fermarlo: launchctl unload ~/Library/LaunchAgents/it.tesi.gdeltlive.plist -->
+<plist version="1.0"><dict>
+  <key>Label</key><string>it.tesi.gdeltlive</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/zsh</string><string>-lc</string>
+    <string>cd "CARTELLA" &amp;&amp; python3 gdelt_realtime.py &gt;&gt; gdelt_live_dati/log_realtime.txt 2&gt;&amp;1</string></array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+</dict></plist>

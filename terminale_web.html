@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="it"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terminale di rischio geopolitico</title>
+<meta name="claude:search" content="Terminale interattivo di rischio geopolitico per una tesi di finanza: indice GDELT giornaliero con allerte k-sigma, event study per canale economico, risultati su IPO e GPR, applicazioni assicurative. Si carica il proprio CSV e il terminale ricalcola tutto nel browser. Stile grafico da desk di un quotidiano, simile a un terminale finanziario.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: desk grafico di un quotidiano finanziario, sobrio, numeri prima di tutto
+   IDEA: un sismografo della geopolitica: la traccia giornaliera con le scosse oltre soglia
+   PICTURE: il grafico dell'indice con le allerte in claret, a tutta larghezza
+   COLOUR and TYPE: rosa carta #ffe3dc, inchiostro, teal per le serie, claret per le allerte; Libre Franklin
+   LAYOUT: titolo-risultato, caricamento e sismografo, poi tesi, assicurazioni, miglioramenti */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff1ec,#271e1a);--ink:light-dark(#1a1817,#f4e9e4);--mut:light-dark(#5b524e,#b9aaa3);--teal:light-dark(#0d7680,#4fb3bc);--cl:light-dark(#990f3d,#ff6f97);--ln:light-dark(#e8c4b9,#3d302b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.6vw,48px);line-height:1.05;font-weight:800;margin:0 0 12px;text-wrap:balance;max-width:22ch}
+h2{font-size:26px;line-height:1.1;font-weight:800;margin:0 0 6px;text-wrap:balance}
+h3{font-size:17px;margin:18px 0 6px}
+.lede{font-size:17px;max-width:68ch;color:var(--mut);margin:0}
+.nav{display:flex;gap:18px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--ln);font-weight:600;font-size:14px}
+.nav a{color:var(--ink);flex:none;text-decoration:none}.nav a:hover{color:var(--teal)}
+.ctrl{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:18px 0}
+label{font-size:14px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+select,input[type=number]{font:16px inherit;min-height:44px;padding:6px 10px;border:1px solid var(--ln);border-radius:6px;background:var(--card);color:var(--ink)}
+input[type=range]{min-height:44px;accent-color:var(--cl)}
+.drop{border:2px dashed var(--teal);border-radius:10px;padding:18px;background:var(--card);cursor:pointer;display:block;color:var(--ink);font-size:16px}
+.drop:focus-within{outline:3px solid var(--teal)}.drop input{display:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:0;border-top:2px solid var(--ink);margin-top:16px}
+.k{padding:12px 14px 12px 0;border-bottom:1px solid var(--ln)}.k b{display:block;font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.1}.k span{font-size:13px;color:var(--mut)}
+.alert{color:var(--cl)}
+.fig{position:relative;min-height:360px;margin-top:10px}.fig>div{position:absolute;inset:0}
+.small{min-height:300px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:7px 8px;border-bottom:1px solid var(--ln);text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:22px;background:var(--cl);border-radius:2px}.barrow{display:grid;grid-template-columns:9em minmax(0,1fr) 5em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+.empty{padding:40px 16px;text-align:center;color:var(--mut);border:1px solid var(--ln);border-radius:10px;background:var(--card)}
+ol li{margin:8px 0;max-width:75ch}
+pre{overflow-x:auto;background:var(--card);padding:12px;border-radius:8px;font-size:14px}
+button{font:600 15px inherit;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--cl);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.barrow{grid-template-columns:7em minmax(0,1fr) 4.5em}}
+</style></head><body>
+<nav class="nav scroll"><a href="#monitor">Monitor</a><a href="#tesi">Risultati della tesi</a><a href="#assic">Assicurazioni</a><a href="#migliorare">Come migliorarlo</a><a href="#python">Versione Python</a></nav>
+
+<section class="band" id="monitor"><div class="wrap">
+<h1>Il sismografo GDELT segnala le sorprese, il canale economico dice se i mercati reagiranno</h1>
+<p class="lede">Carica <code>dataset_completo.csv</code>: il terminale ricalcola nel tuo browser soglia, allerte ed event study. Il file non lascia il computer.</p>
+<div class="ctrl">
+ <label class="drop" id="dropl">Trascina qui dataset_completo.csv oppure tocca per sceglierlo<input type="file" id="file" accept=".csv,text/csv"></label>
+ <label><span>Soglia allerta: <span id="kv">2</span> sigma</span><input type="range" id="k" min="1" max="4" step="0.25" value="2"></label>
+ <label><span><input type="checkbox" id="rel" checked> solo giorni affidabili</span></label>
+</div>
+<div id="out"><div class="empty">Nessun dato caricato. Le sezioni sotto mostrano i risultati già verificati nella tesi.</div></div>
+</div></section>
+
+<section class="band" id="tesi" style="background:var(--card)"><div class="wrap">
+<h2>Lo shock sistemico costa all'Europa quasi il doppio che agli USA</h2>
+<p class="lede">Risultati verificati sui dati reali della tesi (finestra −5,+5, modello a media costante).</p>
+<div class="grid2">
+ <div><h3>CAR medio per canale economico</h3><div id="carbars"></div>
+ <p class="note">Sistemico significativo al 5% e in amplificazione: fino a −17% S&amp;P e −24% Stoxx nella finestra −5,+15. Energia non significativa nell'aggregato per l'alta varianza. Canali contenuto e politico: CAR che converge a zero.</p></div>
+ <div><h3>IPO e rischio geopolitico (492 mesi, 1985–2025)</h3>
+ <table><thead><tr><th>Test</th><th class="n">β</th><th class="n">Evidenza</th></tr></thead><tbody>
+ <tr><td>H3: IPO su GPR</td><td class="n">−0,0965</td><td class="n">t −6,37, R² 0,077</td></tr>
+ <tr><td>H4: ACT</td><td class="n">−0,0477</td><td class="n">signif. 1%</td></tr>
+ <tr><td>H4: THREAT</td><td class="n">−0,0391</td><td class="n">signif. 5%</td></tr>
+ <tr><td>GDELT con GPR</td><td class="n">—</td><td class="n">GDELT p = 0,154</td></tr>
+ </tbody></table>
+ <p class="note">+1 dev. std di GPR ≈ −26% di IPO. Gli atti pesano il 22% più delle minacce. Il GDELT da solo è significativo (β −2,23) ma con il GPR perde significatività: sulle IPO è una verifica di coerenza, non un predittore autonomo.</p>
+ <h3>L'indice GDELT</h3>
+ <table><tbody>
+ <tr><td>Osservazioni giornaliere</td><td class="n">4.018</td></tr>
+ <tr><td>Event days oltre 2σ</td><td class="n">67</td></tr>
+ <tr><td>Picco validato (7 ott 2023)</td><td class="n">3,20</td></tr>
+ <tr><td>Correlazione con GPRD / ACT / THREAT</td><td class="n">0,26 / 0,42 / 0,09</td></tr>
+ <tr><td>VIX dopo Ucraina / dopo Gaza</td><td class="n">30,65 / 17,42</td></tr>
+ </tbody></table></div>
+</div></div></section>
+
+<section class="band" id="assic"><div class="wrap">
+<h2>Per un assicuratore conta il canale, non il titolo di giornale</h2>
+<p class="lede">Quattro applicazioni. Sono implicazioni dei risultati, non prodotti testati fuori campione.</p>
+<div class="grid2">
+<div><h3>Stress test ORSA sul portafoglio azionario</h3>
+<div class="ctrl"><label>Azioni USA (mln €)<input type="number" id="eu_us" value="100" min="0"></label><label>Azioni Europa (mln €)<input type="number" id="eu_eu" value="100" min="0"></label></div>
+<table><thead><tr><th>Scenario (CAR della tesi)</th><th class="n">Impatto mln €</th></tr></thead><tbody id="stress"></tbody></table>
+<p class="note">Impatto = esposizione × CAR medio del canale. Lo scenario severo usa la finestra −5,+15. Energia è un CAR non significativo: usarlo come scenario, non come stima.</p></div>
+<div><h3>Copertura parametrica con trigger GDELT</h3>
+<p>Un contratto paga quando l'indice supera la soglia. Con il file caricato il monitor calcola frequenza dei trigger e <b>rischio di base</b>: quante perdite di mercato arrivano senza trigger.</p>
+<div id="basis" class="empty">Carica il dataset per calcolarlo.</div>
+<h3>Accumulo e riassicurazione</h3><p>Lo shock sistemico è l'unico che si amplifica nel tempo e colpisce insieme USA ed Europa: è il canale da cui nasce il rischio di accumulo tra linee e aree.</p>
+<h3>Rischio politico, guerra, credito all'export</h3><p>L'ACT (atti materializzati) è il segnale più coerente con la tesi per il pricing delle coperture war/terrorism; i canali commercio ed energia delle matrici settoriali indicano dove si concentra l'esposizione trade credit. Per un pricing per paese servono i GPR per paese.</p></div>
+</div></div></section>
+
+<section class="band" id="migliorare" style="background:var(--card)"><div class="wrap">
+<h2>Come migliorare l'indice</h2>
+<ol>
+<li><b>Aggiornamento giornaliero.</b> Lo script <code>aggiorna_gdelt.py</code> scarica i file GDELT 2.0 ogni 15 minuti senza BigQuery. Prima va chiusa la definizione di "conflittuale" (QuadClass 3/4 o CAMEO 13–20) e portata la formula di <code>04_indice_gdelt.m</code>.</li>
+<li><b>Backtest fuori campione.</b> Stimare soglia e CAR fino al 2020 e verificare le allerte 2021–2025: è il passo che separa un indicatore descrittivo da uno strumento.</li>
+<li><b>Canale assegnato in automatico.</b> Topic modeling (LDA o embedding) sui titoli GDELT GKG dei giorni di allerta, per classificare energia, sistemico, commercio senza giudizio manuale.</li>
+<li><b>Peso per rilevanza economica.</b> Ponderare gli eventi per paese (quota di PIL, produzione di energia, rotte commerciali), così l'indice misura anche l'esposizione e non solo la sorpresa.</li>
+<li><b>Misure di mercato.</b> Affiancare volatilità implicita, CDS sovrani, prezzi di oro e petrolio: un indice ibrido notizie più mercato.</li>
+<li><b>Normalizzazione del volume.</b> Dividere per il totale degli eventi e trattare in modo sistematico i giorni anomali (Capodanno) invece del flag manuale.</li>
+<li><b>Indici regionali.</b> GDELT per Europa, Medio Oriente, Asia: serve per H1 e per il pricing assicurativo per area.</li>
+</ol></div></section>
+
+<section class="band" id="python"><div class="wrap">
+<h2>La versione completa gira in Python</h2>
+<p class="lede">Streamlit, con event study per canale modificabile, regressioni H3/H4 con Newey-West, trend, stagionalità e IPO ritardate, matrici settoriali e modulo assicurativo.</p>
+<pre id="cmd">pip install -r requirements.txt
+streamlit run terminale_geopolitico.py</pre><button id="copy">Copia i comandi</button>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id), fmt=(x,d=2)=>Number.isFinite(x)?x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CAR=[["Sistemico","S&P 500",-5.90],["Sistemico","Euro Stoxx 50",-10.59],["Energia","S&P 500",-4.60],["Energia","Euro Stoxx 50",-6.87]];
+$('carbars').innerHTML=CAR.map(([c,m,v])=>`<div class="barrow"><span>${c}, ${esc(m)}</span><div><div class="bar" style="width:${Math.abs(v)/11*100}%"></div></div><span class="n" style="text-align:right">${fmt(v)}%</span></div>`).join('');
+const stress=()=>{const us=+$('eu_us').value||0, eu=+$('eu_eu').value||0;
+ const S=[["Sistemico (−5,+5)",-5.90,-10.59],["Sistemico severo (−5,+15)",-17,-24],["Energia (−5,+5)",-4.60,-6.87]];
+ $('stress').innerHTML=S.map(([n,a,b])=>`<tr><td>${n}</td><td class="n">${fmt(us*a/100+eu*b/100,1)}</td></tr>`).join('');};
+['eu_us','eu_eu'].forEach(i=>$(i).addEventListener('input',stress));stress();
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('cmd').textContent);$('copy').textContent='Copiato'}catch(e){$('copy').textContent='Seleziona e copia a mano'}});
+
+let D=null;
+const parse=t=>{const L=t.replace(/^﻿/,'').split(/\r?\n/).filter(x=>x.trim());const sep=(L[0].split(';').length>L[0].split(',').length)?';':',';
+ const H=L[0].split(sep).map(h=>h.trim().replace(/^"|"$/g,''));const rows=L.slice(1).map(l=>l.split(sep));
+ const col={};H.forEach((h,j)=>col[h]=rows.map(r=>{const v=(r[j]||'').trim().replace(/^"|"$/g,'');return j===0?v:parseFloat(sep===';'?v.replace(',','.'):v)}));return {H,col};};
+const find=(H,...p)=>H.find(h=>p.every(x=>h.toLowerCase().includes(x)));
+function load(text){const {H,col}=parse(text);const dc=H.find(h=>/data|date/i.test(h))||H[0];
+ const ic=find(H,'corrett')||find(H,'indice');if(!ic){$('out').innerHTML='<div class="empty">Colonna dell\'indice GDELT non trovata.</div>';return}
+ D={H,col,dc,ic,ok:find(H,'affid'),mk:H.filter(h=>/ret$/i.test(h))};
+ $('out').innerHTML=`<div class="kpis" id="kp"></div><div class="fig"><div id="ch"></div></div>
+ <div class="grid2"><div><h3>Event study sulle allerte (−5,+5)</h3><div class="ctrl"><label>Mercato<select id="mkt">${D.mk.map(m=>`<option>${esc(m)}</option>`).join('')}</select></label></div><div class="fig small"><div id="es"></div></div><p class="note" id="esn"></p></div>
+ <div><h3>Allerte più intense</h3><div class="scroll"><table><thead><tr><th>Data</th><th class="n">Indice</th>${D.mk.map(m=>`<th class="n">${esc(m)}</th>`).join('')}</tr></thead><tbody id="top"></tbody></table></div></div></div>`;
+ $('mkt')&&$('mkt').addEventListener('change',render);render();}
+function render(){if(!D)return;const k=+$('k').value;$('kv').textContent=fmt(k,2).replace(/0$/,'');
+ const n=D.col[D.dc].length,keep=[...Array(n).keys()].filter(i=>Number.isFinite(D.col[D.ic][i])&&(!$('rel').checked||!D.ok||D.col[D.ok][i]===1));
+ const v=keep.map(i=>D.col[D.ic][i]),mu=v.reduce((a,b)=>a+b,0)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-mu)**2,0)/(v.length-1)),thr=mu+k*sd;
+ const ev=keep.filter(i=>D.col[D.ic][i]>thr),last=keep[keep.length-1],z=(D.col[D.ic][last]-mu)/sd;
+ $('kp').innerHTML=[[fmt(D.col[D.ic][last]),`Indice al ${esc(D.col[D.dc][last])}, z ${fmt(z)}`,D.col[D.ic][last]>thr],[fmt(thr),`Soglia ${k} σ (media ${fmt(mu)}, sd ${fmt(sd)})`],[ev.length.toLocaleString('it-IT'),`giorni oltre soglia su ${v.length.toLocaleString('it-IT')}`],[D.col[D.ic][last]>thr?'ALLERTA':'Nessuna','stato dell\'ultimo giorno',D.col[D.ic][last]>thr]]
+  .map(([b,s,a])=>`<div class="k"><b class="${a?'alert':''}">${b}</b><span>${s}</span></div>`).join('');
+ const cs=getComputedStyle(document.documentElement),teal=cs.getPropertyValue('--teal').trim()||'#0d7680',cl=cs.getPropertyValue('--cl').trim()||'#990f3d',ink=cs.getPropertyValue('--ink').trim()||'#1a1817';
+ const lay={margin:{t:10,r:10,b:30,l:40},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Libre Franklin',color:ink,size:12},showlegend:false,xaxis:{gridcolor:'rgba(128,128,128,.15)'},yaxis:{gridcolor:'rgba(128,128,128,.15)'}};
+ if(window.Plotly){Plotly.react('ch',[{x:keep.map(i=>D.col[D.dc][i]),y:v,mode:'lines',line:{color:teal,width:1},name:'Indice'},{x:ev.map(i=>D.col[D.dc][i]),y:ev.map(i=>D.col[D.ic][i]),mode:'markers',marker:{color:cl,size:6},name:'Allerta'}],
+  {...lay,shapes:[{type:'line',xref:'paper',x0:0,x1:1,y0:thr,y1:thr,line:{color:cl,dash:'dash',width:1}}]},{responsive:true,displayModeBar:false});}
+ $('top').innerHTML=ev.slice().sort((a,b)=>D.col[D.ic][b]-D.col[D.ic][a]).slice(0,12).map(i=>`<tr><td>${esc(D.col[D.dc][i])}</td><td class="n">${fmt(D.col[D.ic][i])}</td>${D.mk.map(m=>`<td class="n">${fmt(D.col[m][i])}</td>`).join('')}</tr>`).join('');
+ // event study: constant mean, stima [-260,-11], eventi declusterizzati di 11 giorni
+ const m=$('mkt')?$('mkt').value:null;if(!m)return;const R=D.col[m];const evd=[];let lp=-1e9;ev.forEach(i=>{if(i-lp>=11){evd.push(i);lp=i}});
+ const paths=[],cars=[];evd.forEach(p=>{if(p-260<0||p+5>=n)return;const est=R.slice(p-260,p-10).filter(Number.isFinite);if(est.length<100)return;const mu2=est.reduce((a,b)=>a+b,0)/est.length;
+  let c=0;const path=[];for(let t=-5;t<=5;t++){const r=R[p+t];c+=Number.isFinite(r)?r-mu2:0;path.push(c)}paths.push(path);cars.push(c)});
+ const N=cars.length,mean=cars.reduce((a,b)=>a+b,0)/N,sdc=Math.sqrt(cars.reduce((a,b)=>a+(b-mean)**2,0)/(N-1)),t=mean/(sdc/Math.sqrt(N));
+ const avg=[...Array(11).keys()].map(j=>paths.reduce((a,p)=>a+p[j],0)/N);
+ if(window.Plotly&&N)Plotly.react('es',[{x:[...Array(11).keys()].map(j=>j-5),y:avg,mode:'lines+markers',line:{color:cl}}],{...lay,xaxis:{...lay.xaxis,title:'giorni dall\'evento'}},{responsive:true,displayModeBar:false});
+ $('esn').textContent=N?`${N} eventi declusterizzati, CAR medio ${fmt(mean)}%, t sezionale ${fmt(t)}. Gli eventi non sono classificati per canale: per quello usa la versione Python.`:'Nessun evento con 260 giorni di storia.';
+ // rischio di base
+ const loss=3,h=5;let bad=0,badTrig=0,trigBad=0;const trig=new Set(ev);
+ for(let i=0;i<n-h;i++){let s=0,okk=true;for(let j=1;j<=h;j++){if(!Number.isFinite(R[i+j])){okk=false;break}s+=R[i+j]}if(!okk)continue;if(s<-loss){bad++;if(trig.has(i))badTrig++}if(trig.has(i)&&s<-loss)trigBad++}
+ const yrs=Math.max(1,(new Date(D.col[D.dc][n-1])-new Date(D.col[D.dc][0]))/3.156e10);
+ $('basis').className='';$('basis').innerHTML=`<table><tbody><tr><td>Trigger per anno (${k} σ)</td><td class="n">${fmt(ev.length/yrs,1)}</td></tr><tr><td>Trigger seguiti da perdita &gt; ${loss}% in ${h} giorni (${esc(m)})</td><td class="n">${fmt(trigBad/ev.length*100,0)}%</td></tr><tr><td>Perdite &gt; ${loss}% senza trigger</td><td class="n">${fmt(bad?(bad-badTrig)/bad*100:NaN,0)}%</td></tr></tbody></table><p class="note">Un rischio di base alto è atteso: l'indice misura la sorpresa conflittuale, non il danno economico.</p>`;}
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(f)f.text().then(load)});
+const dl=$('dropl');dl.addEventListener('dragover',e=>{e.preventDefault()});dl.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)f.text().then(load)});
+$('k').addEventListener('input',render);$('rel').addEventListener('change',render);
+}
+</script>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" onload="if(document.getElementById('ch'))document.getElementById('k').dispatchEvent(new Event('input'))"></script>
+</body></html>

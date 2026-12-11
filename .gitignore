@@ -1,0 +1,10 @@
+# dati della tesi: NON vanno nel repository pubblico
+*dataset_completo*
+*ipo_geopolitica*
+*.xls
+*.xlsx
+uploads/
+__pycache__/
+gdelt_live_dati/*.csv
+gdelt_live_dati/report/
+gdelt_live_dati/dettagli/
