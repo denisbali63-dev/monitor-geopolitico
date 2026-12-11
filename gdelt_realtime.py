@@ -1156,17 +1156,26 @@ small{color:#5b524e}a{color:#0d7680}</style></head><body><header id="h"><h1>Load
 const COL={"NORMALE":"#0d7680","NOTIZIA":"#c2410c","CONFERMATA":"#990f3d","MERCATO SENZA NOTIZIA":"#7c3aed"};
 const ST={"NORMALE":"NORMAL","NOTIZIA":"NEWS SHOCK","CONFERMATA":"CONFIRMED BY MARKETS","MERCATO SENZA NOTIZIA":"MARKET MOVE WITHOUT NEWS"};
 const LV={"normale":"normal","attenzione":"watch","alto":"high","n.d.":"n/a"};
+const EN={"Medio Oriente e Golfo":"Middle East and Gulf","Russia-Ucraina":"Russia-Ukraine","Taiwan e Asia orientale":"Taiwan and East Asia",
+"Mar Rosso e Corno d'Africa":"Red Sea and Horn of Africa","Stretti turchi":"Turkish Straits","Stretti danesi":"Danish Straits",
+"Capo di Buona Speranza":"Cape of Good Hope","Marine war (scafi e carichi)":"Marine war (hull and cargo)","Aviazione war risk":"Aviation war risk",
+"Violenza politica e terrorismo":"Political violence and terrorism","Rischio politico e credito commerciale":"Political risk and trade credit",
+"Energia (onshore e offshore)":"Energy (onshore and offshore)","Investimenti e solvibilita'":"Investments and solvency",
+"Mercati emergenti (EEM)":"Emerging markets (EEM)","Oro":"Gold","Rendimento Treasury 10a":"US 10y Treasury yield","Gas TTF":"TTF gas",
+"Frontline (petroliere)":"Frontline (tankers)","DHT (petroliere)":"DHT (tankers)","Difesa USA (ITA)":"US defense (ITA)",
+"energia":"energy","commercio":"trade","sistemico":"systemic","politico":"political","contenuto":"attacks"};
+const t=x=>EN[x]||x;
 const f=(v,d=2)=>v==null?"n/a":(v>0?"+":"")+v.toFixed(d), p=v=>v==null?"n/a":Math.round(v*100)+"%";
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 fetch("../api/v1/segnali.json").then(r=>r.json()).then(s=>{
  const h=document.getElementById("h"); h.style.background=COL[s.stato]||"#333";
  h.innerHTML=`<h1>${ST[s.stato]||s.stato}</h1>Last-hour surprise <b>${f(s.indice.sorpresa_1h)}</b> · 24h pressure <b>${f(s.indice.pressione_24h)}</b>
- · regime ${s.regime==="CRISI PERSISTENTE"?"<b>PERSISTENT CRISIS</b>":"normal"} · channel ${esc(s.canale)} · updated ${esc(s.generato)} UTC
+ · regime ${s.regime==="CRISI PERSISTENTE"?"<b>PERSISTENT CRISIS</b>":"normal"} · channel ${esc(t(s.canale))} · updated ${esc(s.generato)} UTC
  · <a style="color:#fff" href="../">Italian version</a> · <a style="color:#fff" href="../api/">API</a>`;
- const th=Object.entries(s.teatri).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${f(v.z,1)}</td><td>${p(v.prob_allerta_1g?.probabilita)}</td><td>${p(v.prob_allerta_7g?.probabilita)}${v.prob_allerta_7g?.banda_90?` <small>(${p(v.prob_allerta_7g.banda_90[0])}-${p(v.prob_allerta_7g.banda_90[1])})</small>`:""}</td></tr>`).join("");
- const sr=Object.entries(s.stretti).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.transiti_7g==null?"n/a":v.transiti_7g.toFixed(0)}</td><td>${v.variazione_transiti_pct==null?"n/a":f(v.variazione_transiti_pct,0)+"%"}</td><td>${f(v.z_notizie,1)}</td><td>${v.rischio==null?"n/a":v.rischio.toFixed(1)}</td></tr>`).join("");
- const ins=s.assicurazioni.map(r=>`<tr><td>${esc(r.linea)}</td><td>${LV[r.livello]||r.livello}</td><td>${f(r.z,1)}</td></tr>`).join("");
- const mk=Object.values(s.mercati).map(x=>`<tr><td>${esc(x.nome)}</td><td>${x.prezzo?.toFixed(2)}</td><td>${f(x.var_giorno)}</td><td>${f(x.z_15m,1)}</td></tr>`).join("");
+ const th=Object.entries(s.teatri).map(([k,v])=>`<tr><td>${esc(t(k))}</td><td>${f(v.z,1)}</td><td>${p(v.prob_allerta_1g?.probabilita)}</td><td>${p(v.prob_allerta_7g?.probabilita)}${v.prob_allerta_7g?.banda_90?` <small>(${p(v.prob_allerta_7g.banda_90[0])}-${p(v.prob_allerta_7g.banda_90[1])})</small>`:""}</td></tr>`).join("");
+ const sr=Object.entries(s.stretti).map(([k,v])=>`<tr><td>${esc(t(k))}</td><td>${v.transiti_7g==null?"n/a":v.transiti_7g.toFixed(0)}</td><td>${v.variazione_transiti_pct==null?"n/a":f(v.variazione_transiti_pct,0)+"%"}</td><td>${f(v.z_notizie,1)}</td><td>${v.rischio==null?"n/a":v.rischio.toFixed(1)}</td></tr>`).join("");
+ const ins=s.assicurazioni.map(r=>`<tr><td>${esc(t(r.linea))}</td><td>${LV[r.livello]||r.livello}</td><td>${f(r.z,1)}</td></tr>`).join("");
+ const mk=Object.values(s.mercati).map(x=>`<tr><td>${esc(t(x.nome))}</td><td>${x.prezzo?.toFixed(2)}</td><td>${f(x.var_giorno)}</td><td>${f(x.z_15m,1)}</td></tr>`).join("");
  const nw=s.notizie.slice(0,10).map(n=>`<li><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.titolo||n.url)}</a> <small>impact ${n.impatto?.toFixed(1)}, ${n.testate??1} outlet(s)</small></li>`).join("");
  document.getElementById("m").innerHTML=`
  <section><h3>Crisis theaters</h3><table><tr><th>theater</th><th>news z</th><th>alert 1 day</th><th>alert 7 days</th></tr>${th}</table>
