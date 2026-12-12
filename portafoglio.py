@@ -169,13 +169,13 @@ def serie(sym: str) -> tuple[pd.Series, dict]:
                    borsa=m.get("exchangeName"), primo_giorno=c.index.min().date().isoformat() if len(c) else None)
 
 
-def _confronto(r: pd.Series, date: pd.DatetimeIndex) -> dict:
+def _confronto(r: pd.Series, date: pd.DatetimeIndex, h: int = 1) -> dict:
     ra = r.reindex(date).dropna().values
     anni = sorted({d.year for d in date})
     rb = r[r.index.year.isin(anni)].dropna().values if anni else np.array([])
     return dict(n=int(len(ra)), media_allerte=float(np.mean(ra)) if len(ra) else None,
                 media_normale=float(np.mean(rb)) if len(rb) else None,
-                quota_negativa=float(np.mean(ra < 0)) if len(ra) else None, t=welch_t(ra, rb) if len(ra) else None)
+                quota_negativa=float(np.mean(ra < 0)) if len(ra) else None, t=welch_t(ra, rb, h) if len(ra) else None)
 
 
 def analisi(sym: str, ind: pd.DataFrame, A: pd.DataFrame, c: pd.Series | None = None, meta: dict | None = None,
@@ -191,7 +191,7 @@ def analisi(sym: str, ind: pd.DataFrame, A: pd.DataFrame, c: pd.Series | None = 
     out = dict(simbolo=sym, **meta, temi=temi(meta.get("nome", "")))
     # 1. allerte globali del backtest (fuori campione)
     al = pd.DatetimeIndex(pd.to_datetime(A["data"])) if A is not None and not A.empty else pd.DatetimeIndex([])
-    out["allerte_globali"] = {f"{k}_{h}": _confronto(R[h][k], al) for h in (1, 5) for k in ("reazione", "operativa")}
+    out["allerte_globali"] = {f"{k}_{h}": _confronto(R[h][k], al, h) for h in (1, 5) for k in ("reazione", "operativa")}
     # 2. giorni di allerta per teatro (z del teatro > 2, a distanza di almeno 5 giorni)
     tea = {}
     for k in TEATRI:
@@ -200,7 +200,7 @@ def analisi(sym: str, ind: pd.DataFrame, A: pd.DataFrame, c: pd.Series | None = 
             continue
         z = x.set_index("data")[col].dropna()
         d = allerte(z, soglia_teatro)
-        tea[k] = {f"reazione_{h}": _confronto(R[h]["reazione"], d) for h in (1, 5)}
+        tea[k] = {f"reazione_{h}": _confronto(R[h]["reazione"], d, h) for h in (1, 5)}
     out["teatri"] = tea
     # 3. scenari storici: 10 sedute dalla chiusura prima dell'evento
     sc = {}

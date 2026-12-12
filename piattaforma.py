@@ -641,10 +641,11 @@ def lettura(a1: dict, a5: dict) -> tuple[str, dict, str]:
     if t is None or np.isnan(t) or x.get("n", 0) < 5:
         return "⚪ troppo pochi dati", x, h
     verso = "peggio" if x["media_allerte"] < x["media_normale"] else "meglio"
-    if abs(t) >= 2:
+    # |t| >= 3 per "solida": con tanti titoli e teatri, |t| >= 2 esce per caso circa una volta su 20
+    if abs(t) >= 3:
         return f"{'🔴' if verso == 'peggio' else '🟢'} {verso} del solito (differenza solida)", x, h
-    if abs(t) >= 1.5:
-        return f"🟡 tendenza a fare {verso} del solito (debole)", x, h
+    if abs(t) >= 2:
+        return f"🟡 tendenza a fare {verso} del solito (indizio debole)", x, h
     return "⚪ nessuna differenza chiara", x, h
 
 
@@ -788,7 +789,7 @@ def portafoglio_tab(TEA_nome: str | None) -> None:
         fig.update_layout(height=120 + 34 * len(Z), margin=dict(t=10, b=10))
         st.plotly_chart(fig, width="stretch")
         st.caption("Indice giornaliero GDELT dal 2022, giorni di allerta a distanza di almeno 5 giorni. Il colore e' la "
-                   "differenza media; contano solo le celle con |t| > 2 e un numero di allerte non troppo piccolo.")
+                   "differenza media. Con tante celle, |t| tra 2 e 3 puo' uscire per caso: e' solida solo con |t| >= 3 e un numero di allerte non troppo piccolo.")
     # scenari
     nomi_sc = list(dict.fromkeys(k for r in mostra for k in (r.get("scenari") or {})))
     if nomi_sc:

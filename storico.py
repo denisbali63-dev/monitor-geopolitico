@@ -153,11 +153,21 @@ def allerte(serie: pd.Series, soglia: float) -> pd.DatetimeIndex:
     return pd.DatetimeIndex(tenute)
 
 
-def welch_t(a: np.ndarray, b: np.ndarray) -> float:
+# Soglie per le parole delle statistiche. Con centinaia di confronti (titoli x teatri x orizzonti) |t| >= 2 esce per
+# caso circa una volta su 20: "differenza solida" solo da |t| >= 3, tra 2 e 3 e' un indizio debole.
+# Idea ripresa da bpy13/stock-advisor (licenza MIT), che usa |t| >= 3 piu' la correzione per i test multipli.
+T_SOLIDA, T_INDIZIO = 3.0, 2.0
+
+
+def welch_t(a: np.ndarray, b: np.ndarray, h: int = 1) -> float:
+    """t di Welch tra i rendimenti dei giorni di allerta (a) e quelli di tutti i giorni (b). Con orizzonte h > 1 i
+    rendimenti di giorni vicini si sovrappongono (condividono h-1 sedute): il campione b vale circa len(b)/h osservazioni
+    indipendenti, e la varianza della sua media si conta cosi'. Le allerte sono a distanza >= 5 giorni, quindi a no."""
     a, b = a[~np.isnan(a)], b[~np.isnan(b)]
     if len(a) < 2 or len(b) < 2:
         return float("nan")
-    return float((a.mean() - b.mean()) / math.sqrt(a.var(ddof=1) / len(a) + b.var(ddof=1) / len(b)))
+    nb = max(len(b) / max(h, 1), 2.0)
+    return float((a.mean() - b.mean()) / math.sqrt(a.var(ddof=1) / len(a) + b.var(ddof=1) / nb))
 
 
 def backtest(ind: pd.DataFrame, rend: dict) -> tuple[dict, pd.DataFrame]:
@@ -190,7 +200,7 @@ def backtest(ind: pd.DataFrame, rend: dict) -> tuple[dict, pd.DataFrame]:
                                       media_tutti=float(np.mean(rb)) if len(rb) else None,
                                       quota_direzione_attesa=float(np.mean(sg * ra > 0)) if len(ra) and segno else None,
                                       quota_base=float(np.mean(sg * rb > 0)) if len(rb) and segno else None,
-                                      t=welch_t(ra, rb)))
+                                      t=welch_t(ra, rb, h)))
     R = pd.DataFrame(righe)
     # risultato complessivo fuori campione: tutte le allerte degli anni di verifica insieme
     tot = []
@@ -211,7 +221,7 @@ def backtest(ind: pd.DataFrame, rend: dict) -> tuple[dict, pd.DataFrame]:
                                     media_allerte=float(np.mean(ra)) if len(ra) else None,
                                     media_tutti=float(np.mean(rb)) if len(rb) else None,
                                     quota_direzione_attesa=float(np.mean(sg * ra > 0)) if len(ra) and segno else None,
-                                    quota_base=float(np.mean(sg * rb > 0)) if len(rb) and segno else None, t=welch_t(ra, rb)))
+                                    quota_base=float(np.mean(sg * rb > 0)) if len(rb) and segno else None, t=welch_t(ra, rb, h)))
     out = dict(creato=datetime.now(timezone.utc).isoformat(timespec="minutes"),
                periodo=[x.index.min().date().isoformat(), x.index.max().date().isoformat()],
                metodo=("Soglia = 95esimo percentile dell'indice giornaliero negli anni precedenti (walk-forward); "

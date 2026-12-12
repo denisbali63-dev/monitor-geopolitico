@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -85,7 +86,7 @@ def frase_storia(r: dict, teatro: str) -> str | None:
         d = t5["media_allerte"] - t5["media_normale"]
         if abs(t5["t"]) >= 2:
             parti.append(f"nei {t5['n']} giorni di tensione del teatro dal 2022 ha fatto {'meglio' if d > 0 else 'peggio'} "
-                         f"del solito ({_pct(d)} in 5 sedute, differenza solida)")
+                         f"del solito ({_pct(d)} in 5 sedute, " + ("differenza solida)" if abs(t5["t"]) >= 3 else "indizio debole)"))
         else:
             parti.append(f"nei {t5['n']} giorni di tensione del teatro dal 2022 nessuna differenza chiara")
     return "; ".join(parti) if parti else None
@@ -162,7 +163,9 @@ def riga_storia(r: dict, teatro: str) -> dict:
     t5 = ((r.get("teatri") or {}).get(teatro) or {}).get("reazione_5") or {}
     if t5.get("n", 0) >= 5 and t5.get("t") is not None and not math.isnan(t5["t"]):
         d = t5["media_allerte"] - t5["media_normale"]
-        tens = (f"{'🟢 meglio' if d > 0 else '🔴 peggio'} del solito ({_pct(d)}, {t5['n']} casi)" if abs(t5["t"]) >= 2
+        tens = (f"{'🟢 meglio' if d > 0 else '🔴 peggio'} del solito ({_pct(d)}, {t5['n']} casi)" if abs(t5["t"]) >= 3
+                else f"🟡 forse {'meglio' if d > 0 else 'peggio'} del solito, indizio debole ({_pct(d)}, {t5['n']} casi)"
+                if abs(t5["t"]) >= 2
                 else f"⚪ nessuna differenza chiara ({t5['n']} casi)")
     else:
         tens = "⚪ dati insufficienti"
@@ -170,6 +173,55 @@ def riga_storia(r: dict, teatro: str) -> dict:
             "mediana in 10 sedute": _pct(float(np.median(v))) if len(v) else "",
             "caso peggiore": _pct(float(min(x["minimo"] for x in sc))) if sc else "",
             "giorni di tensione dal 2022 (5 sedute)": tens}
+
+
+# --------------------------------------------------------------------------
+# Notizie della stessa storia: una storia ripresa da piu' testate conta una volta
+# (idea ripresa da bpy13/stock-advisor, licenza MIT, che unisce i titoli di una stessa storia; qui con le parole del
+# titolo invece di un modello linguistico, per restare leggeri e gratuiti)
+# --------------------------------------------------------------------------
+_VUOTE = set(("the a an of in on at to for and or with by from as is are was were be been after over into amid says "
+              "said say new its his her their this that will has have more than about who what why how not but may "
+              "could would can also out up off just").split())
+
+
+def _radici(testo: str) -> set[str]:
+    """Parole significative del titolo ridotte alle prime 5 lettere (kills/killed, centre/center diventano uguali)."""
+    return {w[:5] for w in re.findall(r"[a-z]+", str(testo).lower()) if len(w) >= 3 and w not in _VUOTE}
+
+
+def stessa_storia(a: str, b: str, luogo_a: str = "", luogo_b: str = "") -> bool:
+    ra, rb = _radici(a), _radici(b)
+    if not ra or not rb:
+        return False
+    comuni = ra & rb
+    if len(comuni) >= 3 and len(comuni) / min(len(ra), len(rb)) >= 0.5:
+        return True
+    # stesso luogo preciso (citta', non solo il paese): 3 parole in comune bastano anche se i titoli sono lunghi,
+    # senza contare quelle del nome del luogo
+    if luogo_a and luogo_a == luogo_b and "," in luogo_a:
+        return len(comuni - _radici(luogo_a)) >= 3
+    return False
+
+
+def storie(f):
+    """Aggiunge la colonna '_storia' (numero della storia) a un DataFrame di notizie con 'titolo' (e 'luogo').
+    Le notizie vanno passate gia' ordinate dalla piu' importante: la prima di ogni storia ne e' la rappresentante."""
+    tit = f["titolo"].fillna("").astype(str).tolist() if "titolo" in f else [""] * len(f)
+    url = f["url"].fillna("").astype(str).tolist() if "url" in f else [""] * len(f)
+    luo = f["luogo"].fillna("").astype(str).tolist() if "luogo" in f else [""] * len(f)
+    rapp, ids = [], []
+    for i in range(len(f)):
+        t_i = tit[i] or url[i].rstrip("/").split("/")[-1].replace("-", " ")
+        for k, j in enumerate(rapp):
+            t_j = tit[j] or url[j].rstrip("/").split("/")[-1].replace("-", " ")
+            if stessa_storia(t_i, t_j, luo[i], luo[j]):
+                ids.append(k)
+                break
+        else:
+            rapp.append(i)
+            ids.append(len(rapp) - 1)
+    return f.assign(_storia=ids)
 
 
 def notizie_teatro(feed, teatro: str, ore: float = 1.0, n: int = 3) -> list[dict]:
@@ -185,6 +237,7 @@ def notizie_teatro(feed, teatro: str, ore: float = 1.0, n: int = 3) -> list[dict
     if "internazionale" in f and f["internazionale"].fillna(True).astype(bool).sum() >= 1:
         f = f[f["internazionale"].fillna(True).astype(bool)]
     f = f.assign(_t=f["testate"].fillna(1) if "testate" in f else 1).sort_values(["_t", "impatto"], ascending=False)
+    f = storie(f).drop_duplicates("_storia")  # una riga per storia
     return [dict(titolo=str(r["titolo"]) if isinstance(r["titolo"], str) and r["titolo"] else str(r["url"])[:100],
                  url=r["url"], impatto=r["impatto"]) for _, r in f.head(n).iterrows()]
 
@@ -258,6 +311,17 @@ def valuta_titoli(voci: list[dict], g: dict, mercati: list[dict], feed=None, dic
         D = dich[(dich["pubblicato"].astype(str) >= lim[:16]) & (dich["rilevanza"] == "alta")].copy()
         for c_ in ("teatri", "temi", "tono", "ambito"):
             D[c_] = D[c_].fillna("").astype(str) if c_ in D else ""
+    n_storie = {}  # storie diverse per teatro nell'ultima ora (calcolate una volta sola)
+
+    def storie_teatro(k: str) -> int | None:
+        if k not in n_storie:
+            n_storie[k] = None
+            if not f_ora.empty and "teatri" in f_ora:
+                ft = f_ora[f_ora["teatri"].fillna("").astype(str).str.contains(k, regex=False)]
+                if len(ft):
+                    n_storie[k] = int(storie(ft.sort_values("impatto", ascending=False))["_storia"].nunique())
+        return n_storie[k]
+
     out = []
     for v in voci:
         nome = v.get("nome") or v.get("ticker") or ""
@@ -272,7 +336,9 @@ def valuta_titoli(voci: list[dict], g: dict, mercati: list[dict], feed=None, dic
             z = (g["teatri"][k] or {}).get("z")
             if isinstance(z, (int, float)) and not math.isnan(z) and z >= 2:
                 p_teatri = max(p_teatri, 3 if z >= 3 else 2)
-                motivi.append(f"notizie su {k} molto sopra la norma ({g['teatri'][k].get('n', 0)} nell'ultima ora)")
+                ns = storie_teatro(k)
+                motivi.append(f"notizie su {k} molto sopra la norma ({g['teatri'][k].get('n', 0)} nell'ultima ora"
+                              + (f"; tra i titoli principali, {ns} {'storia' if ns == 1 else 'storie diverse'})" if ns else ")"))
         punti += p_teatri
         if generale and not teatri and str(g.get("_stato", "")) == "CONFERMATA":
             punti += 2
@@ -302,10 +368,12 @@ def valuta_titoli(voci: list[dict], g: dict, mercati: list[dict], feed=None, dic
         if pr["notizie"] and not f_ora.empty:
             testo = f_ora["titolo"].fillna("").astype(str).str.lower() + " " + f_ora["url"].astype(str).str.lower()
             hit = f_ora[testo.apply(lambda s: any(p in s for p in pr["notizie"]))]
+            if len(hit) >= 3:  # si contano le storie diverse, non le testate che riprendono la stessa
+                hit = storie(hit.sort_values("impatto", ascending=False)).drop_duplicates("_storia")
             if len(hit) >= 3:
                 punti += 2 if len(hit) >= 10 else 1
-                motivi.append(f"{len(hit)} notizie geopolitiche sul suo tema nell'ultima ora")
-                link += hit.sort_values("impatto", ascending=False)["url"].head(2).tolist()
+                motivi.append(f"{len(hit)} storie geopolitiche diverse sul suo tema nell'ultima ora")
+                link += hit["url"].head(2).tolist()
         livello = "alto" if punti >= 4 else "attenzione" if punti >= 2 else "normale"
         out.append(dict(nome=nome, ticker=v.get("ticker", ""), peso=100 * (v.get("valore") or 0) / tot if tot else None,
                         punti=punti, livello=livello, motivi=motivi, link=link, teatri=teatri, generale=generale))
@@ -367,7 +435,8 @@ def frase_globale(r: dict) -> str | None:
         return None
     d = a5["media_allerte"] - a5["media_normale"]
     if abs(a5["t"]) >= 2:
-        return f"nelle {a5['n']} allerte globali dal 2022 ha fatto {'meglio' if d > 0 else 'peggio'} del solito ({_pct(d)} in 5 sedute)"
+        return (f"nelle {a5['n']} allerte globali dal 2022 ha fatto {'meglio' if d > 0 else 'peggio'} del solito ({_pct(d)} "
+                f"in 5 sedute, " + ("differenza solida)" if abs(a5["t"]) >= 3 else "indizio debole)"))
     return f"nelle {a5['n']} allerte globali dal 2022 nessuna differenza chiara rispetto a un giorno qualsiasi"
 
 
