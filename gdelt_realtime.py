@@ -1440,6 +1440,42 @@ def allerte_titoli(g: dict, stato: str, q: list[dict]) -> int:
     return len(da_avvisare[:8])
 
 
+def controllo_mattino(g: dict, stato: str, q: list[dict]) -> str | None:
+    """Messaggio personale del mattino, solo su Telegram: come stanno i suoi titoli e se il portafoglio scritto nei
+    segreti e' aggiornato. Serve anche da segnale di vita: se un mattino non arriva, il monitor e' fermo.
+    (Idea del messaggio di controllo ripresa da Zekevz/portfolio-tracker, solo come idea: quel progetto non ha licenza.)"""
+    testo_pf = os.environ.get("PORTAFOGLIO", "")
+    if not testo_pf.strip():
+        return None
+    import re as _re
+    import avvisi as AV
+    import portafoglio as P
+    voci = P.leggi_righe(testo_pf)
+    feed = pd.read_csv(FEED_CSV) if FEED_CSV.exists() else pd.DataFrame()
+    dich = pd.read_csv(DICH_CSV) if DICH_CSV.exists() else pd.DataFrame()
+    val = AV.valuta_titoli(voci, dict(g, _stato=stato), q, feed, dich)
+    rossi = [t for t in val if t["livello"] == "alto"]
+    gialli = [t for t in val if t["livello"] == "attenzione"]
+    righe = [f"CONTROLLO DEL MATTINO, {datetime.now(timezone.utc):%d/%m/%Y}",
+             f"I suoi {len(val)} titoli: {len(rossi)} a rischio alto, {len(gialli)} da tenere d'occhio, "
+             f"{len(val) - len(rossi) - len(gialli)} senza segnali."]
+    for t in rossi + gialli:
+        righe.append(f"{'🔴' if t['livello'] == 'alto' else '🟡'} {t['nome']}: {t['motivi'][0] if t['motivi'] else ''}")
+    if not rossi and not gialli:
+        righe.append("Nessun evento di adesso sembra toccare i suoi titoli.")
+    m = _re.search(r"aggiornato\s*:?\s*(\d{4}-\d{2}-\d{2})", testo_pf, _re.I)
+    if not m:
+        righe.append("Promemoria: aggiunga al segreto PORTAFOGLIO una riga '# aggiornato: AAAA-MM-GG', cosi' le ricordo "
+                     "quando i valori diventano vecchi.")
+    else:
+        giorni = (datetime.now(timezone.utc).date() - datetime.strptime(m.group(1), "%Y-%m-%d").date()).days
+        if giorni > 30:
+            righe.append(f"Il portafoglio nei segreti e' aggiornato a {giorni} giorni fa: se ha comprato o venduto, "
+                         "aggiorni il segreto PORTAFOGLIO (GitHub e Streamlit), altrimenti pesi e avvisi sono sbagliati.")
+    righe.append("Questo messaggio arriva ogni mattina: se un giorno manca, il monitor si e' fermato.")
+    return "\n".join(righe)
+
+
 def sezione_dichiarazioni(dich: dict) -> str:
     r = dich.get("rilevanti_24h") or []
     if not r:
@@ -1594,6 +1630,12 @@ def main() -> None:
             if datetime.now(timezone.utc).hour >= 6 and (not sitrep_f.exists() or sitrep_f.read_text().strip() != oggi):
                 invia_rapporto(f"Rapporto del mattino, {oggi}", rapporto)
                 sitrep_f.write_text(oggi)
+                try:
+                    personale = controllo_mattino(g, stato, q)
+                    if personale:
+                        telegram(personale)
+                except Exception:  # noqa: BLE001  (il messaggio d'errore potrebbe contenere nomi di titoli)
+                    print("Controllo del mattino non inviato")
             # stato.json completo per la piattaforma (il cruscotto lo scrive gia', qui si aggiungono le parti nuove)
             S = json.loads((DIR / "stato.json").read_text())
             S.update(pressioni=pres, regime=reg, qualita=qualita(g, q, lente, inizio_ciclo, modo), corridoi=cor,

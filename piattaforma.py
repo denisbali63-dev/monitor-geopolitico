@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import os
 import urllib.request
 from datetime import datetime, timezone
@@ -864,6 +865,10 @@ def titoli_home(S: dict, g: dict, feed: pd.DataFrame) -> None:
             x = _risolvi(r_)
             v["nome"] = (x or {}).get("nome") or v["ticker"] or v["isin"]
         voci.append(v)
+    m_ = re.search(r"aggiornato\s*:?\s*(\d{4}-\d{2}-\d{2})", st.session_state.get("pf_input", ""), re.I)
+    if m_ and (datetime.now(timezone.utc).date() - datetime.strptime(m_.group(1), "%Y-%m-%d").date()).days > 30:
+        st.warning(f"Il portafoglio caricato e' aggiornato al {m_.group(1)}: se ha comprato o venduto, aggiorni il segreto "
+                   "PORTAFOGLIO, altrimenti pesi e avvisi non sono giusti.")
     D = csv("dichiarazioni.csv")
     val = AV.valuta_titoli(voci, dict(g, _stato=S.get("stato", "")), S.get("mercati", []), feed, D)
     regole = AV.leggi_regole(st.session_state.get("regole", ""))
