@@ -187,7 +187,16 @@ _VUOTE = set(("the a an of in on at to for and or with by from as is are was wer
 
 def _radici(testo: str) -> set[str]:
     """Parole significative del titolo ridotte alle prime 5 lettere (kills/killed, centre/center diventano uguali)."""
-    return {w[:5] for w in re.findall(r"[a-z]+", str(testo).lower()) if len(w) >= 3 and w not in _VUOTE}
+    out = set()
+    for w in re.findall(r"[a-z]+", str(testo).lower()):
+        if len(w) < 3 or w in _VUOTE:
+            continue
+        for suf in ("ing", "ed", "es", "s"):  # killed/kills/killing -> kill, bombing -> bomb
+            if w.endswith(suf) and len(w) - len(suf) >= 4:
+                w = w[: -len(suf)]
+                break
+        out.add(w[:5])
+    return out
 
 
 def stessa_storia(a: str, b: str, luogo_a: str = "", luogo_b: str = "") -> bool:
