@@ -14,6 +14,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: write   # per avviare il ciclo successivo se il pianificatore di GitHub non parte
 
 concurrency:
   group: monitor
@@ -24,6 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      - run: echo "INIZIO=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -59,3 +61,18 @@ jobs:
           git add -A
           git commit -q -m "dati $(date -u +%Y-%m-%dT%H:%M)"
           git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" dati
+      # Riserva: il pianificatore di GitHub (cron) su questo repository parte di rado. Ogni ciclo avviato a mano o da
+      # questa catena avvia il successivo dopo circa 15 minuti. Se il cron funziona davvero (almeno 3 esecuzioni
+      # programmate nell'ultima ora) la catena si ferma da sola.
+      - name: Avvia il prossimo ciclo se il pianificatore di GitHub non parte
+        if: always() && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          da=$(date -u -d '-60 min' +%Y-%m-%dT%H:%M:%SZ)
+          n=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/monitor.yml/runs?event=schedule&per_page=10" \
+              --jq "[.workflow_runs[] | select(.created_at >= \"$da\")] | length")
+          if [ "${n:-0}" -ge 3 ]; then echo "Il pianificatore di GitHub funziona ($n esecuzioni nell'ultima ora): catena ferma."; exit 0; fi
+          attesa=$(( 870 - ($(date +%s) - INIZIO) ))
+          if [ "$attesa" -gt 0 ]; then sleep "$attesa"; fi
+          gh workflow run monitor.yml --ref "${GITHUB_REF_NAME}" -R "${GITHUB_REPOSITORY}"
