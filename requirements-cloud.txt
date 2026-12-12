@@ -3,3 +3,4 @@ numpy
 xlrd
 matplotlib
 fpdf2
+cryptography

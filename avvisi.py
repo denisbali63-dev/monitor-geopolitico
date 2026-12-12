@@ -297,12 +297,14 @@ def profilo(nome: str) -> dict:
     return out
 
 
-def valuta_titoli(voci: list[dict], g: dict, mercati: list[dict], feed=None, dich=None) -> list[dict]:
+def valuta_titoli(voci: list[dict], g: dict, mercati: list[dict], feed=None, dich=None, misure: dict | None = None) -> list[dict]:
     """Per ogni titolo (dict con nome, ticker, valore) i segnali di rischio di adesso, in parole, e un livello.
     Punti: teatro del titolo molto sopra la norma (2-3, conta il piu' teso), dichiarazione rilevante che lo tocca (2), mercato di
     riferimento in forte calo oggi (2-3), molte notizie sul suo tema nell'ultima ora (1-2), decisione restrittiva sui
     tassi per i titoli sensibili ai tassi (2), allerta generale confermata per i titoli esposti al rischio generale (2).
-    Livello: alto da 4 punti, attenzione da 2. Regole di lavoro trasparenti, non un modello di previsione."""
+    Livello: alto da 4 punti, attenzione da 2. Regole di lavoro trasparenti, non un modello di previsione.
+    misure (facoltative, da portafoglio.misure): teatri a cui il titolo e' esposto secondo i dati (oltre a quelli del
+    nome) e volatilita' abituale dei mercati di riferimento, per giudicare un calo rispetto a un giorno normale."""
     import pandas as pd
     from portafoglio import temi as temi_nome
     by = {x["simbolo"]: x for x in mercati or []}
@@ -335,7 +337,9 @@ def valuta_titoli(voci: list[dict], g: dict, mercati: list[dict], feed=None, dic
     for v in voci:
         nome = v.get("nome") or v.get("ticker") or ""
         tm = temi_nome(nome)
-        teatri = sorted({x["teatro"] for x in tm if x["teatro"] in (g.get("teatri") or {})})
+        esp = ((misure or {}).get("esposizioni") or {}).get(nome) or {}
+        dati = {k for k, x in esp.items() if x.get("esposto")}
+        teatri = sorted(({x["teatro"] for x in tm} | dati) & set(g.get("teatri") or {}))
         generale = any(x["teatro"] == "tutti i teatri" for x in tm)
         pr = profilo(nome)
         punti, motivi, link, testi = 0, [], [], []
@@ -347,7 +351,9 @@ def valuta_titoli(voci: list[dict], g: dict, mercati: list[dict], feed=None, dic
                 p_teatri = max(p_teatri, 3 if z >= 3 else 2)
                 ns = storie_teatro(k)
                 motivi.append(f"notizie su {k} molto sopra la norma ({g['teatri'][k].get('n', 0)} nell'ultima ora"
-                              + (f"; tra i titoli principali, {ns} {'storia' if ns == 1 else 'storie diverse'})" if ns else ")"))
+                              + (f"; tra i titoli principali, {ns} {'storia' if ns == 1 else 'storie diverse'})" if ns else ")")
+                              + (f"; dai dati, quando questa crisi peggiora il titolo di solito fa {_pct(esp[k]['mossa'])} "
+                                 "a settimana" if k in dati else ""))
         punti += p_teatri
         if p_teatri:
             testi += [x["titolo"] for k in teatri for x in notizie_teatro(feed, k, ore=1, n=5)]
@@ -357,7 +363,16 @@ def valuta_titoli(voci: list[dict], g: dict, mercati: list[dict], feed=None, dic
         # 2. mercati di riferimento
         mov = [(s_, by[s_]["var_giorno"]) for s_ in pr["proxy"] if s_ in by and isinstance(by[s_].get("var_giorno"), (int, float))
                and not math.isnan(by[s_]["var_giorno"])]
-        if mov:
+        vol = (misure or {}).get("vol") or {}
+        if mov and any(s_ in vol and vol[s_] for s_, _ in mov):
+            # calo misurato in "giorni normali": la variazione divisa per la volatilita' abituale del mercato
+            s_, m_, z_ = min(((s_, m_, m_ / vol[s_]) for s_, m_ in mov if vol.get(s_)), key=lambda x: x[2])
+            if z_ <= -2:
+                punti += 3 if z_ <= -3 else 2
+                volte = f"{abs(z_):.1f}".replace(".", ",")
+                motivi.append(f"{nomi_m.get(s_, s_)} {_pct(m_)} oggi, circa {volte} volte un giorno normale "
+                              "(mercato di riferimento)")
+        elif mov:
             s_, m_ = min(mov, key=lambda x: x[1])
             if m_ <= -2 * pr["soglia"]:
                 punti += 3
@@ -390,7 +405,7 @@ def valuta_titoli(voci: list[dict], g: dict, mercati: list[dict], feed=None, dic
         livello = "alto" if punti >= 4 else "attenzione" if punti >= 2 else "normale"
         out.append(dict(nome=nome, ticker=v.get("ticker", ""), peso=100 * (v.get("valore") or 0) / tot if tot else None,
                         punti=punti, livello=livello, motivi=motivi, link=link, teatri=teatri, generale=generale,
-                        notizie=testi))
+                        notizie=testi, esposizioni=esp))
     return sorted(out, key=lambda x: -x["punti"])
 
 

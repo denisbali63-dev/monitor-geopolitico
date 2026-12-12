@@ -846,6 +846,17 @@ def _coperture(ind: pd.DataFrame, A: pd.DataFrame) -> dict:
     return out
 
 
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def _misure(voci_t: tuple) -> dict | None:
+    """Esposizioni misurate sui dati e volatilita' dei mercati di riferimento (portafoglio.misure), in cache 6 ore.
+    voci_t: le voci del portafoglio come tuple di coppie (per la cache)."""
+    import portafoglio as P
+    try:
+        return P.misure([dict(v) for v in voci_t])
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def titoli_home(S: dict, g: dict, feed: pd.DataFrame) -> None:
     """Pagina principale: per ogni titolo del portafoglio, se c'e' adesso un evento globale che potrebbe colpirlo, perche',
     cosa e' successo in passato e le azioni che l'utente ha deciso per quel caso (sue regole)."""
@@ -870,13 +881,15 @@ def titoli_home(S: dict, g: dict, feed: pd.DataFrame) -> None:
         st.warning(f"Il portafoglio caricato e' aggiornato al {m_.group(1)}: se ha comprato o venduto, aggiorni il segreto "
                    "PORTAFOGLIO, altrimenti pesi e avvisi non sono giusti.")
     D = csv("dichiarazioni.csv")
-    val = AV.valuta_titoli(voci, dict(g, _stato=S.get("stato", "")), S.get("mercati", []), feed, D)
+    with st.spinner("Misuro sui dati a quali crisi e' esposto ogni titolo..."):
+        M = _misure(tuple(tuple(sorted(v.items())) for v in voci))
+    val = AV.valuta_titoli(voci, dict(g, _stato=S.get("stato", "")), S.get("mercati", []), feed, D, M)
     regole = AV.leggi_regole(st.session_state.get("regole", ""))
     alti = [t for t in val if t["livello"] == "alto"]
     att = [t for t in val if t["livello"] == "attenzione"]
     ICONA = {"alto": "🔴", "attenzione": "🟡", "normale": "🟢"}
     if alti:
-        st.error(f"**{len(alti)} {'titolo potrebbe' if len(alti) == 1 else 'titoli potrebbero'} essere colpiti da eventi di "
+        st.error(f"**{len(alti)} {'titolo potrebbe essere colpito' if len(alti) == 1 else 'titoli potrebbero essere colpiti'} da eventi di "
                  f"adesso:** " + ", ".join(t["nome"] for t in alti))
     elif att:
         st.warning(f"Nessun titolo a rischio alto. Da tenere d'occhio: " + ", ".join(t["nome"] for t in att))
@@ -891,6 +904,22 @@ def titoli_home(S: dict, g: dict, feed: pd.DataFrame) -> None:
                "(banche centrali, sanzioni, CEO), molte notizie sul suo tema. Sono regole di lavoro trasparenti, non un "
                "modello di previsione. Su Telegram arriva un messaggio quando un titolo passa a 🔴 (al massimo uno ogni 6 ore "
                "per titolo).")
+    if M and M.get("esposizioni"):
+        with st.expander("A quali crisi e' esposto ogni titolo, misurato sui dati"):
+            tab = {}
+            for t in val:
+                e = (M["esposizioni"].get(t["nome"]) or {})
+                tab[t["nome"]] = {k: (f"{x['mossa']:+.1f}%".replace(".", ",") if x["esposto"] else "")
+                                  for k, x in e.items()}
+            E = pd.DataFrame(tab).T.fillna("")
+            if not E.empty:
+                st.dataframe(E, width="stretch")
+            st.caption("Per ogni titolo e teatro: quanto si muove di solito il titolo in una settimana in cui il mercato del "
+                       "teatro (petrolio per il Medio Oriente, gas per Russia-Ucraina, Borsa di Taiwan, di Seul, di Hong Kong, "
+                       "di Mumbai, di Istanbul) va nel verso della crisi piu' del normale, al netto dell'andamento delle borse "
+                       "mondiali. Dati settimanali degli ultimi 3 anni; casella vuota = nessuna esposizione chiara (serve "
+                       "|t| >= 3 e un calo di almeno 0,3% a settimana). Gli avvisi usano questi teatri insieme a quelli "
+                       "dedotti dal nome.")
     da_vedere = alti + att
     if not da_vedere:
         return

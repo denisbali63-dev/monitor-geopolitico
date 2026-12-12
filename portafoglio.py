@@ -226,12 +226,111 @@ RIFERIMENTO = {"SPY": "S&P 500", "IWF": "Russell 1000 Growth", "VGK": "Azioni Eu
 
 def riferimento(ind: pd.DataFrame, A: pd.DataFrame) -> list[dict]:
     out = []
+    prx = {s_: x[0] for s_ in {MERCATO_GLOBALE, *(p for p, _ in PROXY_TEATRO.values())} if (x := _prova(serie, s_))}
     for s_, n_ in RIFERIMENTO.items():
         try:
             c, meta = serie(s_)
             r = analisi(s_, ind, A, c, dict(meta, nome=meta.get("nome") or n_))
             r["etichetta"] = n_
+            if MERCATO_GLOBALE in prx:
+                r["esposizioni"] = esposizioni(c, prx, prx[MERCATO_GLOBALE])
+                print(f"{s_} esposto a: " + (", ".join(f"{k} ({v['mossa']:+.2f}%/sett., t {v['t']:+.1f})"
+                                                       for k, v in r["esposizioni"].items() if v["esposto"]) or "nessun teatro"))
             out.append(r)
         except Exception as ex:  # noqa: BLE001
             print(f"{s_}: non letto ({ex})")
     return out
+
+
+# --------------------------------------------------------------------------
+# Esposizione misurata sui dati e volatilita' abituale dei mercati di riferimento
+# --------------------------------------------------------------------------
+# teatro -> (mercato che riassume la crisi, verso del mercato quando la crisi peggiora: +1 sale, -1 scende)
+PROXY_TEATRO = {
+    "Medio Oriente e Golfo": ("BZ=F", +1),        # petrolio Brent
+    "Russia-Ucraina": ("TTF=F", +1),              # gas europeo
+    "Taiwan e Asia orientale": ("^TWII", -1),     # Borsa di Taiwan
+    "Penisola coreana": ("^KS11", -1),            # Borsa di Seul
+    "Mar Cinese Meridionale": ("^HSI", -1),       # Hong Kong
+    "India-Pakistan": ("^BSESN", -1),             # Borsa di Mumbai
+    "Balcani e Caucaso": ("XU100.IS", -1),        # Borsa di Istanbul
+}
+MERCATO_GLOBALE = "^GSPC"
+T_ESPOSIZIONE = 3.0      # |t| minimo per dire che l'esposizione c'e'
+MOSSA_MINIMA = -0.3      # % a settimana: sotto questa soglia l'effetto e' troppo piccolo per contare
+
+
+def _settimanali(c: pd.Series, anni: int = 3) -> pd.Series:
+    """Rendimenti logaritmici settimanali (venerdi'-venerdi'), ultimi `anni` anni: con dati settimanali le borse di
+    fusi orari diversi (Europa, Asia, USA) si allineano."""
+    w = np.log(c.resample("W-FRI").last().dropna()).diff().dropna()
+    return w[w.index >= w.index.max() - pd.Timedelta(days=365 * anni)]
+
+
+def esposizioni(c: pd.Series, proxy: dict[str, pd.Series], glob: pd.Series) -> dict:
+    """Per ogni teatro: quanto si muove il titolo in una settimana in cui il mercato del teatro va nel verso della
+    crisi di una deviazione standard IN PIU' rispetto al mercato mondiale (S&P 500). Regressione settimanale su 3 anni:
+    titolo = a + b_g * mondo + b_k * (mercato del teatro al netto del mondo). Conta solo se |t| >= 3 e l'effetto e'
+    un calo di almeno 0,3% a settimana."""
+    r, g = _settimanali(c), _settimanali(glob)
+    out = {}
+    for k, (sym, verso) in PROXY_TEATRO.items():
+        if sym not in proxy:
+            continue
+        D = pd.concat([r, g, _settimanali(proxy[sym])], axis=1, keys=["t", "g", "p"]).dropna()
+        if len(D) < 80:
+            continue
+        bp = np.polyfit(D["g"], D["p"], 1)                     # mercato del teatro spiegato dal mondo
+        e = D["p"] - np.polyval(bp, D["g"])                     # parte propria del teatro
+        X = np.column_stack([np.ones(len(D)), D["g"], e])
+        b, *_ = np.linalg.lstsq(X, D["t"].values, rcond=None)
+        res = D["t"].values - X @ b
+        s2 = res @ res / (len(D) - 3)
+        se = np.sqrt(np.diag(s2 * np.linalg.inv(X.T @ X)))
+        t = float(b[2] / se[2])
+        mossa = float(verso * b[2] * e.std() * 100)             # % del titolo quando il teatro peggiora di 1 dev. st.
+        out[k] = dict(mercato=sym, mossa=round(mossa, 2), t=round(verso * t, 2), settimane=int(len(D)),
+                      esposto=bool(verso * t <= -T_ESPOSIZIONE and mossa <= MOSSA_MINIMA))
+    return out
+
+
+def volatilita(c: pd.Series, sedute: int = 60) -> float | None:
+    """Deviazione standard dei rendimenti giornalieri (in %) delle ultime `sedute` sedute."""
+    r = c.pct_change().dropna().tail(sedute)
+    return float(r.std() * 100) if len(r) >= 20 else None
+
+
+def misure(voci: list[dict], risolti: dict | None = None) -> dict:
+    """Esposizioni misurate sui dati per ogni titolo e volatilita' abituale dei mercati di riferimento.
+    risolti: nome -> risultato di risolvi() gia' calcolato (facoltativo). Restituisce
+    dict(esposizioni={nome: {teatro: {...}}}, vol={simbolo: dev. st. giornaliera %}, creato=data)."""
+    from concurrent.futures import ThreadPoolExecutor
+    from datetime import date
+    import avvisi as AV
+    risolti = dict(risolti or {})
+    da_risolvere = [v for v in voci if (v.get("nome") or v.get("ticker")) not in risolti]
+    with ThreadPoolExecutor(4) as ex:
+        for v, r in zip(da_risolvere, ex.map(lambda v: _prova(risolvi, v), da_risolvere)):
+            risolti[v.get("nome") or v.get("ticker")] = r
+    simboli = {MERCATO_GLOBALE, *(s_ for s_, _ in PROXY_TEATRO.values())}
+    for v in voci:
+        simboli |= set(AV.profilo(v.get("nome") or "")["proxy"])
+    with ThreadPoolExecutor(4) as ex:
+        S = {s_: x[0] for s_, x in zip(sorted(simboli), ex.map(lambda s_: _prova(serie, s_), sorted(simboli))) if x}
+    out = dict(creato=date.today().isoformat(), esposizioni={},
+               vol={s_: v for s_, c in S.items() if (v := volatilita(c)) is not None})
+    if MERCATO_GLOBALE in S:
+        for nome, r in risolti.items():
+            if r:
+                try:
+                    out["esposizioni"][nome] = esposizioni(r["serie"], S, S[MERCATO_GLOBALE])
+                except Exception:  # noqa: BLE001
+                    pass
+    return out
+
+
+def _prova(f, *a):
+    try:
+        return f(*a)
+    except Exception:  # noqa: BLE001
+        return None

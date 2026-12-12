@@ -1404,6 +1404,42 @@ def allerte_teatri(g: dict) -> list[str]:
     return teatri
 
 
+MISURE_ENC = DIR / "misure_portafoglio.enc"
+
+
+def misure_portafoglio(voci: list[dict]) -> dict:
+    """Esposizioni misurate sui dati e volatilita' dei mercati di riferimento, ricalcolate una volta al giorno.
+    Si salvano CIFRATE (il ramo dei dati e' pubblico): la chiave deriva dal segreto PORTAFOGLIO, quindi se il
+    portafoglio cambia la copia vecchia non si legge piu' e si ricalcola."""
+    import base64
+    import hashlib
+    from cryptography.fernet import Fernet, InvalidToken
+    import portafoglio as P
+    norm = "\n".join(sorted(v["testo"] for v in voci))
+    f = Fernet(base64.urlsafe_b64encode(hashlib.sha256(("monitor-misure:" + norm).encode()).digest()))
+    oggi = datetime.now(timezone.utc).date().isoformat()
+    if MISURE_ENC.exists():
+        try:
+            M = json.loads(f.decrypt(MISURE_ENC.read_bytes()))
+            if M.get("creato") == oggi:
+                return M
+        except (InvalidToken, ValueError):
+            pass
+    M = P.misure(voci)
+    M["creato"] = oggi
+    MISURE_ENC.write_bytes(f.encrypt(json.dumps(M, default=float).encode()))
+    print(f"Misure del portafoglio ricalcolate: {len(M['esposizioni'])} titoli, {len(M['vol'])} mercati")
+    return M
+
+
+def _misure_o_niente(voci: list[dict]) -> dict | None:
+    try:
+        return misure_portafoglio(voci)
+    except Exception:  # noqa: BLE001  (il messaggio d'errore potrebbe contenere nomi di titoli)
+        print("Misure del portafoglio non calcolate: si usano le soglie fisse")
+        return None
+
+
 def allerte_titoli(g: dict, stato: str, q: list[dict]) -> int:
     """Allerte per singolo titolo del portafoglio personale (segreto PORTAFOGLIO): solo su Telegram, mai nei file o nei
     log pubblici. Restituisce quante ne ha mandate."""
@@ -1415,7 +1451,7 @@ def allerte_titoli(g: dict, stato: str, q: list[dict]) -> int:
     voci = P.leggi_righe(testo_pf)
     feed = pd.read_csv(FEED_CSV) if FEED_CSV.exists() else pd.DataFrame()
     dich = pd.read_csv(DICH_CSV) if DICH_CSV.exists() else pd.DataFrame()
-    val = AV.valuta_titoli(voci, dict(g, _stato=stato), q, feed, dich)
+    val = AV.valuta_titoli(voci, dict(g, _stato=stato), q, feed, dich, _misure_o_niente(voci))
     da_avvisare = AV.titoli_da_avvisare(val, DIR / "avvisi_titoli.json")
     if not da_avvisare:
         return 0
@@ -1455,7 +1491,7 @@ def controllo_mattino(g: dict, stato: str, q: list[dict]) -> str | None:
     voci = P.leggi_righe(testo_pf)
     feed = pd.read_csv(FEED_CSV) if FEED_CSV.exists() else pd.DataFrame()
     dich = pd.read_csv(DICH_CSV) if DICH_CSV.exists() else pd.DataFrame()
-    val = AV.valuta_titoli(voci, dict(g, _stato=stato), q, feed, dich)
+    val = AV.valuta_titoli(voci, dict(g, _stato=stato), q, feed, dich, _misure_o_niente(voci))
     rossi = [t for t in val if t["livello"] == "alto"]
     gialli = [t for t in val if t["livello"] == "attenzione"]
     righe = [f"CONTROLLO DEL MATTINO, {datetime.now(timezone.utc):%d/%m/%Y}",
