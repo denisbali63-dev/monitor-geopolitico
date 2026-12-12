@@ -1,0 +1,6 @@
+ora,stato,slot,indice,canale,conferma,anomalie
+2026-12-11T13:13:01,NORMALE,20261211131500,1.55,sistemico,,
+2026-12-12T07:11:38+00:00,ALLERTA Mar Rosso e Corno d'Africa,20261212070000,0.2,sistemico,,
+2026-12-12T11:51:28+00:00,ALLERTA India-Pakistan,20261212114500,1.25,commercio,,
+2026-12-12T13:48:37+00:00,ALLERTA Mar Rosso e Corno d'Africa,20261212134500,-0.04,commercio,,
+2026-12-12T13:48:38+00:00,ALLERTA Balcani e Caucaso,20261212134500,-0.04,commercio,,

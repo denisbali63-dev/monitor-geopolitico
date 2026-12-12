@@ -1,0 +1,93 @@
+{
+ "fed_comunicati": {
+  "ente": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/feeds/press_all.xml",
+  "voci": 20,
+  "errore": null,
+  "ora": "2026-12-12T13:48+00:00"
+ },
+ "fed_discorsi": {
+  "ente": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/feeds/speeches_and_testimony.xml",
+  "voci": 15,
+  "errore": null,
+  "ora": "2026-12-12T13:48+00:00"
+ },
+ "bce": {
+  "ente": "BCE",
+  "url": "https://www.ecb.europa.eu/rss/press.xml",
+  "voci": 15,
+  "errore": null,
+  "ora": "2026-12-12T13:48+00:00"
+ },
+ "boe_notizie": {
+  "ente": "Bank of England",
+  "url": "https://www.bankofengland.co.uk/rss/news",
+  "voci": 50,
+  "errore": null,
+  "ora": "2026-12-12T13:48+00:00"
+ },
+ "boe_discorsi": {
+  "ente": "Bank of England",
+  "url": "https://www.bankofengland.co.uk/rss/speeches",
+  "voci": 50,
+  "errore": null,
+  "ora": "2026-12-12T13:48+00:00"
+ },
+ "boj": {
+  "ente": "Bank of Japan",
+  "url": "https://www.boj.or.jp/en/rss/whatsnew.xml",
+  "voci": 44,
+  "errore": null,
+  "ora": "2026-12-12T13:48+00:00"
+ },
+ "bis_discorsi": {
+  "ente": "BIS (banchieri centrali)",
+  "url": "https://www.bis.org/doclist/cbspeeches.rss",
+  "voci": 50,
+  "errore": null,
+  "ora": "2026-12-12T13:48+00:00"
+ },
+ "ofac": {
+  "ente": "OFAC",
+  "url": "https://ofac.treasury.gov/recent-actions",
+  "voci": 10,
+  "errore": null,
+  "ora": "2026-12-12T13:48+00:00"
+ },
+ "consiglio_ue": {
+  "ente": "Consiglio UE",
+  "url": "https://www.consilium.europa.eu/en/rss/pressreleases.ashx",
+  "voci": 20,
+  "errore": null,
+  "ora": "2026-12-12T13:48+00:00"
+ },
+ "ceo_chip": {
+  "ente": "Capi azienda (Google News)",
+  "url": "https://news.google.com/rss/search?q=%28%22jensen%20huang%22%20OR%20%22c.c.%20wei%22%20OR%20%22lisa%20su%22%20OR%20%22christophe%20fouquet%22%20OR%20%22lip-bu%20tan%22%29%20when%3A2d&hl=en-US&gl=US&ceid=US:en",
+  "voci": 100,
+  "errore": null,
+  "ora": "2026-12-12T13:48+00:00"
+ },
+ "ceo_petrolio": {
+  "ente": "Capi azienda (Google News)",
+  "url": "https://news.google.com/rss/search?q=%28%22amin%20nasser%22%20OR%20%22darren%20woods%22%20OR%20%22mike%20wirth%22%20OR%20%22claudio%20descalzi%22%20OR%20%22wael%20sawan%22%29%20when%3A2d&hl=en-US&gl=US&ceid=US:en",
+  "voci": 4,
+  "errore": null,
+  "ora": "2026-12-12T13:48+00:00"
+ },
+ "ceo_difesa": {
+  "ente": "Capi azienda (Google News)",
+  "url": "https://news.google.com/rss/search?q=%28%22armin%20papperger%22%20OR%20%22jim%20taiclet%22%20OR%20%22roberto%20cingolani%22%29%20when%3A2d&hl=en-US&gl=US&ceid=US:en",
+  "voci": 1,
+  "errore": null,
+  "ora": "2026-12-12T13:48+00:00"
+ },
+ "ceo_terre_rare_uranio": {
+  "ente": "Capi azienda (Google News)",
+  "url": "https://news.google.com/rss/search?q=%28%22james%20litinsky%22%20OR%20%22amanda%20lacaze%22%20OR%20%22tim%20gitzel%22%29%20when%3A2d&hl=en-US&gl=US&ceid=US:en",
+  "voci": 3,
+  "errore": null,
+  "ora": "2026-12-12T13:48+00:00"
+ }
+}
