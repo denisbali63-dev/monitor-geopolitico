@@ -1,0 +1,4397 @@
+{
+ "creato": "2026-12-12T11:55+00:00",
+ "scenari": {
+  "Iraq invade il Kuwait (1990)": {
+   "data": "1990-08-02",
+   "nota": "shock petrolifero e guerra del Golfo",
+   "teatro": "Medio Oriente e Golfo",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -1.136357491051898,
+     "sedute_10": -4.348557586865698,
+     "minimo": -5.932154868816553,
+     "massimo": -1.136357491051898
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": -5.591493154345761,
+     "sedute_10": 7.717190958391584,
+     "minimo": -5.591493154345761,
+     "massimo": 65.94270268135854
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -2.7377979268244257,
+     "sedute_10": -7.445957093369781,
+     "minimo": -7.445957093369781,
+     "massimo": -2.7377979268244257
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": 0.11999988555908203,
+     "sedute_10": 0.35000038146972656,
+     "minimo": 0.11999988555908203,
+     "massimo": 0.48999977111816406
+    }
+   ]
+  },
+  "11 settembre (2001)": {
+   "data": "2001-09-11",
+   "nota": "Borse USA chiuse fino al 17 settembre",
+   "teatro": "Resto del mondo",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -4.921560547784553,
+     "sedute_10": -4.722947975483594,
+     "minimo": -11.600494877815725,
+     "massimo": -4.722947975483594
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 31.155772994363605,
+     "sedute_10": 0.28266379446162393,
+     "minimo": 0.28266379446162393,
+     "massimo": 37.374376472519266
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 6.848308426188532,
+     "sedute_10": 7.400591182555005,
+     "minimo": 6.075110320031185,
+     "massimo": 7.989683800368752
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": -7.299270072992703,
+     "sedute_10": -33.57664233576643,
+     "minimo": -34.67153284671532,
+     "massimo": -7.299270072992703
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -15.66409960187568,
+     "sedute_10": -6.549577276250762,
+     "minimo": -15.66409960187568,
+     "massimo": -4.70544673470833
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -17.320261437908503,
+     "sedute_10": -14.215686274509808,
+     "minimo": -17.320261437908503,
+     "massimo": -4.575163398692805
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -7.816880366047951,
+     "sedute_10": -20.585486188553215,
+     "minimo": -26.50265024346198,
+     "massimo": -4.920584172844444
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": -16.150945987341537,
+     "sedute_10": -45.84905516426518,
+     "minimo": -45.84905516426518,
+     "massimo": -11.949690332952533
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.2239999771118164,
+     "sedute_10": -0.26000022888183594,
+     "minimo": -0.2760000228881836,
+     "massimo": -0.10699987411499023
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": -2.6152320841449805,
+     "sedute_10": -15.471079090039852,
+     "minimo": -18.54281901217396,
+     "massimo": -2.6152320841449805
+    }
+   ]
+  },
+  "Invasione dell'Iraq (2003)": {
+   "data": "2003-03-20",
+   "nota": "i mercati erano saliti nei giorni prima",
+   "teatro": "Medio Oriente e Golfo",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": 0.18877867120150604,
+     "sedute_10": 0.7871678827794382,
+     "minimo": -2.95645709229031,
+     "massimo": 2.490784880164343
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": -3.4876358577662248,
+     "sedute_10": -11.160432325893666,
+     "minimo": -12.016489554575449,
+     "massimo": -3.4876358577662248
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": -0.9521012046770583,
+     "sedute_10": -1.9339481945733872,
+     "minimo": -3.0050597798575773,
+     "massimo": -0.059509730258577864
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": -3.428569975353424,
+     "sedute_10": 5.714285714285716,
+     "minimo": -4.285714285714281,
+     "massimo": 5.714285714285716
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -4.957368782542826,
+     "sedute_10": -25.322774040468875,
+     "minimo": -36.05359199056668,
+     "massimo": -0.1218008233612955
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -5.714285714285716,
+     "sedute_10": 4.285714285714293,
+     "minimo": -8.357140677315844,
+     "massimo": 4.285714285714293
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -4.184020440868053,
+     "sedute_10": -5.282701310183857,
+     "minimo": -6.3713406820113505,
+     "massimo": 0.9883086023740661
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": 0.9947848337326981,
+     "sedute_10": -10.895315385644022,
+     "minimo": -14.921844788267135,
+     "massimo": 3.0317355336058283
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": 0.0410001277923584,
+     "sedute_10": -0.03299999237060547,
+     "minimo": -0.1419999599456787,
+     "massimo": 0.12999987602233887
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": 1.864426887258963,
+     "sedute_10": -4.507344815209224,
+     "minimo": -4.507344815209224,
+     "massimo": 1.864426887258963
+    }
+   ]
+  },
+  "Attentati di Madrid (2004)": {
+   "data": "2004-03-11",
+   "nota": "terrorismo in Europa",
+   "teatro": "Resto del mondo",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -1.522389658112111,
+     "sedute_10": -2.897085850872616,
+     "minimo": -2.897085850872616,
+     "massimo": -0.012458038296681018
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 10.712372746797572,
+     "sedute_10": 6.106049196517893,
+     "minimo": -2.9994615085911946,
+     "massimo": 15.5865015293013
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 0.17500305175781605,
+     "sedute_10": 4.300003051757817,
+     "minimo": -1.175003051757817,
+     "massimo": 4.949996948242186
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": -3.110530785691279,
+     "sedute_10": -11.11846616356088,
+     "minimo": -13.831904904725977,
+     "massimo": -0.7941840890523522
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -2.9661048797655076,
+     "sedute_10": -7.8919538741685,
+     "minimo": -7.8919538741685,
+     "massimo": -2.9661048797655076
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -2.4469821366785993,
+     "sedute_10": -9.026640236905358,
+     "minimo": -9.407280243144955,
+     "massimo": -2.4469821366785993
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": 0.9732559991221024,
+     "sedute_10": -0.7599027689335403,
+     "minimo": -0.7599027689335403,
+     "massimo": 1.2835011448293354
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -3.2772026749657956,
+     "sedute_10": -5.871644844974355,
+     "minimo": -5.871644844974355,
+     "massimo": -3.0951268404666776
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": -2.928159978813294,
+     "sedute_10": -9.124958217896095,
+     "minimo": -9.703780388261363,
+     "massimo": -2.928159978813294
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": 0.012000083923339844,
+     "sedute_10": -0.020999908447265625,
+     "minimo": -0.051999807357788086,
+     "massimo": 0.05300021171569824
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -2.1637464824475705,
+     "sedute_10": -1.9005825645045271,
+     "minimo": -3.187139410721629,
+     "massimo": -0.0584752936112265
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": 0.061087446029128856,
+     "sedute_10": -9.61976349690934,
+     "minimo": -10.211333727656669,
+     "massimo": 0.061087446029128856
+    }
+   ]
+  },
+  "Attentati di Londra (2005)": {
+   "data": "2005-07-07",
+   "nota": "terrorismo in Europa",
+   "teatro": "Resto del mondo",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": 0.24520510273422502,
+     "sedute_10": 3.3692078045567397,
+     "minimo": 0.24520510273422502,
+     "massimo": 3.3692078045567397
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 1.7929853720200173,
+     "sedute_10": -16.625923711653666,
+     "minimo": -16.625923711653666,
+     "massimo": 1.7929853720200173
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": -0.04722838418683706,
+     "sedute_10": -0.4250266335227293,
+     "minimo": -0.9208958433257086,
+     "massimo": 0.6611541423775069
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": -0.135563961871088,
+     "sedute_10": -0.8133768761570348,
+     "minimo": -2.846815619014864,
+     "massimo": 1.3330306857484597
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -2.35690068471891,
+     "sedute_10": 4.556683790704552,
+     "minimo": -2.35690068471891,
+     "massimo": 4.556683790704552
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -2.0012489495864427,
+     "sedute_10": 2.439030208968118,
+     "minimo": -2.0012489495864427,
+     "massimo": 2.439030208968118
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": 0.13378890313584524,
+     "sedute_10": 1.9197628334866712,
+     "minimo": 0.13378890313584524,
+     "massimo": 2.5230620470521714
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -2.482542284765765,
+     "sedute_10": 2.986806651754925,
+     "minimo": -2.482542284765765,
+     "massimo": 2.986806651754925
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": -1.8916323901426169,
+     "sedute_10": -0.35267909095240135,
+     "minimo": -1.8916323901426169,
+     "massimo": 0.5129844330634015
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.043999671936035156,
+     "sedute_10": 0.10200023651123047,
+     "minimo": -0.043999671936035156,
+     "massimo": 0.14800024032592773
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": 0.2923556874174338,
+     "sedute_10": 4.9422290822692005,
+     "minimo": 0.2923556874174338,
+     "massimo": 4.9422290822692005
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": -0.15187450001011848,
+     "sedute_10": 2.7640405632752385,
+     "minimo": -0.33188262697918525,
+     "massimo": 3.2426653633381486
+    }
+   ]
+  },
+  "Guerra in Libia (2011)": {
+   "data": "2011-02-21",
+   "nota": "stop della produzione libica",
+   "teatro": "Nord Africa e Sahel",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": -1.814208347763202,
+     "sedute_10": -3.8728835840735054,
+     "minimo": -3.874514901809001,
+     "massimo": -1.7897624546732382
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -2.052856505826517,
+     "sedute_10": -2.448232302345277,
+     "minimo": -2.74830670741828,
+     "massimo": -0.896496599053731
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 26.597680162599445,
+     "sedute_10": 25.745584075879748,
+     "minimo": 11.68594060031214,
+     "massimo": 34.69262781325211
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": 3.1798695308004055,
+     "sedute_10": 12.212255835367003,
+     "minimo": 3.1798695308004055,
+     "massimo": 13.490052949577457
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 0.886043024114902,
+     "sedute_10": 3.3064418692217323,
+     "minimo": 0.886043024114902,
+     "massimo": 3.5297508805295363
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": -2.8288701405178474,
+     "sedute_10": -3.771835699356685,
+     "minimo": -4.405621492106826,
+     "massimo": -1.483999190828944
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": -1.4908233201420984,
+     "sedute_10": 2.1024464341272475,
+     "minimo": -1.4908233201420984,
+     "massimo": 4.281338466414741
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -1.482376649260475,
+     "sedute_10": -4.487184268091049,
+     "minimo": -5.368593280288669,
+     "massimo": -1.482376649260475
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -1.9409308453652407,
+     "sedute_10": -6.24472702605815,
+     "minimo": -6.329113924050633,
+     "massimo": -1.9409308453652407
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": 0.6417922695872269,
+     "sedute_10": 2.4428070080891873,
+     "minimo": 0.3500510133824575,
+     "massimo": 2.4428070080891873
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -3.2757660179788317,
+     "sedute_10": -3.6331183864762973,
+     "minimo": -5.8368102589222755,
+     "massimo": -2.3823794167216916
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": -2.9452564077483867,
+     "sedute_10": -5.058910591569743,
+     "minimo": -6.75675485146826,
+     "massimo": -2.541007774439219
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.12800002098083496,
+     "sedute_10": -0.09200000762939453,
+     "minimo": -0.17499995231628418,
+     "massimo": -0.01699995994567871
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": -0.8228693495106909,
+     "sedute_10": -0.36812902234546474,
+     "minimo": -0.8228693495106909,
+     "massimo": 0.1515801090550717
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -3.195852943960198,
+     "sedute_10": -0.15115459457660796,
+     "minimo": -3.195852943960198,
+     "massimo": 1.274023180936834
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": -0.052241077056192076,
+     "sedute_10": -1.4705128878991114,
+     "minimo": -3.5606639155167596,
+     "massimo": -0.052241077056192076
+    }
+   ]
+  },
+  "Crimea (2014)": {
+   "data": "2014-03-03",
+   "nota": "prima seduta dopo il voto della Duma sull'uso della forza",
+   "teatro": "Russia-Ucraina",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": -3.024231028697333,
+     "sedute_10": -4.591283862638173,
+     "minimo": -4.591283862638173,
+     "massimo": -0.14924128123458003
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -0.7378510346287226,
+     "sedute_10": -0.9852347075820389,
+     "minimo": -0.9852347075820389,
+     "massimo": 0.9997627459082281
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 14.28571428571428,
+     "sedute_10": 27.285712105887285,
+     "minimo": -0.7857118334088975,
+     "massimo": 27.285712105887285
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": 1.9528717881889257,
+     "sedute_10": -0.4584211986788267,
+     "minimo": -1.5402955073589353,
+     "massimo": 1.9528717881889257
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 2.171935117422241,
+     "sedute_10": 4.359011239724975,
+     "minimo": 1.2411097405068183,
+     "massimo": 4.359011239724975
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": 0.03649083047847501,
+     "sedute_10": -1.3589911746676009,
+     "minimo": -1.5322808679181232,
+     "massimo": 2.015690430832917
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": -6.122442271345219,
+     "sedute_10": -14.739229534926967,
+     "minimo": -14.739229534926967,
+     "massimo": 1.3605494548269759
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -2.80491466715449,
+     "sedute_10": -6.397727253054308,
+     "minimo": -6.397727253054308,
+     "massimo": -1.103057086243464
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -1.7639866205289345,
+     "sedute_10": -3.2238369767251474,
+     "minimo": -3.2238369767251474,
+     "massimo": -0.24330529886530394
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": 0.5069900832680663,
+     "sedute_10": 1.1522138213304611,
+     "minimo": 0.1950229448734353,
+     "massimo": 1.43772567329008
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -3.314922560947342,
+     "sedute_10": -2.2099483739648873,
+     "minimo": -3.314922560947342,
+     "massimo": 0.24554331449166966
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": -1.977311516397784,
+     "sedute_10": -2.9335516222200875,
+     "minimo": -2.9335516222200875,
+     "massimo": -0.7617523742162291
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.05099987983703613,
+     "sedute_10": -0.013000011444091797,
+     "minimo": -0.05099987983703613,
+     "massimo": 0.13199996948242188
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": -0.5793774886650116,
+     "sedute_10": -1.1903478876912676,
+     "minimo": -1.1903478876912676,
+     "massimo": -0.2212146674365978
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -1.773051598419051,
+     "sedute_10": -2.735557317324744,
+     "minimo": -3.2674795604981766,
+     "massimo": 1.3931085193457315
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": -0.4352018157711246,
+     "sedute_10": 0.556159029177361,
+     "minimo": -0.9843075507548926,
+     "massimo": 1.2524909770960102
+    }
+   ]
+  },
+  "Abbattimento del volo MH17 (2014)": {
+   "data": "2014-07-17",
+   "nota": "aereo civile abbattuto nel Donbas",
+   "teatro": "Russia-Ucraina",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": -1.4087018137175944,
+     "sedute_10": -1.052469342359874,
+     "minimo": -2.056856638516158,
+     "massimo": 0.5348251065114829
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -1.183402645755216,
+     "sedute_10": -0.5803479216838325,
+     "minimo": -1.183402645755216,
+     "massimo": 0.32348260992207667
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 32.181817835027516,
+     "sedute_10": 21.181817488236867,
+     "minimo": 4.727276888760645,
+     "massimo": 32.181817835027516
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": 0.10392122053592967,
+     "sedute_10": 0.6235273232155336,
+     "minimo": 0.10392122053592967,
+     "massimo": 2.399623006275564
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 1.3157876198195417,
+     "sedute_10": -0.361645988009196,
+     "minimo": -0.6925207886328444,
+     "massimo": 1.3157876198195417
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": -1.2724019137047238,
+     "sedute_10": -2.7212747657718417,
+     "minimo": -2.999899663575367,
+     "massimo": 0.733731362827994
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": -3.891050468146462,
+     "sedute_10": -1.945525234073231,
+     "minimo": -5.05837006154427,
+     "massimo": 5.0583626399544945
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -0.8554805674908406,
+     "sedute_10": -0.5805053368001301,
+     "minimo": -2.6581063287286932,
+     "massimo": 0.4582951591641349
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": 0.06394252392478705,
+     "sedute_10": -0.19180805925561595,
+     "minimo": -0.7672615058005872,
+     "massimo": 1.4705902439357432
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": -0.3098277695237628,
+     "sedute_10": -1.1855387357175395,
+     "minimo": -1.1855387357175395,
+     "massimo": -0.2936398526662387
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -2.316600113004885,
+     "sedute_10": -1.4157031375087281,
+     "minimo": -3.3462001632292737,
+     "massimo": -0.2574000125560971
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": 0.18312642883788754,
+     "sedute_10": -0.7324824301548905,
+     "minimo": -1.2513348238963884,
+     "massimo": 1.1292505380044782
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.06300020217895508,
+     "sedute_10": 0.015999794006347656,
+     "minimo": -0.07600021362304688,
+     "massimo": 0.015999794006347656
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": -0.7010129064394799,
+     "sedute_10": -0.966546624918796,
+     "minimo": -0.966546624918796,
+     "massimo": 0.05310188162825913
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -1.8731704024613105,
+     "sedute_10": 0.6544732381906115,
+     "minimo": -1.8731704024613105,
+     "massimo": 1.7603221736008257
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": -0.8064565949134517,
+     "sedute_10": -0.3975963009623662,
+     "minimo": -0.9789480707271703,
+     "massimo": 0.4513525234433047
+    }
+   ]
+  },
+  "Attentati di Parigi (2015)": {
+   "data": "2015-11-13",
+   "nota": "venerdi' sera: reazione dal lunedi'",
+   "teatro": "Resto del mondo",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": -0.7984782955399505,
+     "sedute_10": 3.2742027810714225,
+     "minimo": -0.7984782955399505,
+     "massimo": 3.2742027810714225
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -1.1207364706699363,
+     "sedute_10": 2.157418600996408,
+     "minimo": -1.1207364706699363,
+     "massimo": 2.157418600996408
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 9.308650007356324,
+     "sedute_10": -17.69189333259683,
+     "minimo": -17.69189333259683,
+     "massimo": 9.308650007356324
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": -1.0213362435622653,
+     "sedute_10": 1.815704067466295,
+     "minimo": -1.112123611425564,
+     "massimo": 4.788916772329843
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 0.0,
+     "sedute_10": -2.2761007165870373,
+     "minimo": -2.2761007165870373,
+     "massimo": 0.26831071546435936
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": -0.6930000403477576,
+     "sedute_10": 4.53049829681893,
+     "minimo": -0.6930000403477576,
+     "massimo": 4.66043394561142
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": 2.006690264630917,
+     "sedute_10": -0.6688925021486325,
+     "minimo": -3.6789310886412574,
+     "massimo": 5.351171912651598
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -0.35951833202533257,
+     "sedute_10": 4.3418090222483885,
+     "minimo": -0.35951833202533257,
+     "massimo": 4.563053020324492
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -0.835512325595622,
+     "sedute_10": 2.2454324030066974,
+     "minimo": -0.835512325595622,
+     "massimo": 2.506529008750813
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": 0.4834278085237287,
+     "sedute_10": -1.2824288550811969,
+     "minimo": -1.2824288550811969,
+     "massimo": 0.4834278085237287
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -0.4621601743169057,
+     "sedute_10": 3.2351322389860604,
+     "minimo": -0.8665489494982359,
+     "massimo": 3.2351322389860604
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": -0.2906932473202839,
+     "sedute_10": 6.44380011872876,
+     "minimo": -0.2906932473202839,
+     "massimo": 7.2189968972316
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.03900003433227539,
+     "sedute_10": -0.09400010108947754,
+     "minimo": -0.09400010108947754,
+     "massimo": -0.03900003433227539
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": -0.2883203627207065,
+     "sedute_10": -0.1681876420486672,
+     "minimo": -0.564633869251574,
+     "massimo": 0.4445011485795236
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -1.381938927377968,
+     "sedute_10": -0.20582092995841128,
+     "minimo": -1.381938927377968,
+     "massimo": 3.2637479127682667
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": -1.169776848346138,
+     "sedute_10": 0.6740619515005486,
+     "minimo": -1.5743716024028687,
+     "massimo": 0.6839108987755305
+    }
+   ]
+  },
+  "Brexit (2016)": {
+   "data": "2016-06-24",
+   "nota": "risultato del referendum",
+   "teatro": "Resto del mondo",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": -8.61692146033034,
+     "sedute_10": -8.484920327169931,
+     "minimo": -11.205919758580574,
+     "massimo": -5.095693789517464
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -3.5919799994431734,
+     "sedute_10": 0.7845396555215878,
+     "minimo": -5.336627943178951,
+     "massimo": 0.7845396555215878
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 49.33333466018455,
+     "sedute_10": -23.478261975274574,
+     "minimo": -23.478261975274574,
+     "massimo": 49.33333466018455
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": -4.9106266106718195,
+     "sedute_10": -8.151643170923839,
+     "minimo": -8.858767108722464,
+     "massimo": -0.5892736946763066
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 4.66223050306096,
+     "sedute_10": 7.564226776683514,
+     "minimo": 4.289573402376168,
+     "massimo": 8.222334067316762
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": -3.120026968852374,
+     "sedute_10": 0.6606130058037563,
+     "minimo": -5.284949589614918,
+     "massimo": 0.6606130058037563
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": -5.450232040046188,
+     "sedute_10": -10.781983599738798,
+     "minimo": -13.981035665500297,
+     "massimo": -4.0284267276958
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -7.120644733170001,
+     "sedute_10": -11.504974906029874,
+     "minimo": -12.18905829075565,
+     "massimo": -5.317165976051486
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -4.997060373311957,
+     "sedute_10": -5.232221537874182,
+     "minimo": -6.995889904925456,
+     "massimo": 0.6466730189634173
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": -0.03736788254172785,
+     "sedute_10": -2.0233587675565157,
+     "minimo": -2.7647813336956095,
+     "massimo": -0.03736788254172785
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -16.76829137541862,
+     "sedute_10": -25.03810881147829,
+     "minimo": -25.19055132625061,
+     "massimo": -16.76829137541862
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": -5.37678100140856,
+     "sedute_10": -8.676167930592705,
+     "minimo": -9.012218685491025,
+     "massimo": -2.39307387693678
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.15999996662139893,
+     "sedute_10": -0.372999906539917,
+     "minimo": -0.372999906539917,
+     "massimo": -0.15999996662139893
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": -1.6422488181379147,
+     "sedute_10": 1.1223971586634685,
+     "minimo": -3.0600145989691296,
+     "massimo": 1.1223971586634685
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -6.070186701784708,
+     "sedute_10": -0.7479813984114569,
+     "minimo": -7.278477852312171,
+     "massimo": -0.20138002935649046
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": -2.301450097468516,
+     "sedute_10": -0.41224906920940274,
+     "minimo": -2.5102870931871135,
+     "massimo": 0.9669642495374164
+    }
+   ]
+  },
+  "Tentato golpe in Turchia (2016)": {
+   "data": "2016-07-15",
+   "nota": "venerdi' sera: reazione dal lunedi'",
+   "teatro": "Balcani e Caucaso",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": -0.14917521063119166,
+     "sedute_10": 0.10225979227527215,
+     "minimo": -1.078947509358985,
+     "massimo": 1.228790115298728
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -0.09289473209127541,
+     "sedute_10": 0.29162604708261597,
+     "minimo": -0.09289473209127541,
+     "massimo": 0.521318511698432
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": -1.170043854141689,
+     "sedute_10": -0.7800267564419872,
+     "minimo": -8.190321856906591,
+     "massimo": 1.794075673835649
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": 0.506653333076712,
+     "sedute_10": -9.858556627076332,
+     "minimo": -9.858556627076332,
+     "massimo": 0.506653333076712
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": -0.3605534929823073,
+     "sedute_10": 0.075114546933297,
+     "minimo": -0.9389318366662014,
+     "massimo": 0.075114546933297
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": 0.2504497876479217,
+     "sedute_10": 0.947019417337458,
+     "minimo": 0.09392090956570343,
+     "massimo": 1.6435800902360853
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": 0.2554276005285905,
+     "sedute_10": 0.2554276005285905,
+     "minimo": -0.2554276005286016,
+     "massimo": 5.74712405683071
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -0.6369406551243406,
+     "sedute_10": -0.6034153089600536,
+     "minimo": -1.7096801188865807,
+     "massimo": -0.30170765448003234
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -0.9512430878455436,
+     "sedute_10": -2.1997604134206594,
+     "minimo": -2.1997604134206594,
+     "massimo": -0.23780850400815234
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": 0.0999556468977314,
+     "sedute_10": -0.19378695554632674,
+     "minimo": -1.122268867474474,
+     "massimo": 0.0999556468977314
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -0.9649093013866961,
+     "sedute_10": -3.5964900099265784,
+     "minimo": -3.5964900099265784,
+     "massimo": -0.35087687010102453
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": -1.0737504300843748,
+     "sedute_10": -1.4099733897963707,
+     "minimo": -1.7787412623983867,
+     "massimo": 0.7158391366106853
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": 0.06299996376037598,
+     "sedute_10": -0.019999980926513672,
+     "minimo": -0.019999980926513672,
+     "massimo": 0.06299996376037598
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": -0.19814194905947158,
+     "sedute_10": -0.547786951032625,
+     "minimo": -0.547786951032625,
+     "massimo": 0.4312297249736696
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -0.22365622038263977,
+     "sedute_10": 0.6989096919224114,
+     "minimo": -0.44730177624972,
+     "massimo": 0.6989096919224114
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": 0.9416407015059747,
+     "sedute_10": 2.371652950445924,
+     "minimo": 0.9416407015059747,
+     "massimo": 2.371652950445924
+    }
+   ]
+  },
+  "Corea del Nord, 'fuoco e furia' (2017)": {
+   "data": "2017-08-08",
+   "nota": "minacce USA-Corea del Nord",
+   "teatro": "Penisola coreana",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": 0.28038775307965835,
+     "sedute_10": -2.3466831646245856,
+     "minimo": -2.83701179623026,
+     "massimo": 0.28038775307965835
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -0.24144327873969473,
+     "sedute_10": -2.1177631104389194,
+     "minimo": -2.2314338384895493,
+     "massimo": -0.24144327873969473
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 10.372605249914525,
+     "sedute_10": 32.82980035265781,
+     "minimo": 10.372605249914525,
+     "massimo": 61.5307192605711
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": -0.4391818730710262,
+     "sedute_10": -1.3557362974097376,
+     "minimo": -4.009926516997764,
+     "massimo": 0.6683259422510135
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": -0.14305570081576402,
+     "sedute_10": 2.591010882323319,
+     "minimo": -0.14305570081576402,
+     "massimo": 2.591010882323319
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": -0.11866412857469699,
+     "sedute_10": -1.6790257876699077,
+     "minimo": -1.7442886819801329,
+     "massimo": 0.1898544580423156
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": -0.7220209770479546,
+     "sedute_10": -7.76172980684996,
+     "minimo": -9.386281308792343,
+     "massimo": -0.3610104885239718
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": 0.08067177076382936,
+     "sedute_10": -4.84001083501232,
+     "minimo": -5.189563890754123,
+     "massimo": 0.08067177076382936
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -0.2720348159402364,
+     "sedute_10": -4.6245918709840295,
+     "minimo": -4.842224704842469,
+     "massimo": -0.2720348159402364
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": 0.19116520801309989,
+     "sedute_10": -0.1881086698502621,
+     "minimo": -0.5342261933377834,
+     "massimo": 0.3996980302230835
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -0.3731310088747497,
+     "sedute_10": -5.099500613898189,
+     "minimo": -5.099500613898189,
+     "massimo": -0.3731310088747497
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": 0.6389748322612743,
+     "sedute_10": -4.564125842732936,
+     "minimo": -5.294388763291547,
+     "massimo": 0.6389748322612743
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": 0.026000022888183594,
+     "sedute_10": -0.07699990272521973,
+     "minimo": -0.07699990272521973,
+     "massimo": 0.026000022888183594
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": -0.4295695877806871,
+     "sedute_10": -1.0174107338837612,
+     "minimo": -1.4469803216644483,
+     "massimo": -0.4295695877806871
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": 0.02259507691120266,
+     "sedute_10": -0.9491484043961829,
+     "minimo": -3.2316391077418793,
+     "massimo": 0.02259507691120266
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": -0.09840043901734319,
+     "sedute_10": -2.3913522075713844,
+     "minimo": -3.347073394635147,
+     "massimo": -0.09840043901734319
+    }
+   ]
+  },
+  "Corea del Nord, test della bomba H (2017)": {
+   "data": "2017-09-03",
+   "nota": "domenica: reazione dal lunedi'",
+   "teatro": "Penisola coreana",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": -0.3908371196299609,
+     "sedute_10": 2.0810878559764046,
+     "minimo": -0.6684256180220061,
+     "massimo": 2.3984604709498036
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -0.7550806889900619,
+     "sedute_10": 1.1031502622893763,
+     "minimo": -0.7550806889900619,
+     "massimo": 1.1031502622893763
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 20.73049757227283,
+     "sedute_10": 0.1974284685431149,
+     "minimo": 0.1974284685431149,
+     "massimo": 20.73049757227283
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": 2.0259965204011188,
+     "sedute_10": 6.039755095267552,
+     "minimo": 2.0259965204011188,
+     "massimo": 6.307338028113563
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 1.1098490880992795,
+     "sedute_10": -1.374099748725932,
+     "minimo": -1.374099748725932,
+     "massimo": 1.6232540581351484
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": -0.873905713306522,
+     "sedute_10": 2.0586477124771685,
+     "minimo": -1.601179392473806,
+     "massimo": 2.0586477124771685
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": 1.9999980926513672,
+     "sedute_10": 13.400001525878903,
+     "minimo": 1.9999980926513672,
+     "massimo": 15.200004577636728
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -0.9806819424142965,
+     "sedute_10": 1.1248900372566206,
+     "minimo": -3.0862451197843477,
+     "massimo": 1.932501140338072
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -1.2650931716258418,
+     "sedute_10": -1.38010004641691,
+     "minimo": -4.657844237503628,
+     "massimo": 0.9775803718792497
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": -0.23170401538554763,
+     "sedute_10": 0.09418292806815387,
+     "minimo": -0.23170401538554763,
+     "massimo": 0.9960169929623008
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": 0.595633055147804,
+     "sedute_10": 1.389808358163469,
+     "minimo": -0.9927175508835151,
+     "massimo": 3.4414326246121396
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": -1.029414756625302,
+     "sedute_10": -0.6862715178844958,
+     "minimo": -5.931375540939032,
+     "massimo": 0.6372563979204937
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.08700013160705566,
+     "sedute_10": 0.07200002670288086,
+     "minimo": -0.09599995613098145,
+     "massimo": 0.07200002670288086
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": -0.2264458208030451,
+     "sedute_10": 0.056615774377921646,
+     "minimo": -0.6000891996469693,
+     "massimo": 0.10190666620941702
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -1.3064662413228567,
+     "sedute_10": 1.3064662413228456,
+     "minimo": -1.3064662413228567,
+     "massimo": 1.3064662413228456
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": -0.23549427528339884,
+     "sedute_10": -0.13601133218841266,
+     "minimo": -0.5846293552937532,
+     "massimo": 0.21727155884692095
+    }
+   ]
+  },
+  "Dazi USA-Cina, inizio della guerra commerciale (2018)": {
+   "data": "2018-03-22",
+   "nota": "annuncio dei dazi della Sezione 301",
+   "teatro": "Taiwan e Asia orientale",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": -1.553939296487028,
+     "sedute_10": 0.207585283109335,
+     "minimo": -3.5965489072305235,
+     "massimo": 0.8500315132233593
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -2.5162888405856454,
+     "sedute_10": -1.8101442510464194,
+     "minimo": -4.795479680754477,
+     "massimo": -1.8101442510464194
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 30.683087093850105,
+     "sedute_10": 6.047031840973682,
+     "minimo": 6.047031840973682,
+     "massimo": 39.24971998499751
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": -0.8060998254695084,
+     "sedute_10": -1.640995206012319,
+     "minimo": -2.6342331925989892,
+     "massimo": 1.4106746945716342
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 0.446734658302006,
+     "sedute_10": 0.27259012564175844,
+     "minimo": 0.15901398757427465,
+     "massimo": 2.5516827809590747
+    },
+    {
+     "mercato": "Gas TTF",
+     "simbolo": "TTF=F",
+     "giorno_1": -1.9597688124191937,
+     "sedute_10": -6.498196330808037,
+     "minimo": -7.220214866420671,
+     "massimo": -1.9597688124191937
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": -3.187198600109453,
+     "sedute_10": 0.5336922866515215,
+     "minimo": -3.187198600109453,
+     "massimo": 0.5336922866515215
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": -1.7505557448180498,
+     "sedute_10": -1.0940960362521457,
+     "minimo": -3.9387373832492467,
+     "massimo": 0.4376363276862305
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -1.273056371573289,
+     "sedute_10": -0.2078430256311936,
+     "minimo": -4.260845455065143,
+     "massimo": 0.6495193659764809
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -1.5507159671776183,
+     "sedute_10": -1.4040275911642253,
+     "minimo": -2.891871401538282,
+     "massimo": 1.9279089384142134
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": 0.7816095488087926,
+     "sedute_10": 0.21732619887955273,
+     "minimo": 0.21732619887955273,
+     "massimo": 1.6780217400145903
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -0.8894497565706927,
+     "sedute_10": 0.6353264480551069,
+     "minimo": -2.3506981635286084,
+     "massimo": 0.6353264480551069
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": -1.7921147198436405,
+     "sedute_10": 1.3440860398827192,
+     "minimo": -4.2114668570825025,
+     "massimo": 1.3440860398827192
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.07500004768371582,
+     "sedute_10": -0.07500004768371582,
+     "minimo": -0.17499995231628418,
+     "massimo": -0.06400012969970703
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": -0.5954490684700997,
+     "sedute_10": -0.22183588794081333,
+     "minimo": -0.8523098002666374,
+     "massimo": -0.011677917165531237
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -3.332655558713704,
+     "sedute_10": -3.0094888189917235,
+     "minimo": -5.291858252286108,
+     "massimo": -2.2217703724758064
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": -0.047501910364355915,
+     "sedute_10": -1.0674715148178304,
+     "minimo": -1.7213589022978981,
+     "massimo": -0.047501910364355915
+    }
+   ]
+  },
+  "Dazi USA-Cina, rottura dei negoziati (2019)": {
+   "data": "2019-05-05",
+   "nota": "domenica: dal lunedi'",
+   "teatro": "Taiwan e Asia orientale",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": -1.1286297000214218,
+     "sedute_10": -2.1938765765719292,
+     "minimo": -5.187751312929912,
+     "massimo": -1.1286297000214218
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -0.4470988428756373,
+     "sedute_10": -2.9232990596784636,
+     "minimo": -4.5412806815820606,
+     "massimo": -0.4470988428756373
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 19.968917775266746,
+     "sedute_10": 24.009325408425664,
+     "minimo": 18.80341956342464,
+     "massimo": 59.67365516544323
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": 0.5504578659813131,
+     "sedute_10": 1.9195492443776496,
+     "minimo": -1.3690913783963365,
+     "massimo": 2.498241793339573
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 0.19543465411406835,
+     "sedute_10": -0.3674133326513451,
+     "minimo": -0.3674133326513451,
+     "massimo": 1.6338356169351087
+    },
+    {
+     "mercato": "Gas TTF",
+     "simbolo": "TTF=F",
+     "giorno_1": -1.5791249492797865,
+     "sedute_10": -11.740474338564798,
+     "minimo": -11.740474338564798,
+     "massimo": -0.7552328173452083
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": -0.33617018924690933,
+     "sedute_10": -2.6041702226255126,
+     "minimo": -4.389210085669215,
+     "massimo": -0.33617018924690933
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": -3.2766988886684723,
+     "sedute_10": 9.34466600912518,
+     "minimo": -7.766988886684734,
+     "massimo": 12.378646675924099
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -0.423334491738081,
+     "sedute_10": 3.0103451141803905,
+     "minimo": -2.398873921495759,
+     "massimo": 3.1514566114264175
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -1.945850661375581,
+     "sedute_10": -1.184428030990059,
+     "minimo": -5.541453044690048,
+     "massimo": -0.9729253306877905
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": 0.1096226728920291,
+     "sedute_10": 0.0,
+     "minimo": 0.0,
+     "massimo": 0.5629430983112194
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -0.895429139682169,
+     "sedute_10": -1.7619891079481143,
+     "minimo": -2.8596126352209428,
+     "massimo": -0.895429139682169
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": -1.050269409768756,
+     "sedute_10": 2.250562589135985,
+     "minimo": -5.02625988315637,
+     "massimo": 2.6256563539919897
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.03099989891052246,
+     "sedute_10": -0.1380000114440918,
+     "minimo": -0.15199995040893555,
+     "massimo": -0.03099989891052246
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": 0.04620644064727841,
+     "sedute_10": -0.7277316109955301,
+     "minimo": -1.305298899620455,
+     "massimo": 0.04620644064727841
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -2.0578919545259144,
+     "sedute_10": -8.887381720233456,
+     "minimo": -8.887381720233456,
+     "massimo": -2.0578919545259144
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": -1.7950099673393782,
+     "sedute_10": -6.418260732502413,
+     "minimo": -6.418260732502413,
+     "massimo": -0.9837527659795842
+    }
+   ]
+  },
+  "Attacco agli impianti sauditi di Abqaiq (2019)": {
+   "data": "2019-09-16",
+   "nota": "shock petrolifero di un giorno",
+   "teatro": "Medio Oriente e Golfo",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": -0.8918077268592617,
+     "sedute_10": -0.11915756079032835,
+     "minimo": -1.044476847280884,
+     "massimo": 0.5994119763148342
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -0.31355866640028207,
+     "sedute_10": -1.5162601173914991,
+     "minimo": -1.5162601173914991,
+     "massimo": -0.019945984293734398
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 6.768561285791774,
+     "sedute_10": 25.32750800732455,
+     "minimo": 1.5283845825703635,
+     "massimo": 25.32750800732455
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": 14.613077455963118,
+     "sedute_10": 2.8063742817195036,
+     "minimo": 2.8063742817195036,
+     "massimo": 14.613077455963118
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 0.8182943840697732,
+     "sedute_10": 0.55000006959538,
+     "minimo": 0.5030518396394568,
+     "massimo": 2.7634281640089853
+    },
+    {
+     "mercato": "Gas TTF",
+     "simbolo": "TTF=F",
+     "giorno_1": 4.248810322088437,
+     "sedute_10": -18.830730459417534,
+     "minimo": -18.830730459417534,
+     "massimo": 4.248810322088437
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": 1.0328856697349176,
+     "sedute_10": -1.0680348071022583,
+     "minimo": -1.0680348071022583,
+     "massimo": 1.5822845933303187
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": -1.9586437401551748,
+     "sedute_10": -0.7616942113211622,
+     "minimo": -4.8966249163459485,
+     "massimo": 0.5440717412174001
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -1.260325544697638,
+     "sedute_10": 3.085610889350643,
+     "minimo": -1.260325544697638,
+     "massimo": 3.085610889350643
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -0.8248482079992736,
+     "sedute_10": 0.9218795925362899,
+     "minimo": -1.4070883403161427,
+     "massimo": 1.1644802646337382
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": 0.22721208923117686,
+     "sedute_10": -1.2255352452552715,
+     "minimo": -1.2255352452552715,
+     "massimo": 0.22721208923117686
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -0.5722482362619297,
+     "sedute_10": 2.2031486150357216,
+     "minimo": -0.8583668970292613,
+     "massimo": 2.7753859365703626
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": -1.9841270241737763,
+     "sedute_10": 1.851853907587242,
+     "minimo": -1.9841270241737763,
+     "massimo": 2.3809564657252924
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.06200003623962402,
+     "sedute_10": -0.22800004482269287,
+     "minimo": -0.2680000066757202,
+     "massimo": -0.06200003623962402
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": 0.3556649214879748,
+     "sedute_10": -0.10326292278975968,
+     "minimo": -0.10326292278975968,
+     "massimo": 0.4130254311973225
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -0.7812543038389963,
+     "sedute_10": -3.7878840559658733,
+     "minimo": -3.7878840559658733,
+     "massimo": -0.7812543038389963
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": 0.651856416254426,
+     "sedute_10": 0.019670958350870293,
+     "minimo": 0.019670958350870293,
+     "massimo": 0.9433401539818531
+    }
+   ]
+  },
+  "Uccisione di Soleimani (2020)": {
+   "data": "2020-01-03",
+   "nota": "tensione USA-Iran",
+   "teatro": "Medio Oriente e Golfo",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": 0.6642749356133848,
+     "sedute_10": 0.684810658098578,
+     "minimo": 0.10804538544468834,
+     "massimo": 1.2647803631859356
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -0.7059870562045378,
+     "sedute_10": 1.8097812720087036,
+     "minimo": -0.7059870562045378,
+     "massimo": 1.8097812720087036
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 12.429832859211132,
+     "sedute_10": -1.2028914915198308,
+     "minimo": -1.2028914915198308,
+     "massimo": 12.429832859211132
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": 3.5471675081073073,
+     "sedute_10": -2.460373212706368,
+     "minimo": -3.396226415094339,
+     "massimo": 4.015099867334904
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 1.6202001424647339,
+     "sedute_10": 1.6070842899311266,
+     "minimo": 1.174157062254011,
+     "massimo": 3.102659811618569
+    },
+    {
+     "mercato": "Gas TTF",
+     "simbolo": "TTF=F",
+     "giorno_1": 7.536230739431304,
+     "sedute_10": -7.950311000505073,
+     "minimo": -7.950311000505073,
+     "massimo": 7.536230739431304
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": 1.1434629464695645,
+     "sedute_10": 2.700318409274294,
+     "minimo": 0.523354039868007,
+     "massimo": 2.700318409274294
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": 1.8547197262379855,
+     "sedute_10": -6.95517502098415,
+     "minimo": -7.805249675113224,
+     "massimo": 1.8547197262379855
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -1.2410635083554888,
+     "sedute_10": 0.5641218632686185,
+     "minimo": -1.2410635083554888,
+     "massimo": 1.0530343643546436
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": 0.5059825825199482,
+     "sedute_10": -0.5059755637575214,
+     "minimo": -0.8279612895600308,
+     "massimo": 0.5059825825199482
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": -0.4401494957191443,
+     "sedute_10": -0.5955138748018451,
+     "minimo": -0.9777735659790232,
+     "massimo": -0.2034695424091959
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -0.5132323726623311,
+     "sedute_10": -1.161535115771728,
+     "minimo": -1.674767488434059,
+     "massimo": 0.1620782618829919
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": -0.3438430392639691,
+     "sedute_10": 0.2865329512893977,
+     "minimo": -1.1461318051575908,
+     "massimo": 0.2865329512893977
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.09399998188018799,
+     "sedute_10": -0.07299995422363281,
+     "minimo": -0.09399998188018799,
+     "massimo": -0.008000016212463379
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": -0.1019095689940519,
+     "sedute_10": 0.13588806465814063,
+     "minimo": -0.2944111810935457,
+     "massimo": 0.13588806465814063
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -1.8567027015856774,
+     "sedute_10": 0.4150337406565674,
+     "minimo": -2.1625117740659228,
+     "massimo": 1.135868221121128
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": 0.08222168347524761,
+     "sedute_10": -0.27726817407496274,
+     "minimo": -2.3418975809005538,
+     "massimo": 0.6555863774779125
+    }
+   ]
+  },
+  "Caduta di Kabul (2021)": {
+   "data": "2021-08-15",
+   "nota": "domenica: reazione dal lunedi'",
+   "teatro": "India-Pakistan",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": -0.6444961261429571,
+     "sedute_10": -0.9154363916066943,
+     "minimo": -2.48221456668144,
+     "massimo": -0.6444961261429571
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": 0.2620850702215849,
+     "sedute_10": 0.9259202593442151,
+     "minimo": -1.5158903417356706,
+     "massimo": 0.9259202593442151
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 4.336576299285588,
+     "sedute_10": 6.084139753966844,
+     "minimo": 4.336576299285588,
+     "massimo": 40.258901901725366
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": -1.5299536162186267,
+     "sedute_10": 2.9890929590811854,
+     "minimo": -7.663969844705765,
+     "massimo": 2.9890929590811854
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 0.6523505778191829,
+     "sedute_10": 2.3225761985263382,
+     "minimo": 0.2755609351374311,
+     "massimo": 2.3225761985263382
+    },
+    {
+     "mercato": "Gas TTF",
+     "simbolo": "TTF=F",
+     "giorno_1": 7.528907265447993,
+     "sedute_10": 7.121093307252391,
+     "minimo": -9.485072265385597,
+     "massimo": 7.528907265447993
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": -0.3992574623019718,
+     "sedute_10": -0.9470755936954456,
+     "minimo": -4.196846871257687,
+     "massimo": -0.3992574623019718
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": 0.0,
+     "sedute_10": -0.40540823542868365,
+     "minimo": -2.1621665160441172,
+     "massimo": 2.8378383167648513
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": 0.17839324013564362,
+     "sedute_10": -0.11893084311508373,
+     "minimo": -0.27750126788590457,
+     "massimo": 2.1010853490460946
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -0.16106694960614787,
+     "sedute_10": -1.150483227181287,
+     "minimo": -2.0478587399842207,
+     "massimo": -0.16106694960614787
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": 0.4977404980553768,
+     "sedute_10": 0.17164901488966322,
+     "minimo": -0.5083955555510444,
+     "massimo": 0.4977404980553768
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -0.5755417638545368,
+     "sedute_10": -1.2949662242861981,
+     "minimo": -1.7841695881576025,
+     "massimo": -0.5467586380114686
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": 0.12891538182380202,
+     "sedute_10": 0.6445375696677136,
+     "minimo": 0.12891538182380202,
+     "massimo": 1.7402593059930638
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.040000081062316895,
+     "sedute_10": 0.014999985694885254,
+     "minimo": -0.05500006675720215,
+     "massimo": 0.04499995708465576
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": 0.03429999955510965,
+     "sedute_10": 0.5716899213743076,
+     "minimo": -0.4344811998579501,
+     "massimo": 0.5716899213743076
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -0.90856606391303,
+     "sedute_10": -0.270634817102855,
+     "minimo": -4.310843924163555,
+     "massimo": -0.270634817102855
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": -0.7262928357508636,
+     "sedute_10": 1.3415312990233241,
+     "minimo": -3.769666836882568,
+     "massimo": 1.3415312990233241
+    }
+   ]
+  },
+  "Invasione dell'Ucraina (2022)": {
+   "data": "2022-02-24",
+   "nota": "guerra su larga scala in Europa",
+   "teatro": "Russia-Ucraina",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": -3.627108107010424,
+     "sedute_10": -5.219443681007663,
+     "minimo": -11.781313365636692,
+     "massimo": -0.0684543191689202
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": 1.4956856067329216,
+     "sedute_10": 1.239613840078091,
+     "minimo": -1.2968833200213026,
+     "massimo": 3.811147534315462
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": -2.256611065794678,
+     "sedute_10": 4.6099299937885085,
+     "minimo": -11.057383154607026,
+     "massimo": 17.50483631542552
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": 2.31309952279255,
+     "sedute_10": 14.766629071177118,
+     "minimo": 1.1255720864362218,
+     "massimo": 32.15614229309796
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 0.8322876994800721,
+     "sedute_10": 4.072441675228444,
+     "minimo": -1.193469877342468,
+     "massimo": 6.956659480509808
+    },
+    {
+     "mercato": "Gas TTF",
+     "simbolo": "TTF=F",
+     "giorno_1": 51.101906846560084,
+     "sedute_10": 75.36084296094772,
+     "minimo": 6.222225312053675,
+     "massimo": 155.59506248368717
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": 2.7534693524775777,
+     "sedute_10": 5.7331083453525,
+     "minimo": 2.7534693524775777,
+     "massimo": 10.040313722736304
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": 5.522906001334471,
+     "sedute_10": 3.4077550417543456,
+     "minimo": 3.4077550417543456,
+     "massimo": 21.386599834009125
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -3.0616290052652873,
+     "sedute_10": -4.393639384396741,
+     "minimo": -16.838968629628482,
+     "massimo": 0.27832880645812796
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -3.7037045906156973,
+     "sedute_10": -15.191466828098843,
+     "minimo": -21.53170269595882,
+     "massimo": -3.7037045906156973
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": -0.20689076079442037,
+     "sedute_10": -3.8034775577925117,
+     "minimo": -4.094052695588157,
+     "massimo": -0.20689076079442037
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -3.880021578127868,
+     "sedute_10": -6.659333994169625,
+     "minimo": -12.68574736101995,
+     "massimo": -1.5410054236093207
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": -4.730928273948587,
+     "sedute_10": -10.28977440995591,
+     "minimo": -18.214075659407957,
+     "massimo": -1.0053294770377308
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.008000016212463379,
+     "sedute_10": -0.029000043869018555,
+     "minimo": -0.26999998092651367,
+     "massimo": 0.008999943733215332
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": 0.7147138898598193,
+     "sedute_10": -0.41187638366527723,
+     "minimo": -1.2356199088465303,
+     "massimo": 1.356747517604906
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -2.0644607479152977,
+     "sedute_10": -6.656835403732697,
+     "minimo": -9.521803963620634,
+     "massimo": -0.2527970160019599
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": -2.5542012177141693,
+     "sedute_10": -3.447831983743044,
+     "minimo": -6.814902730629802,
+     "massimo": -0.6719754613915607
+    }
+   ]
+  },
+  "Esercitazioni attorno a Taiwan (agosto 2022)": {
+   "data": "2022-08-02",
+   "nota": "analogo lieve: un blocco vero non ha precedenti",
+   "teatro": "Taiwan e Asia orientale",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": -0.6329444789957117,
+     "sedute_10": 2.198430931861184,
+     "minimo": -0.6329444789957117,
+     "massimo": 2.198430931861184
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -0.6662395550704803,
+     "sedute_10": 4.334214507868084,
+     "minimo": -0.6662395550704803,
+     "massimo": 4.334214507868084
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 4.772329883125637,
+     "sedute_10": -12.653237173122289,
+     "minimo": -14.492116654243292,
+     "massimo": 4.772329883125637
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": 0.5098491876978972,
+     "sedute_10": -4.928521808795761,
+     "minimo": -5.908223637745391,
+     "massimo": 0.5098491876978972
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 0.11187559739480601,
+     "sedute_10": 0.5817544721218537,
+     "minimo": -0.6320930282738502,
+     "massimo": 1.555073535125473
+    },
+    {
+     "mercato": "Gas TTF",
+     "simbolo": "TTF=F",
+     "giorno_1": 2.181334843451399,
+     "sedute_10": 9.619806195435654,
+     "minimo": -4.287976900786639,
+     "massimo": 9.619806195435654
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": 0.07649091629333693,
+     "sedute_10": 3.786573929181891,
+     "minimo": -0.7840920779922822,
+     "massimo": 3.786573929181891
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": 2.373894490035622,
+     "sedute_10": 11.275968170481887,
+     "minimo": 1.2858567641499175,
+     "massimo": 13.254205718027645
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": 0.09066044547085816,
+     "sedute_10": 8.204891361713385,
+     "minimo": 0.09066044547085816,
+     "massimo": 8.204891361713385
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": 0.0280457815014179,
+     "sedute_10": 6.8162698489979245,
+     "minimo": 0.0280457815014179,
+     "massimo": 6.8162698489979245
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": 0.5202551026187496,
+     "sedute_10": 0.4717924715696542,
+     "minimo": -0.5148833411048659,
+     "massimo": 1.062627849383757
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -1.9146781527024426,
+     "sedute_10": 3.224719750457039,
+     "minimo": -1.9146781527024426,
+     "massimo": 4.03089968807131
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": 0.2166087016301832,
+     "sedute_10": 9.061374044590487,
+     "minimo": 0.2166087016301832,
+     "massimo": 9.061374044590487
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": 0.13499999046325684,
+     "sedute_10": 0.18499994277954102,
+     "minimo": 0.07000017166137695,
+     "massimo": 0.2820000648498535
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": -0.4620723827877926,
+     "sedute_10": 1.142342892843784,
+     "minimo": -0.4877485110391655,
+     "massimo": 1.322036620308631
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -0.47955232668136505,
+     "sedute_10": 3.129736779141834,
+     "minimo": -0.47955232668136505,
+     "massimo": 3.609289105823188
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": -1.5649766762827921,
+     "sedute_10": 2.9079440783545074,
+     "minimo": -1.8655453847929326,
+     "massimo": 2.9079440783545074
+    }
+   ]
+  },
+  "Esercitazioni 'Joint Sword' attorno a Taiwan (2023)": {
+   "data": "2023-04-08",
+   "nota": "sabato: dal lunedi'",
+   "teatro": "Taiwan e Asia orientale",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": 0.5531991940858516,
+     "sedute_10": 2.14295571800438,
+     "minimo": 0.5531991940858516,
+     "massimo": 2.300517326904883
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": 0.09963029974375814,
+     "sedute_10": 0.6942718881856935,
+     "minimo": -0.31839231714313465,
+     "massimo": 1.214369172843699
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 3.097824492616752,
+     "sedute_10": -8.858691274781672,
+     "minimo": -10.543481381944597,
+     "massimo": 3.804352051369042
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": -1.1043261408306249,
+     "sedute_10": -4.064848417326439,
+     "minimo": -4.722749227850986,
+     "massimo": 2.59633342711727
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": -1.115277107858914,
+     "sedute_10": -1.7716158695982531,
+     "minimo": -1.7716158695982531,
+     "massimo": 1.4261756842615103
+    },
+    {
+     "mercato": "Gas TTF",
+     "simbolo": "TTF=F",
+     "giorno_1": 0.0,
+     "sedute_10": -6.866083559782609,
+     "minimo": -6.866083559782609,
+     "massimo": 1.3147857223731796
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": 0.9788489335850636,
+     "sedute_10": 1.005073727477379,
+     "minimo": 0.45446307585026435,
+     "massimo": 2.6131776888815184
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": 0.33534668844106275,
+     "sedute_10": 3.3534540919984313,
+     "minimo": 0.33534668844106275,
+     "massimo": 14.553991270969636
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -0.7277119421820522,
+     "sedute_10": 2.5166824189687853,
+     "minimo": -1.5463844071270882,
+     "massimo": 2.5166824189687853
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": 0.2971755207697324,
+     "sedute_10": -4.712377821993319,
+     "minimo": -9.44597899657349,
+     "massimo": 0.31839887335658457
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": -0.06001876104815285,
+     "sedute_10": 0.4651726893022623,
+     "minimo": -0.46520543871716447,
+     "massimo": 1.2314871651222248
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": 1.4555281340618453,
+     "sedute_10": 3.1536442904673168,
+     "minimo": 1.2399000487582024,
+     "massimo": 3.1536442904673168
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": -0.21882338544609858,
+     "sedute_10": 4.184898122960301,
+     "minimo": -1.7505453472755894,
+     "massimo": 4.184898122960301
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": 0.1269998550415039,
+     "sedute_10": 0.2819998264312744,
+     "minimo": 0.1269998550415039,
+     "massimo": 0.31399989128112793
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": -0.0935324669287585,
+     "sedute_10": 0.200429627497134,
+     "minimo": -0.10688696629406191,
+     "massimo": 0.774989122709302
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": 0.10155094223702754,
+     "sedute_10": -0.9647145823899028,
+     "minimo": -0.9647145823899028,
+     "massimo": 1.3709086669071002
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": 0.2504967756448817,
+     "sedute_10": -1.4745036190130345,
+     "minimo": -1.4745036190130345,
+     "massimo": 0.8022593672055045
+    }
+   ]
+  },
+  "Ammutinamento della Wagner (2023)": {
+   "data": "2023-06-24",
+   "nota": "sabato: reazione dal lunedi'",
+   "teatro": "Russia-Ucraina",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": 0.20975606912325695,
+     "sedute_10": -0.8195918341219244,
+     "minimo": -1.1358719799841266,
+     "massimo": 2.9843544834130986
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -0.44868382932564677,
+     "sedute_10": 1.4074301152786184,
+     "minimo": -0.44868382932564677,
+     "massimo": 2.46668867583415
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 6.026789024599055,
+     "sedute_10": 12.127977420624525,
+     "minimo": -0.07439937142642572,
+     "massimo": 14.880952845557772
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": 0.44685421512951073,
+     "sedute_10": 5.199734660293576,
+     "minimo": -2.153007949550334,
+     "massimo": 6.255928019011403
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 0.21766549001493996,
+     "sedute_10": 0.07255516333830592,
+     "minimo": -0.7359012930938214,
+     "massimo": 0.21766549001493996
+    },
+    {
+     "mercato": "Gas TTF",
+     "simbolo": "TTF=F",
+     "giorno_1": -1.6365693189532626,
+     "sedute_10": -7.013876053729884,
+     "minimo": -7.013876053729884,
+     "massimo": 14.138495326241873
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": -0.15837455824695423,
+     "sedute_10": 2.727681552747341,
+     "minimo": -0.15837455824695423,
+     "massimo": 2.877255286737701
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": -4.390244583229719,
+     "sedute_10": 5.156792693007395,
+     "minimo": -6.8989595712546254,
+     "massimo": 6.898952925440738
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": 0.15124016659679995,
+     "sedute_10": -0.8167005920096226,
+     "minimo": -1.1494308047160229,
+     "massimo": 3.9322443315168876
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -0.5197729768052661,
+     "sedute_10": 0.3841766529837587,
+     "minimo": -1.9209005064883433,
+     "massimo": 2.2146882310425386
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": -0.4766237771259507,
+     "sedute_10": -0.6229417072455723,
+     "minimo": -0.9336674282973023,
+     "massimo": -0.015337765331102649
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": 0.10953153073918198,
+     "sedute_10": 1.0131405455831688,
+     "minimo": 0.10953153073918198,
+     "massimo": 5.421685425569067
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": 0.05254379565058365,
+     "sedute_10": -1.602734105541903,
+     "minimo": -1.891753045603728,
+     "massimo": 2.338411390898343
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.019999980926513672,
+     "sedute_10": 0.2669999599456787,
+     "minimo": -0.029000043869018555,
+     "massimo": 0.31100010871887207
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": 0.05391685430786719,
+     "sedute_10": 0.04043506983379963,
+     "minimo": -0.5526400439643919,
+     "massimo": 1.1861399440079134
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": 0.3318893903301312,
+     "sedute_10": 0.6382435835756706,
+     "minimo": -0.5616477311461199,
+     "massimo": 2.118973372106847
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": -0.8322103485512433,
+     "sedute_10": -3.128571832442084,
+     "minimo": -3.128571832442084,
+     "massimo": -0.3582689507017123
+    }
+   ]
+  },
+  "Attacco del 7 ottobre in Israele (2023)": {
+   "data": "2023-10-09",
+   "nota": "prima seduta dopo l'attacco",
+   "teatro": "Medio Oriente e Golfo",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": -0.7687510758096927,
+     "sedute_10": -2.8894260262944726,
+     "minimo": -2.8894260262944726,
+     "massimo": 1.4670244667842391
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": 0.630385429964031,
+     "sedute_10": -1.9575221944992505,
+     "minimo": -1.9575221944992505,
+     "massimo": 1.5887245053382903
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 1.432664693808805,
+     "sedute_10": 24.41259676378149,
+     "minimo": -7.793699432036416,
+     "massimo": 24.41259676378149
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": 4.2208555421353156,
+     "sedute_10": 8.961931505032883,
+     "minimo": 1.4660650708501644,
+     "massimo": 9.222032695084902
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 1.0351234642142604,
+     "sedute_10": 8.085848536221318,
+     "minimo": 1.0351234642142604,
+     "massimo": 8.085848536221318
+    },
+    {
+     "mercato": "Gas TTF",
+     "simbolo": "TTF=F",
+     "giorno_1": 14.966912382095954,
+     "sedute_10": 33.69255540820235,
+     "minimo": 14.966912382095954,
+     "massimo": 41.199549751761786
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": 4.448078466735783,
+     "sedute_10": 2.6803736299715775,
+     "minimo": 2.6803736299715775,
+     "massimo": 5.83149534116949
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": 5.418717823279917,
+     "sedute_10": 15.325665938178524,
+     "minimo": 5.418717823279917,
+     "massimo": 16.201417680943898
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -0.5858887368924814,
+     "sedute_10": -1.624502291215879,
+     "minimo": -1.624502291215879,
+     "massimo": 1.5446039395389466
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": 0.6381686076776472,
+     "sedute_10": 1.9995798233748863,
+     "minimo": 0.6381686076776472,
+     "massimo": 4.807492484413167
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": 0.19761152623509748,
+     "sedute_10": 0.37794066251346514,
+     "minimo": -0.2377826275472006,
+     "massimo": 0.7362592001316504
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -0.9600016276041679,
+     "sedute_10": -3.2266642252604116,
+     "minimo": -3.2266642252604116,
+     "massimo": 2.5333353678385517
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": -0.9578543921305527,
+     "sedute_10": -1.8678204493640216,
+     "minimo": -1.8678204493640216,
+     "massimo": 0.9578543921305638
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": 0.013000011444091797,
+     "sedute_10": 0.1399998664855957,
+     "minimo": -0.18900012969970703,
+     "massimo": 0.20399999618530273
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": 0.7428819609170079,
+     "sedute_10": -1.0455387408235262,
+     "minimo": -1.2518965903776214,
+     "massimo": 0.7428819609170079
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -0.4758136306195482,
+     "sedute_10": -2.749143180515534,
+     "minimo": -2.749143180515534,
+     "massimo": 1.5860387128729947
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": 0.9167902893788105,
+     "sedute_10": -1.2760488463009922,
+     "minimo": -1.6295439917943244,
+     "massimo": 1.8482403329561192
+    }
+   ]
+  },
+  "Mar Rosso, stop delle grandi compagnie (dicembre 2023)": {
+   "data": "2023-12-15",
+   "nota": "deviazioni dal Mar Rosso al Capo",
+   "teatro": "Mar Rosso e Corno d'Africa",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": 0.22646887975732444,
+     "sedute_10": -2.005443084270997,
+     "minimo": -2.005443084270997,
+     "massimo": 0.22646887975732444
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -0.00762494933082003,
+     "sedute_10": 1.065361645035745,
+     "minimo": -0.44918917923473245,
+     "massimo": 1.3518300602608946
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": -1.6025626330215204,
+     "sedute_10": -0.24038248454787414,
+     "minimo": -1.6025626330215204,
+     "massimo": 9.535261039315523
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": -0.07831556992005106,
+     "sedute_10": 0.5612848214984645,
+     "minimo": -0.07831556992005106,
+     "massimo": 5.821693054353028
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": -0.4499033269278585,
+     "sedute_10": 1.3154689272288689,
+     "minimo": -0.4499033269278585,
+     "massimo": 2.35708702952353
+    },
+    {
+     "mercato": "Gas TTF",
+     "simbolo": "TTF=F",
+     "giorno_1": -4.766138797191422,
+     "sedute_10": -7.173601461866486,
+     "minimo": -7.173601461866486,
+     "massimo": 1.9282666124326608
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": 0.04804960053383933,
+     "sedute_10": 1.401678894474201,
+     "minimo": -0.6728135690165282,
+     "massimo": 1.4657511393676659
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": 6.521736492210017,
+     "sedute_10": 6.309642567327578,
+     "minimo": 5.885464830757714,
+     "massimo": 13.838804976339159
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -0.13276685923966358,
+     "sedute_10": 0.3186356001075863,
+     "minimo": -0.39830057771897964,
+     "massimo": 1.4338804590991128
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": 0.14659621952715085,
+     "sedute_10": -0.39790288316017275,
+     "minimo": -1.3821986333237946,
+     "massimo": 1.0052346434268555
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": 0.9872373342467489,
+     "sedute_10": 2.043999812526298,
+     "minimo": 0.08390323729394744,
+     "massimo": 2.043999812526298
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": 0.3152060227126219,
+     "sedute_10": 1.70738516177944,
+     "minimo": 0.262670015557398,
+     "massimo": 1.70738516177944
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": -0.6950880346559773,
+     "sedute_10": 0.37071503264340944,
+     "minimo": -0.6950880346559773,
+     "massimo": 0.6024110441954056
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.002000093460083008,
+     "sedute_10": -0.06400012969970703,
+     "minimo": -0.14100003242492676,
+     "massimo": 0.023999929428100586
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": -0.22049049586216896,
+     "sedute_10": 0.3761360846520345,
+     "minimo": -0.22049049586216896,
+     "massimo": 1.0894993306220346
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -0.5967222058244404,
+     "sedute_10": -0.024868562722268894,
+     "minimo": -3.4311313431907187,
+     "massimo": 0.19890107888969055
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": 0.11759835156519571,
+     "sedute_10": 1.4573056800369022,
+     "minimo": -0.6195460431457245,
+     "massimo": 1.4573056800369022
+    }
+   ]
+  },
+  "Raid USA-UK sugli Houthi (2024)": {
+   "data": "2024-01-12",
+   "nota": "inizio dei bombardamenti",
+   "teatro": "Mar Rosso e Corno d'Africa",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": 0.8495690546351353,
+     "sedute_10": 3.1510842909194814,
+     "minimo": -0.8824231909533187,
+     "massimo": 3.1510842909194814
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": 0.07509755941104146,
+     "sedute_10": 2.3164103693467997,
+     "minimo": -0.8583307830943077,
+     "massimo": 2.3831421913860007
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 2.0900340647264315,
+     "sedute_10": 6.59164530673777,
+     "minimo": 0.8842493091802295,
+     "massimo": 18.8906789448406
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": 1.1368004286101296,
+     "sedute_10": 7.931790594467891,
+     "minimo": 0.6071483904846353,
+     "massimo": 7.931790594467891
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 1.604603172933472,
+     "sedute_10": -0.09409183784138131,
+     "minimo": -0.6289595621525423,
+     "massimo": 1.604603172933472
+    },
+    {
+     "mercato": "Gas TTF",
+     "simbolo": "TTF=F",
+     "giorno_1": 3.809584994921389,
+     "sedute_10": -8.884703288974183,
+     "minimo": -11.649414992885742,
+     "massimo": 3.809584994921389
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": 0.7162190387961953,
+     "sedute_10": 0.46924825594667485,
+     "minimo": -1.7864540284718289,
+     "massimo": 1.0702161470127258
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": 3.4096195583325217,
+     "sedute_10": 6.212050131643587,
+     "minimo": -1.1676786631561686,
+     "massimo": 6.212050131643587
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": 1.923594026675124,
+     "sedute_10": 5.797492095841017,
+     "minimo": 1.923594026675124,
+     "massimo": 6.438687386985897
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": 0.8455348179420286,
+     "sedute_10": 1.917913916863201,
+     "minimo": -0.02062721361981712,
+     "massimo": 2.454111333300757
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": 0.059294316174374195,
+     "sedute_10": -0.8509532709955581,
+     "minimo": -1.0684164518211636,
+     "massimo": 0.059294316174374195
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -0.1014125309907854,
+     "sedute_10": 3.1947316939742176,
+     "minimo": -0.1014125309907854,
+     "massimo": 3.803245568533553
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": 1.455212503797343,
+     "sedute_10": 1.500683557686333,
+     "minimo": 1.455212503797343,
+     "massimo": 3.956349453618757
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.026999950408935547,
+     "sedute_10": 0.182999849319458,
+     "minimo": -0.026999950408935547,
+     "massimo": 0.20099997520446777
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": 0.10305874623752764,
+     "sedute_10": 0.012876200054479092,
+     "minimo": -0.9533695786897556,
+     "massimo": 0.10305874623752764
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": 0.35842136386654566,
+     "sedute_10": -0.43523291773057693,
+     "minimo": -3.5330287240052938,
+     "massimo": 0.35842136386654566
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": -0.18517891834584077,
+     "sedute_10": 2.606386318289111,
+     "minimo": -2.1859461279071457,
+     "massimo": 2.606386318289111
+    }
+   ]
+  },
+  "Primo attacco diretto dell'Iran a Israele (aprile 2024)": {
+   "data": "2024-04-13",
+   "nota": "sabato: dal lunedi'",
+   "teatro": "Medio Oriente e Golfo",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": 0.5947559386905166,
+     "sedute_10": 1.0462205824676385,
+     "minimo": -0.8250212360044418,
+     "massimo": 1.0728567402388256
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -1.202135494776202,
+     "sedute_10": -0.4577067733664286,
+     "minimo": -3.0483637073390857,
+     "massimo": -0.4577067733664286
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 11.091855202373434,
+     "sedute_10": -13.17157598679951,
+     "minimo": -13.17157598679951,
+     "massimo": 11.091855202373434
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": -0.3869524443669947,
+     "sedute_10": -1.0503006968433648,
+     "minimo": -3.8142587779371184,
+     "massimo": -0.3869524443669947
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 0.37487477265747415,
+     "sedute_10": -1.1330670729061243,
+     "minimo": -1.5037358933493894,
+     "massimo": 1.6722105024580713
+    },
+    {
+     "mercato": "Gas TTF",
+     "simbolo": "TTF=F",
+     "giorno_1": 1.337365916315858,
+     "sedute_10": -6.0067703055636805,
+     "minimo": -7.532866418133743,
+     "massimo": 7.832225564640538
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": -0.524589564622735,
+     "sedute_10": 1.4171606179881113,
+     "minimo": -0.524589564622735,
+     "massimo": 1.4171606179881113
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": 0.33222559783854244,
+     "sedute_10": -1.162793552876451,
+     "minimo": -5.647843084138393,
+     "massimo": 1.1212643630362562
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": 0.8662189727251635,
+     "sedute_10": -0.5052950126744116,
+     "minimo": -1.5640038268866174,
+     "massimo": 4.66794841471978
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": 1.3207561564895443,
+     "sedute_10": -6.132075471698117,
+     "minimo": -7.6981166623673385,
+     "massimo": 1.3207561564895443
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": -0.7199109613056143,
+     "sedute_10": 0.025760321214973736,
+     "minimo": -0.982481759125442,
+     "massimo": 0.025760321214973736
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -0.4393689827069003,
+     "sedute_10": 0.17574256492296492,
+     "minimo": -1.757467550561287,
+     "massimo": 1.4499117767463598
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": 1.1274894951908365,
+     "sedute_10": -0.08673556016363104,
+     "minimo": -1.257592835436283,
+     "massimo": 1.9947921608734154
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": 0.1289997100830078,
+     "sedute_10": 0.1700000762939453,
+     "minimo": 0.08599996566772461,
+     "massimo": 0.2069997787475586
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": -0.5761456404110743,
+     "sedute_10": 0.32735366113521014,
+     "minimo": -0.9034993015462844,
+     "massimo": 0.44519618392424576
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -0.6414960013914728,
+     "sedute_10": 1.5790757683796341,
+     "minimo": -2.023192004740648,
+     "massimo": 1.5790757683796341
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": -1.3830675802599668,
+     "sedute_10": -2.9708892916763485,
+     "minimo": -6.391363612217393,
+     "massimo": -1.3830675802599668
+    }
+   ]
+  },
+  "Missili iraniani su Israele (ottobre 2024)": {
+   "data": "2024-10-01",
+   "nota": "circa 180 missili balistici",
+   "teatro": "Medio Oriente e Golfo",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": -0.9259224901820406,
+     "sedute_10": 0.8111183739120342,
+     "minimo": -1.5822598785539044,
+     "massimo": 0.8111183739120342
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -0.9324107094664358,
+     "sedute_10": 1.68972590824652,
+     "minimo": -1.1547118478160368,
+     "massimo": 1.68972590824652
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 15.12253888745365,
+     "sedute_10": 17.752548128917155,
+     "minimo": 12.970712108004513,
+     "massimo": 35.3257621585213
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": 2.4940796979962876,
+     "sedute_10": 7.928107437017617,
+     "minimo": 2.4940796979962876,
+     "massimo": 12.762998593499741
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 1.1619217725451048,
+     "sedute_10": 0.2331426464683206,
+     "minimo": -1.2559187625115875,
+     "massimo": 1.1619217725451048
+    },
+    {
+     "mercato": "Gas TTF",
+     "simbolo": "TTF=F",
+     "giorno_1": 0.586518028558447,
+     "sedute_10": 3.880236244705748,
+     "minimo": -1.8005305247114078,
+     "massimo": 4.958510622707046
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": 1.142741945907022,
+     "sedute_10": 2.746589620184481,
+     "minimo": 0.48783461100452286,
+     "massimo": 2.746589620184481
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": 1.8818393785432486,
+     "sedute_10": 1.5317303090881307,
+     "minimo": 1.5317303090881307,
+     "massimo": 12.385119809455446
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -1.5577547804185188,
+     "sedute_10": 2.164679844481965,
+     "minimo": -5.522959430944397,
+     "massimo": 2.164679844481965
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -1.1568110620601257,
+     "sedute_10": 1.2425060973050517,
+     "minimo": -5.484142299783301,
+     "massimo": 1.2425060973050517
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": -0.29734512140978664,
+     "sedute_10": -2.188353795976916,
+     "minimo": -2.188353795976916,
+     "massimo": -0.29734512140978664
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -0.2312191581000156,
+     "sedute_10": 2.7360272200324776,
+     "minimo": -3.0443194308324872,
+     "massimo": 2.7360272200324776
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": -1.0933240863048033,
+     "sedute_10": 1.9523623119239497,
+     "minimo": -4.685669548617499,
+     "massimo": 1.9523623119239497
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.05900001525878906,
+     "sedute_10": 0.29600000381469727,
+     "minimo": -0.05900001525878906,
+     "massimo": 0.29600000381469727
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": -0.5354922650483873,
+     "sedute_10": -0.859280716292754,
+     "minimo": -1.29514430386386,
+     "massimo": -0.5230458061989407
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": 0.7195769994885914,
+     "sedute_10": 0.6759650119232186,
+     "minimo": 0.1744396321254449,
+     "massimo": 3.270824204178968
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": 0.7462542284165874,
+     "sedute_10": 3.7314644813007503,
+     "minimo": 0.35173676619417726,
+     "massimo": 4.803249223743045
+    }
+   ]
+  },
+  "Dazi del 'Liberation Day' (2025)": {
+   "data": "2025-04-03",
+   "nota": "annunciati il 2 aprile a mercati USA chiusi",
+   "teatro": "Resto del mondo",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": -3.5948755764101947,
+     "sedute_10": -6.362242911155724,
+     "minimo": -12.854759820262206,
+     "massimo": -3.5948755764101947
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -4.8395633359901495,
+     "sedute_10": -6.970059876114876,
+     "minimo": -12.135493032764266,
+     "massimo": -3.774844592547344
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 39.562994599392496,
+     "sedute_10": 51.74337072215447,
+     "minimo": 39.562994599392496,
+     "massimo": 143.28220025209632
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": -6.417608745088232,
+     "sedute_10": -12.141426076915296,
+     "minimo": -16.18411974291942,
+     "massimo": -6.417608745088232
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": -1.4054703015054293,
+     "sedute_10": 5.691363588871878,
+     "minimo": -6.08299717282037,
+     "massimo": 5.691363588871878
+    },
+    {
+     "mercato": "Gas TTF",
+     "simbolo": "TTF=F",
+     "giorno_1": -4.9923693112818075,
+     "sedute_10": -14.422121860268355,
+     "minimo": -19.31512766010949,
+     "massimo": -4.9923693112818075
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": -4.522552986225459,
+     "sedute_10": -3.3079251036774227,
+     "minimo": -12.57914763477067,
+     "massimo": -2.52616603041963
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": -4.080265314111942,
+     "sedute_10": -1.2040090555045513,
+     "minimo": -14.180601422116613,
+     "massimo": 3.6789310886412574
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": 0.06785940996589801,
+     "sedute_10": 0.7125807597395895,
+     "minimo": -11.80862465865774,
+     "massimo": 0.7125807597395895
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -1.3486862182617188,
+     "sedute_10": -7.796056647049754,
+     "minimo": -14.605261150159333,
+     "massimo": -1.3486862182617188
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": 1.0439658179454803,
+     "sedute_10": 4.60063794046397,
+     "minimo": 1.0439658179454803,
+     "massimo": 5.068123062198149
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -1.3061862527202317,
+     "sedute_10": -6.53097761472482,
+     "minimo": -12.15066316870187,
+     "massimo": -1.3061862527202317
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": 0.2507995966125165,
+     "sedute_10": -0.7524206583989668,
+     "minimo": -12.002866093659325,
+     "massimo": 0.2507995966125165
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.14100027084350586,
+     "sedute_10": 0.08299970626831055,
+     "minimo": -0.2110002040863037,
+     "massimo": 0.2969999313354492
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": -1.2428608072335035,
+     "sedute_10": -1.9403916409700739,
+     "minimo": -3.9315136767422043,
+     "massimo": -1.2428608072335035
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -2.118451646584907,
+     "sedute_10": -5.239186723950262,
+     "minimo": -12.255127291837887,
+     "massimo": -2.118451646584907
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": -9.69973559080869,
+     "sedute_10": -8.93591738379701,
+     "minimo": -18.341724371965128,
+     "massimo": -6.763714215050054
+    }
+   ]
+  },
+  "India-Pakistan, operazione Sindoor (2025)": {
+   "data": "2025-05-07",
+   "nota": "raid indiani in Pakistan",
+   "teatro": "India-Pakistan",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": -0.63058229018641,
+     "sedute_10": 3.633977098172969,
+     "minimo": -0.63058229018641,
+     "massimo": 3.633977098172969
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": 0.43463562331358396,
+     "sedute_10": 5.948905821429884,
+     "minimo": 0.43463562331358396,
+     "massimo": 6.361613285503598
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": -4.886918338594592,
+     "sedute_10": -26.938610721471555,
+     "minimo": -30.371568611666678,
+     "massimo": -4.886918338594592
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": -1.6572849053998029,
+     "sedute_10": 5.197096779143462,
+     "minimo": -1.6572849053998029,
+     "massimo": 7.208359802973807
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": -0.9027739290512815,
+     "sedute_10": -4.037628526363701,
+     "minimo": -6.883256231602342,
+     "massimo": -0.9027739290512815
+    },
+    {
+     "mercato": "Gas TTF",
+     "simbolo": "TTF=F",
+     "giorno_1": -0.6102000413058528,
+     "sedute_10": 6.4358289700690685,
+     "minimo": -0.6102000413058528,
+     "massimo": 6.4358289700690685
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": 0.11241124003769087,
+     "sedute_10": 8.293260907209943,
+     "minimo": 0.11241124003769087,
+     "massimo": 8.293260907209943
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": -2.3335222227288233,
+     "sedute_10": 2.4473552227917805,
+     "minimo": -2.618093867173843,
+     "massimo": 4.723960945489125
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -0.30170765448003234,
+     "sedute_10": -2.2795803121816394,
+     "minimo": -7.073408129195657,
+     "massimo": -0.23465696215144716
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -0.3939632905402668,
+     "sedute_10": -2.4622455186199765,
+     "minimo": -3.906760885763172,
+     "massimo": -0.3939632905402668
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": 0.25974827882915275,
+     "sedute_10": -0.7065920279796023,
+     "minimo": -1.925083416382678,
+     "massimo": 0.25974827882915275
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -0.8196685613219845,
+     "sedute_10": -2.137001011408468,
+     "minimo": -2.137001011408468,
+     "massimo": 2.0199023120348603
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": 0.13907993323909462,
+     "sedute_10": -3.1293462479137224,
+     "minimo": -7.301807911798686,
+     "massimo": 0.13907993323909462
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.03299999237060547,
+     "sedute_10": 0.17299985885620117,
+     "minimo": -0.03299999237060547,
+     "massimo": 0.2199997901916504
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": 0.08922842262237829,
+     "sedute_10": 1.1344798269853573,
+     "minimo": 0.06373875551684005,
+     "massimo": 1.300196701261691
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -1.151462487866839,
+     "sedute_10": 2.5465047160419862,
+     "minimo": -1.2178902544705439,
+     "massimo": 2.6572204760718643
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": 0.11645894015797076,
+     "sedute_10": 4.8894387149221785,
+     "minimo": 0.10140312228350545,
+     "massimo": 6.437294802621274
+    }
+   ]
+  },
+  "Guerra Israele-Iran (giugno 2025)": {
+   "data": "2025-06-13",
+   "nota": "attacchi diretti tra i due paesi",
+   "teatro": "Medio Oriente e Golfo",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": -1.3122919941681133,
+     "sedute_10": -2.178585419619472,
+     "minimo": -3.0553169931684776,
+     "massimo": -0.3963945944237546
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": -1.1296379879250695,
+     "sedute_10": 2.1142194636616374,
+     "minimo": -1.2806715488924203,
+     "massimo": 2.1142194636616374
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 15.538286159444613,
+     "sedute_10": -9.433966258347294,
+     "minimo": -9.433966258347294,
+     "massimo": 19.866813722325194
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": 7.021341845050699,
+     "sedute_10": -2.2923932429260385,
+     "minimo": -3.2006937733097485,
+     "massimo": 11.0294138675904
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 1.4813116603270782,
+     "sedute_10": -3.3740832348490235,
+     "minimo": -3.3740832348490235,
+     "massimo": 1.4813116603270782
+    },
+    {
+     "mercato": "Gas TTF",
+     "simbolo": "TTF=F",
+     "giorno_1": 4.746117580243681,
+     "sedute_10": -8.541328736196018,
+     "minimo": -8.541328736196018,
+     "massimo": 13.135425714099824
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": 0.4178971387411412,
+     "sedute_10": 4.502144069426417,
+     "minimo": -0.38446460244933034,
+     "massimo": 4.502144069426417
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": 7.457805494264402,
+     "sedute_10": -7.566691526918168,
+     "minimo": -7.566691526918168,
+     "massimo": 7.6211189688148995
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -0.9308899747839328,
+     "sedute_10": -1.8975968580769775,
+     "minimo": -1.9692088221918813,
+     "massimo": 1.1099198850712089
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -0.8000044389204541,
+     "sedute_10": -0.6909068714488598,
+     "minimo": -1.8545476740056799,
+     "massimo": 0.0
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": 0.789975565342127,
+     "sedute_10": 1.5153817367633993,
+     "minimo": -0.2766105604828484,
+     "massimo": 1.5153817367633993
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -1.4705913737964815,
+     "sedute_10": -4.092073716583977,
+     "minimo": -4.379797983247158,
+     "massimo": -1.4705913737964815
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": -0.592156192165405,
+     "sedute_10": -2.220577249790323,
+     "minimo": -2.220577249790323,
+     "massimo": 0.07401246499569858
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": 0.06699991226196289,
+     "sedute_10": -0.07399988174438477,
+     "minimo": -0.10400009155273438,
+     "massimo": 0.0950002670288086
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": -0.30150485976147,
+     "sedute_10": 0.9296455753200927,
+     "minimo": -0.30150485976147,
+     "massimo": 0.9798979827247978
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -1.5876297022998087,
+     "sedute_10": 0.45958058410691116,
+     "minimo": -3.2170401821428385,
+     "massimo": 0.8564860174647304
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": -0.9640740581055907,
+     "sedute_10": 0.9176291282970261,
+     "minimo": -2.4937422029478684,
+     "massimo": 0.9176291282970261
+    }
+   ]
+  },
+  "Raid USA sui siti nucleari iraniani (2025)": {
+   "data": "2025-06-22",
+   "nota": "domenica: dal lunedi'",
+   "teatro": "Medio Oriente e Golfo",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": -0.22317754972490667,
+     "sedute_10": 1.0553001892451563,
+     "minimo": -0.22317754972490667,
+     "massimo": 2.093592198516725
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": 0.9606504133156335,
+     "sedute_10": 4.392546441963985,
+     "minimo": 0.9606504133156335,
+     "massimo": 5.219815914337733
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": -3.831236097838653,
+     "sedute_10": -13.724538353662197,
+     "minimo": -20.853544953439695,
+     "massimo": -3.831236097838653
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": -7.180883814954742,
+     "sedute_10": -11.323206049621282,
+     "minimo": -12.855474939951083,
+     "massimo": -7.180883814954742
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 0.2746861494594688,
+     "sedute_10": -1.157809366961382,
+     "minimo": -2.897476295312884,
+     "massimo": 0.2746861494594688
+    },
+    {
+     "mercato": "Gas TTF",
+     "simbolo": "TTF=F",
+     "giorno_1": -0.9944085779378553,
+     "sedute_10": -18.32197315535825,
+     "minimo": -19.621788651105774,
+     "massimo": -0.9944085779378553
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": 1.4242959765303542,
+     "sedute_10": 4.228548733919668,
+     "minimo": 0.7259996265639002,
+     "massimo": 4.54444726889327
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": -2.1074796005139618,
+     "sedute_10": -2.370910782107416,
+     "minimo": -13.540567738714538,
+     "massimo": -2.1074796005139618
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -3.045328006157111,
+     "sedute_10": -1.2393767973249092,
+     "minimo": -3.5056636368460015,
+     "massimo": -1.2393767973249092
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -0.8394116032732657,
+     "sedute_10": 0.7299270072992803,
+     "minimo": -1.2773722627737238,
+     "massimo": 0.7299270072992803
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": -0.10350377251370224,
+     "sedute_10": 2.2471791442590483,
+     "minimo": -0.10350377251370224,
+     "massimo": 2.5429145631029826
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -0.43275986735419325,
+     "sedute_10": -0.16644854489114014,
+     "minimo": -0.43275986735419325,
+     "massimo": 0.5991957135198067
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": -0.44743182416595584,
+     "sedute_10": -0.7457121211672968,
+     "minimo": -1.6405757694992196,
+     "massimo": -0.22371591208297792
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.05499982833862305,
+     "sedute_10": 0.019999980926513672,
+     "minimo": -0.14499998092651367,
+     "massimo": 0.019999980926513672
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": 0.18796226910804403,
+     "sedute_10": 0.37593409886049756,
+     "minimo": 0.18796226910804403,
+     "massimo": 1.0651609544047203
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": 0.8201969315771995,
+     "sedute_10": 3.7556611159104802,
+     "minimo": 0.8201969315771995,
+     "massimo": 5.244973871012681
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": -1.423044541892171,
+     "sedute_10": 2.275994184321495,
+     "minimo": -1.423044541892171,
+     "massimo": 3.0265732139473256
+    }
+   ]
+  },
+  "Cattura di Maduro in Venezuela (2026)": {
+   "data": "2026-01-03",
+   "nota": "sabato: reazione dal lunedi'",
+   "teatro": "America Latina",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": 2.199187088096788,
+     "sedute_10": 4.023828837135324,
+     "minimo": 1.8650017661193008,
+     "massimo": 4.225510984689218
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": 0.6354126864826393,
+     "sedute_10": 1.1888883122182836,
+     "minimo": 0.6354126864826393,
+     "massimo": 1.7321618519299253
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 2.687797267378067,
+     "sedute_10": 9.303924235013206,
+     "minimo": -0.13783912783034147,
+     "massimo": 15.437627400304876
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": 1.6625486774209053,
+     "sedute_10": 5.563781487107766,
+     "minimo": -1.3004130296746408,
+     "massimo": 9.497936861014654
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 2.81550026779005,
+     "sedute_10": 6.139130605419796,
+     "minimo": 2.81550026779005,
+     "massimo": 7.069939272727566
+    },
+    {
+     "mercato": "Gas TTF",
+     "simbolo": "TTF=F",
+     "giorno_1": -5.533717964003304,
+     "sedute_10": 27.151434236882,
+     "minimo": -5.533717964003304,
+     "massimo": 27.151434236882
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": 2.013419912750458,
+     "sedute_10": 9.801361166997346,
+     "minimo": 1.9818933757673518,
+     "massimo": 9.801361166997346
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": 1.020412986393593,
+     "sedute_10": 27.745388790035676,
+     "minimo": 1.020412986393593,
+     "massimo": 27.745388790035676
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -0.07402375943565964,
+     "sedute_10": -2.479649113375171,
+     "minimo": -3.9230220668508897,
+     "massimo": -0.07402375943565964
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -2.0323764267857314,
+     "sedute_10": -4.29055650414899,
+     "minimo": -5.60783156594794,
+     "massimo": -2.0323764267857314
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": -0.38976338251188736,
+     "sedute_10": -1.2038543955436354,
+     "minimo": -1.2038543955436354,
+     "massimo": -0.3022418775031732
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": 0.9499864316582896,
+     "sedute_10": -2.3749714084237095,
+     "minimo": -3.129373338730823,
+     "massimo": 0.9499864316582896
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": 0.07788637715688829,
+     "sedute_10": -4.75077191175286,
+     "minimo": -5.763235395828936,
+     "massimo": 0.07788637715688829
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": -0.021999835968017578,
+     "sedute_10": 0.04400014877319336,
+     "minimo": -0.048999786376953125,
+     "massimo": 0.04400014877319336
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": 0.2603186924993617,
+     "sedute_10": 0.5206373849987234,
+     "minimo": 0.2603186924993617,
+     "massimo": 0.5206373849987234
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": 1.1024162755709055,
+     "sedute_10": 2.8982880596926774,
+     "minimo": 1.0846315388497896,
+     "massimo": 3.2894708728812505
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": 2.5731972423427285,
+     "sedute_10": 7.014998166978681,
+     "minimo": 2.5731972423427285,
+     "massimo": 7.014998166978681
+    }
+   ]
+  },
+  "Hormuz quasi chiuso (marzo 2026)": {
+   "data": "2026-03-01",
+   "nota": "transiti crollati da circa 90 a meno di 5 navi al giorno dal 1/3/2026 secondo IMF PortWatch",
+   "teatro": "Medio Oriente e Golfo",
+   "sedute": 10,
+   "mercati": [
+    {
+     "mercato": "Euro Stoxx 50",
+     "simbolo": "^STOXX50E",
+     "giorno_1": -2.4677396363701143,
+     "sedute_10": -6.87149086216211,
+     "minimo": -7.3831814655795025,
+     "massimo": -2.4677396363701143
+    },
+    {
+     "mercato": "S&P 500",
+     "simbolo": "^GSPC",
+     "giorno_1": 0.03983547353176853,
+     "sedute_10": -3.586193473484356,
+     "minimo": -3.586193473484356,
+     "massimo": 0.03983547353176853
+    },
+    {
+     "mercato": "VIX",
+     "simbolo": "^VIX",
+     "giorno_1": 7.9556892001429125,
+     "sedute_10": 36.90835699111441,
+     "minimo": 6.495463084257547,
+     "massimo": 48.48942026591474
+    },
+    {
+     "mercato": "Brent",
+     "simbolo": "BZ=F",
+     "giorno_1": 7.2571664779493394,
+     "sedute_10": 42.301317070485254,
+     "minimo": 7.2571664779493394,
+     "massimo": 42.301317070485254
+    },
+    {
+     "mercato": "Oro",
+     "simbolo": "GC=F",
+     "giorno_1": 1.2138226051920498,
+     "sedute_10": -3.548080384461827,
+     "minimo": -3.548080384461827,
+     "massimo": 1.2138226051920498
+    },
+    {
+     "mercato": "Gas TTF",
+     "simbolo": "TTF=F",
+     "giorno_1": 39.2596796795363,
+     "sedute_10": 56.810295230524254,
+     "minimo": 39.2596796795363,
+     "massimo": 76.64194675012472
+    },
+    {
+     "mercato": "Difesa USA (ITA)",
+     "simbolo": "ITA",
+     "giorno_1": 2.8147057240839324,
+     "sedute_10": -5.9002061270125195,
+     "minimo": -5.9002061270125195,
+     "massimo": 2.8147057240839324
+    },
+    {
+     "mercato": "Frontline (petroliere)",
+     "simbolo": "FRO",
+     "giorno_1": 4.4005220958418745,
+     "sedute_10": -20.4743090950121,
+     "minimo": -20.4743090950121,
+     "massimo": 4.4005220958418745
+    },
+    {
+     "mercato": "Munich Re",
+     "simbolo": "MUV2.DE",
+     "giorno_1": -0.6839431173410793,
+     "sedute_10": -3.239740963094384,
+     "minimo": -5.795527823397906,
+     "massimo": -0.6839431173410793
+    },
+    {
+     "mercato": "Swiss Re",
+     "simbolo": "SREN.SW",
+     "giorno_1": -1.4343486517212511,
+     "sedute_10": -4.928280322649037,
+     "minimo": -6.50974525397775,
+     "massimo": -1.4343486517212511
+    },
+    {
+     "mercato": "EUR/USD",
+     "simbolo": "EURUSD=X",
+     "giorno_1": -0.36924180141600926,
+     "sedute_10": -2.383836139418849,
+     "minimo": -2.383836139418849,
+     "massimo": -0.36924180141600926
+    },
+    {
+     "mercato": "Generali",
+     "simbolo": "G.MI",
+     "giorno_1": -3.4292081960712206,
+     "sedute_10": -5.392701247699283,
+     "minimo": -9.015482121929585,
+     "massimo": -3.4292081960712206
+    },
+    {
+     "mercato": "Hannover Re",
+     "simbolo": "HNR1.DE",
+     "giorno_1": -0.6206267112868868,
+     "sedute_10": 1.3188613557239437,
+     "minimo": -4.4220304252455485,
+     "massimo": 1.3188613557239437
+    },
+    {
+     "mercato": "Treasury 10 anni (punti)",
+     "simbolo": "^TNX",
+     "giorno_1": 0.08599996566772461,
+     "sedute_10": 0.3229999542236328,
+     "minimo": 0.08599996566772461,
+     "massimo": 0.3229999542236328
+    },
+    {
+     "mercato": "High yield USA",
+     "simbolo": "HYG",
+     "giorno_1": -0.5450971689200057,
+     "sedute_10": -1.883057791717535,
+     "minimo": -1.883057791717535,
+     "massimo": -0.39643172693876183
+    },
+    {
+     "mercato": "Mercati emergenti",
+     "simbolo": "EEM",
+     "giorno_1": -1.7257938629825165,
+     "sedute_10": -9.236181567393109,
+     "minimo": -9.236181567393109,
+     "massimo": -1.7257938629825165
+    },
+    {
+     "mercato": "Taiwan (TAIEX)",
+     "simbolo": "^TWII",
+     "giorno_1": -0.901886354995296,
+     "sedute_10": -5.687412317676744,
+     "minimo": -9.329708036821527,
+     "massimo": -0.901886354995296
+    }
+   ]
+  }
+ }
+}
