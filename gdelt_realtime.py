@@ -1404,6 +1404,42 @@ def allerte_teatri(g: dict) -> list[str]:
     return teatri
 
 
+def allerte_titoli(g: dict, stato: str, q: list[dict]) -> int:
+    """Allerte per singolo titolo del portafoglio personale (segreto PORTAFOGLIO): solo su Telegram, mai nei file o nei
+    log pubblici. Restituisce quante ne ha mandate."""
+    testo_pf = os.environ.get("PORTAFOGLIO", "")
+    if not testo_pf.strip():
+        return 0
+    import avvisi as AV
+    import portafoglio as P
+    voci = P.leggi_righe(testo_pf)
+    feed = pd.read_csv(FEED_CSV) if FEED_CSV.exists() else pd.DataFrame()
+    dich = pd.read_csv(DICH_CSV) if DICH_CSV.exists() else pd.DataFrame()
+    val = AV.valuta_titoli(voci, dict(g, _stato=stato), q, feed, dich)
+    da_avvisare = AV.titoli_da_avvisare(val, DIR / "avvisi_titoli.json")
+    if not da_avvisare:
+        return 0
+    regole = AV.leggi_regole(os.environ.get("REGOLE", ""))
+    ind, A = leggi_storico_csv("storico_indice.csv"), leggi_storico_csv("backtest_allerte_storiche.csv")
+    storie = {}
+    for t in da_avvisare[:8]:
+        try:
+            v = next(x for x in voci if (x.get("nome") or x.get("ticker")) == t["nome"])
+            r = P.risolvi(v)
+            if r and not ind.empty:
+                a = P.analisi(r["simbolo"], ind, A, r["serie"], r["meta"])
+                storie[t["nome"]] = (AV.frase_storia(a, t["teatri"][0]) if t["teatri"] else None) or AV.frase_globale(a)
+        except Exception:  # noqa: BLE001  (niente nomi nei log pubblici)
+            print("Storia di un titolo non calcolata")
+    if len(da_avvisare) <= 2:
+        for t in da_avvisare:
+            telegram(AV.testo_titolo(t, storie.get(t["nome"]), AV.regole_titolo(t, regole)))
+    else:  # piu' titoli insieme: un solo messaggio
+        telegram(AV.testo_piu_titoli(da_avvisare[:8], storie, regole))
+    print(f"Allerte per titolo inviate su Telegram: {len(da_avvisare[:8])}")
+    return len(da_avvisare[:8])
+
+
 def sezione_dichiarazioni(dich: dict) -> str:
     r = dich.get("rilevanti_24h") or []
     if not r:
@@ -1569,6 +1605,10 @@ def main() -> None:
                     print("Allerte per teatro:", ", ".join(nuove_allerte))
             except Exception as ex:  # noqa: BLE001
                 print("Allerte per teatro non inviate:", ex)
+            try:
+                allerte_titoli(g, stato, q)
+            except Exception:  # noqa: BLE001  (il messaggio d'errore potrebbe contenere nomi di titoli)
+                print("Allerte per titolo non inviate")
             print(f"{datetime.now():%H:%M:%S}  {stato:22s} indice {g['indice']:+.2f}  composito {comp['valore']:+.2f}  canale {g['canale']:10s} "
                   f"mercati letti {len(q)}/{len(MERCATI)}")
             if stato != stato_prec:

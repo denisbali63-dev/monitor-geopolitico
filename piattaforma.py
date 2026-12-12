@@ -844,6 +844,85 @@ def _coperture(ind: pd.DataFrame, A: pd.DataFrame) -> dict:
     return out
 
 
+def titoli_home(S: dict, g: dict, feed: pd.DataFrame) -> None:
+    """Pagina principale: per ogni titolo del portafoglio, se c'e' adesso un evento globale che potrebbe colpirlo, perche',
+    cosa e' successo in passato e le azioni che l'utente ha deciso per quel caso (sue regole)."""
+    import avvisi as AV
+    import portafoglio as P
+    righe = righe_portafoglio()
+    if not righe:
+        st.info("Carichi il suo portafoglio dalla barra laterale (codice) oppure scriva i titoli nella scheda "
+                "**Il mio portafoglio**: qui vedra', titolo per titolo, se un evento globale di adesso potrebbe colpirlo.")
+        return
+    voci = []
+    for r_ in righe:
+        v = (P.leggi_righe(r_) or [None])[0]
+        if not v:
+            continue
+        if not v["nome"]:
+            x = _risolvi(r_)
+            v["nome"] = (x or {}).get("nome") or v["ticker"] or v["isin"]
+        voci.append(v)
+    D = csv("dichiarazioni.csv")
+    val = AV.valuta_titoli(voci, dict(g, _stato=S.get("stato", "")), S.get("mercati", []), feed, D)
+    regole = AV.leggi_regole(st.session_state.get("regole", ""))
+    alti = [t for t in val if t["livello"] == "alto"]
+    att = [t for t in val if t["livello"] == "attenzione"]
+    ICONA = {"alto": "🔴", "attenzione": "🟡", "normale": "🟢"}
+    if alti:
+        st.error(f"**{len(alti)} {'titolo potrebbe' if len(alti) == 1 else 'titoli potrebbero'} essere colpiti da eventi di "
+                 f"adesso:** " + ", ".join(t["nome"] for t in alti))
+    elif att:
+        st.warning(f"Nessun titolo a rischio alto. Da tenere d'occhio: " + ", ".join(t["nome"] for t in att))
+    else:
+        st.success("Nessun evento di adesso sembra toccare i suoi titoli.")
+    st.dataframe(pd.DataFrame([{"": ICONA[t["livello"]], "titolo": t["nome"],
+                                "peso": f"{t['peso']:.1f}%".replace(".", ",") if t.get("peso") else "",
+                                "perche'": "; ".join(t["motivi"]) or "nessun segnale"} for t in val]),
+                 width="stretch", hide_index=True)
+    st.caption("🔴 rischio alto, 🟡 da tenere d'occhio, 🟢 nessun segnale. Segnali controllati ogni 15 minuti: notizie del "
+               "teatro del titolo molto sopra la norma, mercato di riferimento in forte calo, dichiarazioni rilevanti "
+               "(banche centrali, sanzioni, CEO), molte notizie sul suo tema. Sono regole di lavoro trasparenti, non un "
+               "modello di previsione. Su Telegram arriva un messaggio quando un titolo passa a 🔴 (al massimo uno ogni 6 ore "
+               "per titolo).")
+    da_vedere = alti + att
+    if not da_vedere:
+        return
+    st.subheader("Titolo per titolo")
+    ind, A = dati_storici()
+    R = {}
+    if ind is not None:
+        with st.spinner("Leggo la storia dei titoli..."):
+            for r_ in righe:
+                x = _risolvi(r_)
+                if x:
+                    v = (P.leggi_righe(r_) or [{}])[0]
+                    R[v.get("nome") or x.get("nome")] = x
+    for t in da_vedere:
+        with st.expander(f"{ICONA[t['livello']]} {t['nome']}", expanded=t["livello"] == "alto"):
+            st.markdown("**Perche':**\n" + "\n".join(f"- {m}" for m in t["motivi"]))
+            for u in t["link"][:3]:
+                st.markdown(f"- [{u[:90]}]({u})")
+            storia = None
+            if t["nome"] in R and ind is not None:
+                a = _analisi(R[t["nome"]]["simbolo"], ind, A)
+                if a and not a.get("errore"):
+                    storia = (AV.frase_storia(a, t["teatri"][0]) if t["teatri"] else None) or AV.frase_globale(a)
+                    if t["teatri"]:
+                        st.dataframe(pd.DataFrame([{"teatro": k, **AV.riga_storia(a, k)} for k in t["teatri"]]),
+                                     width="stretch", hide_index=True)
+            st.markdown(f"**In passato:** {storia}." if storia else "**In passato:** dati storici insufficienti per una frase.")
+            rr = AV.regole_titolo(t, regole)
+            if rr:
+                st.markdown("**Azioni che ha deciso lei per questo caso (sue regole):**\n" + "\n".join(f"- ✅ {x}" for x in rr))
+            else:
+                st.markdown("**Sue regole:** nessuna per questo titolo. Puo' scriverne una nella scheda *Teatri di crisi* "
+                            f"> Le sue regole, ad esempio `{t['ticker'] or t['nome']} | rivedere il peso con il consulente`.")
+            st.caption(AV.AVVERTENZA)
+    st.caption("La piattaforma non dice cosa comprare o vendere: le azioni mostrate sono solo quelle scritte da lei nelle "
+               "regole. Per le decisioni serve un consulente abilitato.")
+
+
 def allerte_home(S: dict, g: dict, feed: pd.DataFrame, teatro_scelto: str) -> None:
     import avvisi as AV
     st.caption("Il percorso di ogni allerta: cosa e' successo, quanto e' esposto, cosa e' successo in passato, le sue regole. "
@@ -944,8 +1023,10 @@ def allerte_home(S: dict, g: dict, feed: pd.DataFrame, teatro_scelto: str) -> No
     else:
         st.caption("Nessuna regola per questo teatro.")
     with st.expander("Scrivere o provare le regole"):
-        st.markdown("Una regola per riga, nella forma `Teatro | promemoria`. Usi `*` per qualsiasi allerta. Esempio:\n\n"
-                    "`Taiwan e Asia orientale | rivedere con il consulente il peso di semiconduttori e Far East`\n\n"
+        st.markdown("Una regola per riga, nella forma `chiave | azione`. La chiave puo' essere il ticker di un titolo, una "
+                    "parola del suo nome, un teatro, oppure `*` per qualsiasi allerta. Esempi:\n\n"
+                    "`SEME | rivedere con il consulente il peso dei semiconduttori`\n\n"
+                    "`Taiwan e Asia orientale | controllare le coperture (oro, franco svizzero)`\n\n"
                     "Le regole le decide lei: la piattaforma le ricorda quando scatta l'allerta, su Telegram e qui. Per "
                     "salvarle in modo permanente vanno nei segreti REGOLE (Streamlit e GitHub).")
         prova = st.text_area("Regole (solo per questa sessione)", value=regole_s, key="regole_prova", height=120)
@@ -973,6 +1054,7 @@ def pagina(teatro: str = "Tutti") -> None:
             feed["teatri"] = ""
         for c_ in ("canali", "stretti", "titolo", "luogo", "teatri"):
             feed[c_] = feed[c_].fillna("").astype(str).str.strip(",")
+    feed_tutto = feed.copy()
     TEA = TEATRI.get(teatro)
     if TEA and not feed.empty:  # preset per teatro: si tengono solo le notizie del teatro scelto
         feed = feed[feed["teatri"].str.contains(teatro, regex=False) | feed["paese"].isin(TEA["paesi"].split())]
@@ -1007,12 +1089,14 @@ def pagina(teatro: str = "Tutti") -> None:
         st.caption("z = di quante deviazioni standard un dato e' sopra la sua norma. Sotto 1: nella norma (verde); "
                    "da 1 a 2: sopra la norma (giallo); oltre 2: molto sopra la norma (rosso).")
 
-    top = st.tabs(["🚨 Allerte e cosa guardare", "👤 Il mio portafoglio", "🔎 Approfondimenti"])
+    top = st.tabs(["🚨 I miei titoli adesso", "🌍 Teatri di crisi", "👤 Il mio portafoglio", "🔎 Approfondimenti"])
     with top[0]:
-        allerte_home(S, g, feed, teatro)
+        titoli_home(S, g, feed_tutto)
     with top[1]:
-        portafoglio_tab(teatro if TEA else None)
+        allerte_home(S, g, feed, teatro)
     with top[2]:
+        portafoglio_tab(teatro if TEA else None)
+    with top[3]:
         sotto = st.tabs(["Situazione", "Notizie", "Dichiarazioni", "Mappa", "Stretti e rotte", "Mercati", "Assicurazioni",
                          "Previsioni", "Storico allerte", "Qualita' dei dati", "Metodo"])
     with sotto[2]:

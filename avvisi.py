@@ -187,3 +187,203 @@ def notizie_teatro(feed, teatro: str, ore: float = 1.0, n: int = 3) -> list[dict
     f = f.assign(_t=f["testate"].fillna(1) if "testate" in f else 1).sort_values(["_t", "impatto"], ascending=False)
     return [dict(titolo=str(r["titolo"]) if isinstance(r["titolo"], str) and r["titolo"] else str(r["url"])[:100],
                  url=r["url"], impatto=r["impatto"]) for _, r in f.head(n).iterrows()]
+
+
+# --------------------------------------------------------------------------
+# Allerte per singolo titolo: un evento che tocca uno dei titoli in portafoglio
+# --------------------------------------------------------------------------
+# parole nel nome del titolo -> mercati di riferimento (letti ogni 15 minuti), parole delle notizie, temi dei CEO
+PROFILI = [
+    (("semiconductor", "chip"), dict(proxy=["SMH", "NVDA", "TSM", "ASML.AS"], soglia=2.0,
+                                     notizie=("semiconductor", "chipmaker", "nvidia", "tsmc", "asml", "export control", "chip "),
+                                     ceo=("semiconduttori",))),
+    (("rare earth", "strategic metal"), dict(proxy=["REMX"], soglia=2.0,
+                                             notizie=("rare earth", "gallium", "germanium", "critical mineral", "antimony"),
+                                             ceo=("terre rare",))),
+    (("uranium", "nuclear"), dict(proxy=["URA"], soglia=2.0, notizie=("uranium", "nuclear plant", "enrichment", "rosatom"),
+                                  ceo=("uranio",))),
+    (("energy storage", "lithium", "batter"), dict(proxy=["HG=F"], soglia=2.0, notizie=("lithium", "battery", "graphite", "cobalt"),
+                                                   ceo=())),
+    (("defence", "defense", "aerospace"), dict(proxy=["ITA", "RHM.DE"], soglia=2.0,
+                                               notizie=("defence spending", "defense spending", "defense budget", "arms deal"),
+                                               ceo=("difesa",))),
+    (("far east", "asia", "china", "hong kong", "korea", "taiwan"), dict(proxy=["FXI", "^HSI", "^TWII", "^KS11"], soglia=2.0,
+                                                                          notizie=("taiwan strait", "beijing", "tariff"), ceo=())),
+    (("japan",), dict(proxy=["^N225"], soglia=2.0, notizie=(), ceo=())),
+    (("europe", "euro stoxx", "emu"), dict(proxy=["^STOXX50E", "^STOXX"], soglia=2.0, notizie=(), ceo=())),
+    (("s&p 500", "russell", "growth", "nasdaq"), dict(proxy=["^GSPC"], soglia=2.0, notizie=(), ceo=())),
+    (("high yield",), dict(proxy=["HYG"], soglia=1.0, notizie=(), ceo=())),
+    (("em bond", "emerging", "em "), dict(proxy=["EMB", "EEM"], soglia=1.0, notizie=(), ceo=())),
+    (("energy", "oil", "petroleum"), dict(proxy=["XLE", "BZ=F"], soglia=2.5, notizie=("opec", "oil supply"), ceo=("petrolio",))),
+]
+SENSIBILI_TASSI = ("bond", "yield", "property", "real estate", "growth", "development bank")
+
+
+def profilo(nome: str) -> dict:
+    """Profilo di un titolo dal nome: mercati di riferimento, parole delle notizie, temi dei CEO, sensibilita' ai tassi."""
+    t = " " + (nome or "").lower() + " "
+    out = dict(proxy=[], soglia=2.0, notizie=[], ceo=[], tassi=any(p in t for p in SENSIBILI_TASSI))
+    for parole, p in PROFILI:
+        trovate = [x for x in parole if x in t]
+        if trovate:
+            out["proxy"] += p["proxy"]
+            out["soglia"] = min(out["soglia"], p["soglia"])
+            out["notizie"] += list(p["notizie"])
+            out["ceo"] += list(p["ceo"])
+            for x in trovate:  # "energy storage" non deve contare anche come "energy"
+                t = t.replace(x, " ")
+    return out
+
+
+def valuta_titoli(voci: list[dict], g: dict, mercati: list[dict], feed=None, dich=None) -> list[dict]:
+    """Per ogni titolo (dict con nome, ticker, valore) i segnali di rischio di adesso, in parole, e un livello.
+    Punti: teatro del titolo molto sopra la norma (2-3, conta il piu' teso), dichiarazione rilevante che lo tocca (2), mercato di
+    riferimento in forte calo oggi (2-3), molte notizie sul suo tema nell'ultima ora (1-2), decisione restrittiva sui
+    tassi per i titoli sensibili ai tassi (2), allerta generale confermata per i titoli esposti al rischio generale (2).
+    Livello: alto da 4 punti, attenzione da 2. Regole di lavoro trasparenti, non un modello di previsione."""
+    import pandas as pd
+    from portafoglio import temi as temi_nome
+    by = {x["simbolo"]: x for x in mercati or []}
+    tot = sum(v.get("valore") or 0 for v in voci)
+    nomi_m = {x["simbolo"]: x.get("nome", x["simbolo"]) for x in mercati or []}
+    f_ora = pd.DataFrame()
+    if feed is not None and not feed.empty:
+        t = pd.to_datetime(feed["ts"].astype(str), format="%Y%m%d%H%M%S", utc=True, errors="coerce")
+        f_ora = feed[t >= t.max() - pd.Timedelta(hours=1)]
+        if "internazionale" in f_ora:
+            f_ora = f_ora[f_ora["internazionale"].fillna(True).astype(bool)]
+    D = pd.DataFrame()
+    if dich is not None and not dich.empty:
+        lim = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(hours=24)).isoformat(timespec="minutes")
+        D = dich[(dich["pubblicato"].astype(str) >= lim[:16]) & (dich["rilevanza"] == "alta")].copy()
+        for c_ in ("teatri", "temi", "tono", "ambito"):
+            D[c_] = D[c_].fillna("").astype(str) if c_ in D else ""
+    out = []
+    for v in voci:
+        nome = v.get("nome") or v.get("ticker") or ""
+        tm = temi_nome(nome)
+        teatri = sorted({x["teatro"] for x in tm if x["teatro"] in (g.get("teatri") or {})})
+        generale = any(x["teatro"] == "tutti i teatri" for x in tm)
+        pr = profilo(nome)
+        punti, motivi, link = 0, [], []
+        # 1. teatri del titolo
+        p_teatri = 0  # conta il teatro piu' teso, non la somma: le sole notizie non bastano per il livello alto
+        for k in teatri:
+            z = (g["teatri"][k] or {}).get("z")
+            if isinstance(z, (int, float)) and not math.isnan(z) and z >= 2:
+                p_teatri = max(p_teatri, 3 if z >= 3 else 2)
+                motivi.append(f"notizie su {k} molto sopra la norma ({g['teatri'][k].get('n', 0)} nell'ultima ora)")
+        punti += p_teatri
+        if generale and not teatri and str(g.get("_stato", "")) == "CONFERMATA":
+            punti += 2
+            motivi.append("allerta geopolitica generale confermata dai mercati")
+        # 2. mercati di riferimento
+        mov = [(s_, by[s_]["var_giorno"]) for s_ in pr["proxy"] if s_ in by and isinstance(by[s_].get("var_giorno"), (int, float))
+               and not math.isnan(by[s_]["var_giorno"])]
+        if mov:
+            s_, m_ = min(mov, key=lambda x: x[1])
+            if m_ <= -2 * pr["soglia"]:
+                punti += 3
+            elif m_ <= -pr["soglia"]:
+                punti += 2
+            if m_ <= -pr["soglia"]:
+                motivi.append(f"{nomi_m.get(s_, s_)} {_pct(m_)} oggi (mercato di riferimento)")
+        # 3. dichiarazioni rilevanti che lo toccano
+        if not D.empty:
+            tocca = D[(D["teatri"].apply(lambda s: any(k in s for k in teatri)) & D["tono"].isin(["escalation", "meno offerta"]))
+                      | (D["temi"].isin(pr["ceo"]) & (D["tono"] != "distensione"))
+                      | (pr["tassi"] & (D["ambito"] == "monetaria") & (D["tono"] == "restrittivo"))]
+            if not tocca.empty:
+                r = tocca.sort_values("pubblicato", ascending=False).iloc[0]
+                punti += 2
+                motivi.append(f"{r['ente']}: {str(r['titolo'])[:110]}" + (f" (tono {r['tono']})" if r["tono"] not in ("", "n.d.") else ""))
+                link.append(str(r["link"]))
+        # 4. notizie sul suo tema nell'ultima ora
+        if pr["notizie"] and not f_ora.empty:
+            testo = f_ora["titolo"].fillna("").astype(str).str.lower() + " " + f_ora["url"].astype(str).str.lower()
+            hit = f_ora[testo.apply(lambda s: any(p in s for p in pr["notizie"]))]
+            if len(hit) >= 3:
+                punti += 2 if len(hit) >= 10 else 1
+                motivi.append(f"{len(hit)} notizie geopolitiche sul suo tema nell'ultima ora")
+                link += hit.sort_values("impatto", ascending=False)["url"].head(2).tolist()
+        livello = "alto" if punti >= 4 else "attenzione" if punti >= 2 else "normale"
+        out.append(dict(nome=nome, ticker=v.get("ticker", ""), peso=100 * (v.get("valore") or 0) / tot if tot else None,
+                        punti=punti, livello=livello, motivi=motivi, link=link, teatri=teatri, generale=generale))
+    return sorted(out, key=lambda x: -x["punti"])
+
+
+def regole_titolo(t: dict, regole: list[tuple[str, str]]) -> list[str]:
+    """Regole che valgono per un titolo: chiave = ticker, parte del nome, uno dei suoi teatri, oppure '*'."""
+    out = []
+    for chiave, x in regole:
+        c = chiave.lower().strip()
+        if c == "*" or (t.get("ticker") and c == t["ticker"].lower()) or (len(c) >= 4 and c in t["nome"].lower()) \
+                or any(c in k.lower() or k.lower() in c for k in t["teatri"]):
+            out.append(x)
+    return list(dict.fromkeys(out))
+
+
+def testo_titolo(t: dict, storia: str | None, regole: list[str]) -> str:
+    righe = [f"POSSIBILE IMPATTO SU {t['nome'].upper()}" + (f" ({t['peso']:.1f}% del portafoglio)".replace(".", ",", 1)
+                                                             if t.get("peso") else ""),
+             "Perche':"] + [f"- {m}" for m in t["motivi"]] + [f"  {u}" for u in t["link"][:2]]
+    if storia:
+        righe.append(f"In passato: {storia}.")
+    if regole:
+        righe.append("Azioni che ha deciso lei per questo caso (sue regole):")
+        righe += [f"- {x}" for x in regole]
+    else:
+        righe.append("Nessuna sua regola per questo titolo: se vuole, la scriva nelle regole o ne parli con il suo consulente.")
+    righe.append(AVVERTENZA)
+    return "\n".join(righe)
+
+
+def titoli_da_avvisare(valutati: list[dict], stato_path: Path) -> list[dict]:
+    """Titoli a livello alto non avvisati nelle ultime PAUSA_ORE ore. Nel file di stato solo un'impronta del nome:
+    il ramo dei dati e' pubblico."""
+    import hashlib
+    adesso = datetime.now(timezone.utc)
+    try:
+        ultimi = json.loads(stato_path.read_text()) if stato_path.exists() else {}
+    except ValueError:
+        ultimi = {}
+    out = []
+    for t in valutati:
+        if t["livello"] != "alto":
+            continue
+        h = hashlib.sha256(("monitor:" + t["nome"]).encode()).hexdigest()[:12]
+        if h in ultimi and adesso - datetime.fromisoformat(ultimi[h]) < timedelta(hours=PAUSA_ORE):
+            continue
+        ultimi[h] = adesso.isoformat(timespec="minutes")
+        out.append(t)
+    stato_path.write_text(json.dumps(ultimi))
+    return out
+
+
+def frase_globale(r: dict) -> str | None:
+    """Comportamento di un titolo nei giorni di allerta globale del backtest, in una frase."""
+    a5 = ((r.get("allerte_globali") or {}).get("reazione_5")) or {}
+    if a5.get("n", 0) < 5 or a5.get("t") is None or math.isnan(a5["t"]):
+        return None
+    d = a5["media_allerte"] - a5["media_normale"]
+    if abs(a5["t"]) >= 2:
+        return f"nelle {a5['n']} allerte globali dal 2022 ha fatto {'meglio' if d > 0 else 'peggio'} del solito ({_pct(d)} in 5 sedute)"
+    return f"nelle {a5['n']} allerte globali dal 2022 nessuna differenza chiara rispetto a un giorno qualsiasi"
+
+
+def testo_piu_titoli(titoli: list[dict], storie: dict, regole: list[tuple[str, str]]) -> str:
+    """Un solo messaggio quando piu' titoli sono toccati nello stesso momento (niente raffica di messaggi)."""
+    righe = [f"POSSIBILE IMPATTO SU {len(titoli)} TITOLI DEL SUO PORTAFOGLIO"]
+    for t in titoli:
+        righe.append("")
+        righe.append(f"{t['nome']}" + (f" ({t['peso']:.1f}% del portafoglio)".replace(".", ",", 1) if t.get("peso") else ""))
+        righe += [f"- {m}" for m in t["motivi"]]
+        if storie.get(t["nome"]):
+            righe.append(f"- In passato: {storie[t['nome']]}.")
+        rr = regole_titolo(t, regole)
+        righe.append("- Sue regole: " + ("; ".join(rr) if rr else "nessuna per questo titolo"))
+    link = list(dict.fromkeys(u for t in titoli for u in t["link"]))[:3]
+    if link:
+        righe += [""] + link
+    righe += ["", AVVERTENZA]
+    return "\n".join(righe)
