@@ -909,7 +909,7 @@ def titoli_home(S: dict, g: dict, feed: pd.DataFrame) -> None:
             st.markdown("**Perche':**\n" + "\n".join(f"- {m}" for m in t["motivi"]))
             for u in t["link"][:3]:
                 st.markdown(f"- [{u[:90]}]({u})")
-            storia = None
+            storia, a = None, None
             if t["nome"] in R and ind is not None:
                 a = _analisi(R[t["nome"]]["simbolo"], ind, A)
                 if a and not a.get("errore"):
@@ -918,6 +918,9 @@ def titoli_home(S: dict, g: dict, feed: pd.DataFrame) -> None:
                         st.dataframe(pd.DataFrame([{"teatro": k, **AV.riga_storia(a, k)} for k in t["teatri"]]),
                                      width="stretch", hide_index=True)
             st.markdown(f"**In passato:** {storia}." if storia else "**In passato:** dati storici insufficienti per una frase.")
+            simile = AV.frase_simile(t, a if a and not a.get("errore") else None)
+            if simile:
+                st.markdown(f"**Episodio simile:** {simile}.")
             rr = AV.regole_titolo(t, regole)
             if rr:
                 st.markdown("**Azioni che ha deciso lei per questo caso (sue regole):**\n" + "\n".join(f"- ✅ {x}" for x in rr))

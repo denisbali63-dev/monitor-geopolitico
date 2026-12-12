@@ -338,7 +338,7 @@ def valuta_titoli(voci: list[dict], g: dict, mercati: list[dict], feed=None, dic
         teatri = sorted({x["teatro"] for x in tm if x["teatro"] in (g.get("teatri") or {})})
         generale = any(x["teatro"] == "tutti i teatri" for x in tm)
         pr = profilo(nome)
-        punti, motivi, link = 0, [], []
+        punti, motivi, link, testi = 0, [], [], []
         # 1. teatri del titolo
         p_teatri = 0  # conta il teatro piu' teso, non la somma: le sole notizie non bastano per il livello alto
         for k in teatri:
@@ -349,6 +349,8 @@ def valuta_titoli(voci: list[dict], g: dict, mercati: list[dict], feed=None, dic
                 motivi.append(f"notizie su {k} molto sopra la norma ({g['teatri'][k].get('n', 0)} nell'ultima ora"
                               + (f"; tra i titoli principali, {ns} {'storia' if ns == 1 else 'storie diverse'})" if ns else ")"))
         punti += p_teatri
+        if p_teatri:
+            testi += [x["titolo"] for k in teatri for x in notizie_teatro(feed, k, ore=1, n=5)]
         if generale and not teatri and str(g.get("_stato", "")) == "CONFERMATA":
             punti += 2
             motivi.append("allerta geopolitica generale confermata dai mercati")
@@ -373,6 +375,7 @@ def valuta_titoli(voci: list[dict], g: dict, mercati: list[dict], feed=None, dic
                 punti += 2
                 motivi.append(f"{r['ente']}: {str(r['titolo'])[:110]}" + (f" (tono {r['tono']})" if r["tono"] not in ("", "n.d.") else ""))
                 link.append(str(r["link"]))
+                testi.append(str(r["titolo"]))
         # 4. notizie sul suo tema nell'ultima ora
         if pr["notizie"] and not f_ora.empty:
             testo = f_ora["titolo"].fillna("").astype(str).str.lower() + " " + f_ora["url"].astype(str).str.lower()
@@ -383,9 +386,11 @@ def valuta_titoli(voci: list[dict], g: dict, mercati: list[dict], feed=None, dic
                 punti += 2 if len(hit) >= 10 else 1
                 motivi.append(f"{len(hit)} storie geopolitiche diverse sul suo tema nell'ultima ora")
                 link += hit["url"].head(2).tolist()
+                testi += hit["titolo"].fillna("").astype(str).head(5).tolist()
         livello = "alto" if punti >= 4 else "attenzione" if punti >= 2 else "normale"
         out.append(dict(nome=nome, ticker=v.get("ticker", ""), peso=100 * (v.get("valore") or 0) / tot if tot else None,
-                        punti=punti, livello=livello, motivi=motivi, link=link, teatri=teatri, generale=generale))
+                        punti=punti, livello=livello, motivi=motivi, link=link, teatri=teatri, generale=generale,
+                        notizie=testi))
     return sorted(out, key=lambda x: -x["punti"])
 
 
@@ -400,12 +405,14 @@ def regole_titolo(t: dict, regole: list[tuple[str, str]]) -> list[str]:
     return list(dict.fromkeys(out))
 
 
-def testo_titolo(t: dict, storia: str | None, regole: list[str]) -> str:
+def testo_titolo(t: dict, storia: str | None, regole: list[str], simile: str | None = None) -> str:
     righe = [f"POSSIBILE IMPATTO SU {t['nome'].upper()}" + (f" ({t['peso']:.1f}% del portafoglio)".replace(".", ",", 1)
                                                              if t.get("peso") else ""),
              "Perche':"] + [f"- {m}" for m in t["motivi"]] + [f"  {u}" for u in t["link"][:2]]
     if storia:
         righe.append(f"In passato: {storia}.")
+    if simile:
+        righe.append(f"Episodio simile: {simile}.")
     if regole:
         righe.append("Azioni che ha deciso lei per questo caso (sue regole):")
         righe += [f"- {x}" for x in regole]
@@ -449,7 +456,7 @@ def frase_globale(r: dict) -> str | None:
     return f"nelle {a5['n']} allerte globali dal 2022 nessuna differenza chiara rispetto a un giorno qualsiasi"
 
 
-def testo_piu_titoli(titoli: list[dict], storie: dict, regole: list[tuple[str, str]]) -> str:
+def testo_piu_titoli(titoli: list[dict], storie: dict, regole: list[tuple[str, str]], simili: dict | None = None) -> str:
     """Un solo messaggio quando piu' titoli sono toccati nello stesso momento (niente raffica di messaggi)."""
     righe = [f"POSSIBILE IMPATTO SU {len(titoli)} TITOLI DEL SUO PORTAFOGLIO"]
     for t in titoli:
@@ -458,6 +465,8 @@ def testo_piu_titoli(titoli: list[dict], storie: dict, regole: list[tuple[str, s
         righe += [f"- {m}" for m in t["motivi"]]
         if storie.get(t["nome"]):
             righe.append(f"- In passato: {storie[t['nome']]}.")
+        if (simili or {}).get(t["nome"]):
+            righe.append(f"- Episodio simile: {simili[t['nome']]}.")
         rr = regole_titolo(t, regole)
         righe.append("- Sue regole: " + ("; ".join(rr) if rr else "nessuna per questo titolo"))
     link = list(dict.fromkeys(u for t in titoli for u in t["link"]))[:3]
@@ -465,3 +474,75 @@ def testo_piu_titoli(titoli: list[dict], storie: dict, regole: list[tuple[str, s
         righe += [""] + link
     righe += ["", AVVERTENZA]
     return "\n".join(righe)
+
+
+# --------------------------------------------------------------------------
+# Episodio passato piu' simile alle notizie di adesso (idea ripresa da bpy13/stock-advisor, licenza MIT, che cerca le
+# notizie passate simili per significato; qui si confrontano le parole dei titoli con quelle degli episodi storici)
+# --------------------------------------------------------------------------
+PAROLE_SCENARI = {
+    "Iraq invade il Kuwait (1990)": "iraq kuwait invasion invade saddam oil gulf annex",
+    "11 settembre (2001)": "terror attack hijack plane towers new york pentagon qaeda",
+    "Invasione dell'Iraq (2003)": "iraq invasion baghdad saddam ground war coalition troops",
+    "Attentati di Madrid (2004)": "terror bomb train madrid spain blast commuter",
+    "Attentati di Londra (2005)": "terror bomb london subway underground bus blast",
+    "Guerra in Libia (2011)": "libya gaddafi civil war oil output rebels tripoli",
+    "Crimea (2014)": "crimea russia annex peninsula troops ukraine referendum sevastopol",
+    "Abbattimento del volo MH17 (2014)": "plane shot down airliner missile donbas ukraine passenger",
+    "Attentati di Parigi (2015)": "terror attack paris gunmen shooting islamic state france",
+    "Brexit (2016)": "brexit referendum britain leave european union vote",
+    "Tentato golpe in Turchia (2016)": "turkey coup military erdogan ankara istanbul",
+    "Corea del Nord, 'fuoco e furia' (2017)": "north korea missile pyongyang threat guam kim",
+    "Corea del Nord, test della bomba H (2017)": "north korea nuclear test hydrogen bomb pyongyang kim",
+    "Dazi USA-Cina, inizio della guerra commerciale (2018)": "tariff china trade war import duties beijing",
+    "Dazi USA-Cina, rottura dei negoziati (2019)": "tariff china trade talks collapse duties beijing",
+    "Attacco agli impianti sauditi di Abqaiq (2019)": "saudi oil facility attack drone aramco abqaiq houthi",
+    "Uccisione di Soleimani (2020)": "iran general killed strike soleimani baghdad commander assassinat",
+    "Caduta di Kabul (2021)": "afghanistan taliban kabul fall evacuation withdrawal",
+    "Invasione dell'Ucraina (2022)": "russia invasion ukraine troops kyiv putin war offensive",
+    "Esercitazioni attorno a Taiwan (agosto 2022)": "taiwan china military drill exercise strait pelosi",
+    "Esercitazioni 'Joint Sword' attorno a Taiwan (2023)": "taiwan china military drill exercise strait blockade",
+    "Ammutinamento della Wagner (2023)": "wagner mutiny prigozhin rebellion moscow russia coup",
+    "Attacco del 7 ottobre in Israele (2023)": "hamas israel attack gaza hostages rockets war",
+    "Mar Rosso, stop delle grandi compagnie (dicembre 2023)": "red sea shipping houthi ships attack container maersk divert",
+    "Raid USA-UK sugli Houthi (2024)": "houthi strike yemen airstrike red sea",
+    "Primo attacco diretto dell'Iran a Israele (aprile 2024)": "iran israel drone missile attack direct",
+    "Missili iraniani su Israele (ottobre 2024)": "iran israel ballistic missile attack barrage",
+    "Dazi del 'Liberation Day' (2025)": "tariff trump reciprocal duties trade import",
+    "India-Pakistan, operazione Sindoor (2025)": "india pakistan strike kashmir military missile",
+    "Guerra Israele-Iran (giugno 2025)": "israel iran strike war nuclear missile",
+    "Raid USA sui siti nucleari iraniani (2025)": "iran nuclear site strike bomb fordow enrichment",
+    "Cattura di Maduro in Venezuela (2026)": "venezuela maduro capture caracas military operation",
+    "Hormuz quasi chiuso (marzo 2026)": "hormuz strait tanker shipping close iran oil blockade",
+}
+
+
+def scenari_simili(testi: list[str], teatri: list[str], n: int = 1) -> list[tuple[str, int]]:
+    """Episodi storici con piu' parole in comune con i titoli delle notizie di adesso (almeno 2 parole e 3 punti: lo
+    stesso teatro vale un punto in piu'). Restituisce [(nome episodio, punti)]."""
+    from storico import SCENARI
+    R = set().union(*[_radici(x) for x in testi]) if testi else set()
+    out = []
+    for nome, parole in PAROLE_SCENARI.items():
+        comuni = R & _radici(parole)
+        punti = len(comuni) + (1 if SCENARI.get(nome, {}).get("teatro") in teatri else 0)
+        if len(comuni) >= 2 and punti >= 3:
+            out.append((nome, punti))
+    return sorted(out, key=lambda x: -x[1])[:n]
+
+
+def frase_simile(t: dict, analisi: dict | None) -> str | None:
+    """'Episodio passato piu' simile: X; il titolo fece Y in 10 sedute (peggiore Z)'."""
+    sim = scenari_simili(t.get("notizie") or [], t.get("teatri") or [], n=3)
+    if not sim:
+        return None
+    sc = (analisi or {}).get("scenari") or {}
+    for nome, _ in sim:  # il primo episodio per cui il titolo esisteva gia'
+        if nome in sc:
+            x = sc[nome]
+            return (f"l'episodio passato piu' simile alle notizie di adesso e' {nome}: dopo, il titolo fece "
+                    f"{_pct(x['sedute_10'])} in 10 sedute (punto peggiore {_pct(x['minimo'])}). Un solo episodio: "
+                    "e' un esempio, non una previsione")
+    if analisi is None:
+        return f"l'episodio passato piu' simile alle notizie di adesso e' {sim[0][0]}"
+    return f"l'episodio passato piu' simile alle notizie di adesso e' {sim[0][0]}, ma il titolo allora non esisteva ancora"

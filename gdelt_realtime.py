@@ -1421,8 +1421,9 @@ def allerte_titoli(g: dict, stato: str, q: list[dict]) -> int:
         return 0
     regole = AV.leggi_regole(os.environ.get("REGOLE", ""))
     ind, A = leggi_storico_csv("storico_indice.csv"), leggi_storico_csv("backtest_allerte_storiche.csv")
-    storie = {}
+    storie, simili = {}, {}
     for t in da_avvisare[:8]:
+        a = None
         try:
             v = next(x for x in voci if (x.get("nome") or x.get("ticker")) == t["nome"])
             r = P.risolvi(v)
@@ -1431,11 +1432,12 @@ def allerte_titoli(g: dict, stato: str, q: list[dict]) -> int:
                 storie[t["nome"]] = (AV.frase_storia(a, t["teatri"][0]) if t["teatri"] else None) or AV.frase_globale(a)
         except Exception:  # noqa: BLE001  (niente nomi nei log pubblici)
             print("Storia di un titolo non calcolata")
+        simili[t["nome"]] = AV.frase_simile(t, a)
     if len(da_avvisare) <= 2:
         for t in da_avvisare:
-            telegram(AV.testo_titolo(t, storie.get(t["nome"]), AV.regole_titolo(t, regole)))
+            telegram(AV.testo_titolo(t, storie.get(t["nome"]), AV.regole_titolo(t, regole), simili.get(t["nome"])))
     else:  # piu' titoli insieme: un solo messaggio
-        telegram(AV.testo_piu_titoli(da_avvisare[:8], storie, regole))
+        telegram(AV.testo_piu_titoli(da_avvisare[:8], storie, regole, simili))
     print(f"Allerte per titolo inviate su Telegram: {len(da_avvisare[:8])}")
     return len(da_avvisare[:8])
 
