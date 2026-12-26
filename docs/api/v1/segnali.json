@@ -1,0 +1,840 @@
+{
+ "versione": "v1",
+ "generato": "2026-12-26T13:52+00:00",
+ "slot_gdelt": "20261226124500",
+ "stato": "NORMALE",
+ "regime": "NORMALE",
+ "indice": {
+  "sorpresa_1h": 1.146,
+  "pressione_24h": 0.5155,
+  "pressione_7g": 0.3546,
+  "pressione_30g": 0.1279,
+  "composito": 0.3112
+ },
+ "canale": "energia",
+ "canali_z": {
+  "energia": 1.3723,
+  "commercio": -0.1844,
+  "sistemico": -0.8185,
+  "politico": -1.8025,
+  "contenuto": 0.7108
+ },
+ "regioni_z": {
+  "Europa": 0.7932,
+  "Russia": 0.3768,
+  "Medio Oriente": 1.482,
+  "Asia-Pacifico": -0.8839,
+  "Americhe": -0.0866,
+  "Africa": 1.2789,
+  "Altro": -0.6336
+ },
+ "teatri": {
+  "Medio Oriente e Golfo": {
+   "z": 1.1923,
+   "notizie_ultima_ora": 23,
+   "prob_allerta_1g": {
+    "probabilita": 0.0437,
+    "banda_90": [
+     0.0319,
+     0.0588
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.3137,
+    "banda_90": [
+     0.248,
+     0.4434
+    ]
+   }
+  },
+  "Russia-Ucraina": {
+   "z": -0.0039,
+   "notizie_ultima_ora": 14,
+   "prob_allerta_1g": {
+    "probabilita": 0.4643,
+    "banda_90": [
+     0.3415,
+     0.5749
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.6974,
+    "banda_90": [
+     0.5658,
+     0.8134
+    ]
+   }
+  },
+  "Taiwan e Asia orientale": {
+   "z": -1.16,
+   "notizie_ultima_ora": 1,
+   "prob_allerta_1g": {
+    "probabilita": 0.0236,
+    "banda_90": [
+     0.0121,
+     0.0387
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.1946,
+    "banda_90": [
+     0.1214,
+     0.2683
+    ]
+   }
+  },
+  "Mar Rosso e Corno d'Africa": {
+   "z": 0.3451,
+   "notizie_ultima_ora": 4,
+   "prob_allerta_1g": {
+    "probabilita": 0.1124,
+    "banda_90": [
+     0.0783,
+     0.1519
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.3231,
+    "banda_90": [
+     0.233,
+     0.4079
+    ]
+   }
+  },
+  "India-Pakistan": {
+   "z": -0.3537,
+   "notizie_ultima_ora": 7,
+   "prob_allerta_1g": {
+    "probabilita": 0.1073,
+    "banda_90": [
+     0.0742,
+     0.1535
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.4468,
+    "banda_90": [
+     0.3563,
+     0.5491
+    ]
+   }
+  },
+  "Penisola coreana": {
+   "z": -0.5418,
+   "notizie_ultima_ora": 0,
+   "prob_allerta_1g": {
+    "probabilita": 0.0665,
+    "banda_90": [
+     0.0416,
+     0.0856
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.2867,
+    "banda_90": [
+     0.1844,
+     0.3773
+    ]
+   }
+  },
+  "Mar Cinese Meridionale": {
+   "z": -0.7687,
+   "notizie_ultima_ora": 0,
+   "prob_allerta_1g": {
+    "probabilita": 0.0405,
+    "banda_90": [
+     0.0257,
+     0.0559
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.2114,
+    "banda_90": [
+     0.1314,
+     0.2647
+    ]
+   }
+  },
+  "America Latina": {
+   "z": 0.9592,
+   "notizie_ultima_ora": 8,
+   "prob_allerta_1g": {
+    "probabilita": 0.1445,
+    "banda_90": [
+     0.1014,
+     0.1864
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.4365,
+    "banda_90": [
+     0.3492,
+     0.5465
+    ]
+   }
+  },
+  "Nord Africa e Sahel": {
+   "z": 0.3492,
+   "notizie_ultima_ora": 5,
+   "prob_allerta_1g": {
+    "probabilita": 0.1105,
+    "banda_90": [
+     0.0687,
+     0.1543
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.5158,
+    "banda_90": [
+     0.4117,
+     0.6221
+    ]
+   }
+  },
+  "Balcani e Caucaso": {
+   "z": 0.901,
+   "notizie_ultima_ora": 3,
+   "prob_allerta_1g": {
+    "probabilita": 0.2281,
+    "banda_90": [
+     0.1845,
+     0.2849
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.4314,
+    "banda_90": [
+     0.3599,
+     0.5133
+    ]
+   }
+  },
+  "Resto del mondo": {
+   "z": 0.9454,
+   "notizie_ultima_ora": 19,
+   "prob_allerta_1g": {
+    "probabilita": 0.0,
+    "banda_90": [
+     0.0,
+     0.0
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.008,
+    "banda_90": [
+     0.0013,
+     0.0297
+    ]
+   }
+  }
+ },
+ "previsione_globale": {
+  "prob_allerta_1g": {
+   "probabilita": 0.0666,
+   "banda_90": [
+    0.03,
+    0.1049
+   ]
+  },
+  "prob_allerta_7g": {
+   "probabilita": 0.1383,
+   "banda_90": [
+    0.0625,
+    0.2452
+   ]
+  }
+ },
+ "stretti": {
+  "Hormuz": {
+   "z_notizie": 0.4079,
+   "transiti_7g": 3.7143,
+   "variazione_transiti_pct": -94.4376,
+   "z_transiti": -1.6677,
+   "rischio": 3.1155
+  },
+  "Malacca": {
+   "z_notizie": -0.505,
+   "transiti_7g": 213.1429,
+   "variazione_transiti_pct": -6.2704,
+   "z_transiti": -1.3669,
+   "rischio": 3.7337
+  },
+  "Suez": {
+   "z_notizie": 0.9046,
+   "transiti_7g": 43.0,
+   "variazione_transiti_pct": 7.7778,
+   "z_transiti": 0.7935,
+   "rischio": 0.5021
+  },
+  "Bab el-Mandeb": {
+   "z_notizie": 0.5137,
+   "transiti_7g": 28.5714,
+   "variazione_transiti_pct": -13.6231,
+   "z_transiti": -1.0803,
+   "rischio": 0.4548
+  },
+  "Stretti turchi": {
+   "z_notizie": -0.4232,
+   "transiti_7g": 51.8571,
+   "variazione_transiti_pct": -41.3951,
+   "z_transiti": -2.4077,
+   "rischio": 0.5958
+  },
+  "Stretti danesi": {
+   "z_notizie": -0.2546,
+   "transiti_7g": 38.7143,
+   "variazione_transiti_pct": -13.2195,
+   "z_transiti": -1.4357,
+   "rischio": 0.3568
+  },
+  "Panama": {
+   "z_notizie": -0.1537,
+   "transiti_7g": 27.5714,
+   "variazione_transiti_pct": -6.3511,
+   "z_transiti": -0.4797,
+   "rischio": 0.1822
+  },
+  "Taiwan": {
+   "z_notizie": -0.3476,
+   "transiti_7g": 205.4286,
+   "variazione_transiti_pct": -12.9459,
+   "z_transiti": -1.5949,
+   "rischio": 2.6336
+  },
+  "Capo di Buona Speranza": {
+   "z_notizie": null,
+   "transiti_7g": 72.2857,
+   "variazione_transiti_pct": -18.2386,
+   "z_transiti": -1.8577,
+   "rischio": null
+  }
+ },
+ "rotte": {
+  "Golfo -> Asia (petrolio e GNL)": {
+   "stretti": [
+    "Hormuz",
+    "Malacca"
+   ],
+   "rischio": 3.7337,
+   "punto_critico": "Malacca"
+  },
+  "Golfo -> Europa (petrolio e GNL)": {
+   "stretti": [
+    "Hormuz",
+    "Bab el-Mandeb",
+    "Suez"
+   ],
+   "rischio": 3.1155,
+   "punto_critico": "Hormuz"
+  },
+  "Asia -> Europa (container)": {
+   "stretti": [
+    "Malacca",
+    "Bab el-Mandeb",
+    "Suez"
+   ],
+   "rischio": 3.7337,
+   "punto_critico": "Malacca"
+  },
+  "Asia orientale (chip e container)": {
+   "stretti": [
+    "Taiwan",
+    "Malacca"
+   ],
+   "rischio": 3.7337,
+   "punto_critico": "Malacca"
+  },
+  "Mar Nero (grano e petrolio)": {
+   "stretti": [
+    "Stretti turchi"
+   ],
+   "rischio": 0.5958,
+   "punto_critico": "Stretti turchi"
+  },
+  "Baltico (petrolio russo)": {
+   "stretti": [
+    "Stretti danesi"
+   ],
+   "rischio": 0.3568,
+   "punto_critico": "Stretti danesi"
+  },
+  "Pacifico <-> Atlantico": {
+   "stretti": [
+    "Panama"
+   ],
+   "rischio": 0.1822,
+   "punto_critico": "Panama"
+  }
+ },
+ "transiti_ultimo_giorno": "2026-12-20",
+ "assicurazioni": [
+  {
+   "linea": "Marine war (scafi e carichi)",
+   "livello": "alto",
+   "z": 2.4077
+  },
+  {
+   "linea": "Aviazione war risk",
+   "livello": "attenzione",
+   "z": 1.0821
+  },
+  {
+   "linea": "Violenza politica e terrorismo",
+   "livello": "alto",
+   "z": 3.5947
+  },
+  {
+   "linea": "Rischio politico e credito commerciale",
+   "livello": "normale",
+   "z": -0.1844
+  },
+  {
+   "linea": "Energia (onshore e offshore)",
+   "livello": "attenzione",
+   "z": 1.3723
+  },
+  {
+   "linea": "Cyber",
+   "livello": "normale",
+   "z": -0.5624
+  },
+  {
+   "linea": "Investimenti e solvibilita'",
+   "livello": "normale",
+   "z": 0.3112
+  }
+ ],
+ "mercati": {
+  "^STOXX50E": {
+   "nome": "Euro Stoxx 50",
+   "prezzo": 6257.19,
+   "var_giorno": 1.363,
+   "z_15m": 1.9445,
+   "aperto": false
+  },
+  "FTSEMIB.MI": {
+   "nome": "FTSE MIB",
+   "prezzo": 51192.94,
+   "var_giorno": 1.101,
+   "z_15m": 0.1165,
+   "aperto": false
+  },
+  "^GSPC": {
+   "nome": "S&P 500",
+   "prezzo": 7430.93,
+   "var_giorno": 0.711,
+   "z_15m": 0.465,
+   "aperto": false
+  },
+  "EEM": {
+   "nome": "Mercati emergenti (EEM)",
+   "prezzo": 57.11,
+   "var_giorno": 0.299,
+   "z_15m": -0.4916,
+   "aperto": false
+  },
+  "^VIX": {
+   "nome": "VIX",
+   "prezzo": 14.82,
+   "var_giorno": 0.0,
+   "z_15m": 0.2947,
+   "aperto": false
+  },
+  "BZ=F": {
+   "nome": "Brent",
+   "prezzo": 88.22,
+   "var_giorno": -0.26,
+   "z_15m": -0.7667,
+   "aperto": false
+  },
+  "CL=F": {
+   "nome": "WTI",
+   "prezzo": 80.93,
+   "var_giorno": -0.443,
+   "z_15m": -1.1158,
+   "aperto": false
+  },
+  "TTF=F": {
+   "nome": "Gas TTF",
+   "prezzo": 63.871,
+   "var_giorno": -3.936,
+   "z_15m": null,
+   "aperto": false
+  },
+  "GC=F": {
+   "nome": "Oro",
+   "prezzo": 3646.7,
+   "var_giorno": 0.777,
+   "z_15m": 0.5754,
+   "aperto": false
+  },
+  "^TNX": {
+   "nome": "Rendimento Treasury 10a",
+   "prezzo": 5.028,
+   "var_giorno": 0.0,
+   "z_15m": -0.0788,
+   "aperto": false
+  },
+  "EURUSD=X": {
+   "nome": "EUR/USD",
+   "prezzo": 1.0704,
+   "var_giorno": 0.0428,
+   "z_15m": -0.0155,
+   "aperto": false
+  },
+  "FRO": {
+   "nome": "Frontline (petroliere)",
+   "prezzo": 51.32,
+   "var_giorno": 1.303,
+   "z_15m": -1.5437,
+   "aperto": false
+  },
+  "STNG": {
+   "nome": "Scorpio Tankers",
+   "prezzo": 81.29,
+   "var_giorno": 0.321,
+   "z_15m": 0.6212,
+   "aperto": false
+  },
+  "DHT": {
+   "nome": "DHT (petroliere)",
+   "prezzo": 23.87,
+   "var_giorno": 1.23,
+   "z_15m": -2.1878,
+   "aperto": false
+  },
+  "RHM.DE": {
+   "nome": "Rheinmetall",
+   "prezzo": 824.3,
+   "var_giorno": 3.555,
+   "z_15m": 0.1558,
+   "aperto": false
+  },
+  "ITA": {
+   "nome": "Difesa USA (ITA)",
+   "prezzo": 75.85,
+   "var_giorno": 0.717,
+   "z_15m": -0.7411,
+   "aperto": false
+  },
+  "MUV2.DE": {
+   "nome": "Munich Re",
+   "prezzo": 595.8,
+   "var_giorno": 0.983,
+   "z_15m": -1.0519,
+   "aperto": false
+  },
+  "SREN.SW": {
+   "nome": "Swiss Re",
+   "prezzo": 151.6,
+   "var_giorno": 0.966,
+   "z_15m": -0.763,
+   "aperto": false
+  }
+ },
+ "panieri": {
+  "Riassicuratori": {
+   "var_giorno": 0.7027,
+   "vs_mercato": -0.6603
+  },
+  "Assicuratori Europa": {
+   "var_giorno": 1.493,
+   "vs_mercato": 0.13
+  },
+  "Specialisti Lloyd's": {
+   "var_giorno": 0.037,
+   "vs_mercato": -0.243
+  },
+  "Assicuratori USA": {
+   "var_giorno": 0.9178,
+   "vs_mercato": 0.2068
+  },
+  "Difesa": {
+   "var_giorno": 1.1783,
+   "vs_mercato": -0.1847
+  },
+  "Petroliere": {
+   "var_giorno": 0.9513,
+   "vs_mercato": 0.2403
+  },
+  "Container": {
+   "var_giorno": -0.34,
+   "vs_mercato": -1.703
+  }
+ },
+ "notizie": [
+  {
+   "titolo": "Russia violates ceasefire 7,383 times in 48 hours – General Staff",
+   "url": "https://en.interfax.com.ua/news/general/1258178.html",
+   "impatto": 10.0,
+   "testate": 5,
+   "luogo": "Kherson, Khersons'ka Oblast', Ukraine",
+   "paese_fips": "UP",
+   "canali": "contenuto",
+   "teatri": "Russia-Ucraina"
+  },
+  {
+   "titolo": "Russian strikes leave large swathes of Kyiv without water and power as Christmas truce ends",
+   "url": "https://krdo.com/news/national-world/cnn-world/2026/12/26/russian-missiles-and-drones-pummel-ukraine-as-christmas-truce-ends/",
+   "impatto": 10.0,
+   "testate": 32,
+   "luogo": "Kremlin, Moskva, Russia",
+   "paese_fips": "RS",
+   "canali": "politico,contenuto",
+   "teatri": "Russia-Ucraina"
+  },
+  {
+   "titolo": "Russia hits Kyiv after truce ends; Finland probes suspected Russian airspace breach",
+   "url": "https://abcnews.com/International/wireStory/russia-hits-kyiv-after-christmas-truce-ends-finland-139184061",
+   "impatto": 10.0,
+   "testate": 32,
+   "luogo": "Moscow, Moskva, Russia",
+   "paese_fips": "RS",
+   "canali": "contenuto",
+   "teatri": "Russia-Ucraina"
+  },
+  {
+   "titolo": "Kuwait Condemns Attacks from Iraq Claimed by Kataib Hezbollah",
+   "url": "https://english.aawsat.com/gulf/5356996-kuwait-condemns-attacks-iraq-claimed-kataib-hezbollah",
+   "impatto": 10.0,
+   "testate": 11,
+   "luogo": "Tehran, Tehran, Iran",
+   "paese_fips": "IR",
+   "canali": "contenuto",
+   "teatri": "Medio Oriente e Golfo"
+  },
+  {
+   "titolo": "UPDATE: Four Palestinians killed in Israeli drone strikes across Gaza since dawn",
+   "url": "https://english.wafa.ps/Pages/Details/178125",
+   "impatto": 10.0,
+   "testate": 19,
+   "luogo": "Gaza City, Israel (general), Israel",
+   "paese_fips": "IS",
+   "canali": "contenuto",
+   "teatri": "Medio Oriente e Golfo"
+  },
+  {
+   "titolo": "US warship spotted off Cuba as Havana sounds sirens and prepares for invasion",
+   "url": "https://www.bankingnews.gr/diethni/articles/919279/us-warship-spotted-off-cuba-as-havana-sounds-sirens-and-prepares-for-invasion",
+   "impatto": 10.0,
+   "testate": 10,
+   "luogo": "White House, District of Columbia, United States",
+   "paese_fips": "US",
+   "canali": "energia,commercio,politico",
+   "teatri": "America Latina"
+  },
+  {
+   "titolo": "Report: Iraqi Delegation in Iran for Talks on Tanker Attacks, Factions",
+   "url": "https://english.aawsat.com/arab-world/5357064-report-iraqi-delegation-iran-talks-tanker-attacks-factions",
+   "impatto": 10.0,
+   "testate": 9,
+   "luogo": "Baghdad, Baghdad, Iraq",
+   "paese_fips": "IZ",
+   "canali": "energia,commercio,contenuto",
+   "teatri": "Medio Oriente e Golfo"
+  },
+  {
+   "titolo": "Reports: US Steps Up Military Preparations As Trump Seeks To Topple Cuba's Communist Regime",
+   "url": "https://www.i24news.tv/en/news/international/latin-america/artc-reports-us-steps-up-military-preparations-as-trump-seeks-to-topple-cuba-s-communist-regime",
+   "impatto": 10.0,
+   "testate": 6,
+   "luogo": "Havana, Ciudad de La Habana, Cuba",
+   "paese_fips": "CU",
+   "canali": "energia,commercio",
+   "teatri": "America Latina"
+  },
+  {
+   "titolo": "One dead in Kyiv as Russia resumes missile strikes after Christmas truce | Indiablooms - First Portal on Digital News Management",
+   "url": "https://www.indiablooms.com/world/one-dead-in-kyiv-as-russia-resumes-missile-strikes-after-christmas-truce/details",
+   "impatto": 10.0,
+   "testate": 8,
+   "luogo": "Porvoo, Uusimaa Region, Finland",
+   "paese_fips": "FI",
+   "canali": "politico,contenuto",
+   "teatri": "Russia-Ucraina,India-Pakistan"
+  },
+  {
+   "titolo": "IDF kills two terrorists crossing northern Gaza 'yellow line,' names Palestinian Islamic Jihad man",
+   "url": "https://www.jpost.com/israel-news/defense-news/article-919396",
+   "impatto": 10.0,
+   "testate": 19,
+   "luogo": "Gaza, Israel (general), Israel",
+   "paese_fips": "IS",
+   "canali": "politico,contenuto",
+   "teatri": "Medio Oriente e Golfo"
+  },
+  {
+   "titolo": "Iraq militia says it attacked US base in Kuwait",
+   "url": "https://www.samaa.tv/2087362908-iraq-militia-says-it-attacked-us-base-in-kuwait",
+   "impatto": 10.0,
+   "testate": 11,
+   "luogo": "Tehran, Tehran, Iran",
+   "paese_fips": "IR",
+   "canali": "contenuto",
+   "teatri": "Medio Oriente e Golfo"
+  },
+  {
+   "titolo": "Russia resumes attacks on Kyiv hours after Christmas cease-fire ends",
+   "url": "https://www.dailysabah.com/world/europe/russia-resumes-attacks-on-kyiv-hours-after-christmas-cease-fire-ends",
+   "impatto": 10.0,
+   "testate": 29,
+   "luogo": "Kyiv, Kyyiv, Misto, Ukraine",
+   "paese_fips": "UP",
+   "canali": "",
+   "teatri": "Russia-Ucraina"
+  },
+  {
+   "titolo": "Head of Canada's spy agency links drive-by shootings in Toronto to Iran",
+   "url": "https://www.theglobeandmail.com/politics/article-csis-links-toronto-drive-by-shootings-to-iran/",
+   "impatto": 10.0,
+   "testate": 4,
+   "luogo": "Beijing, Beijing, China",
+   "paese_fips": "CH",
+   "canali": "contenuto",
+   "teatri": "Medio Oriente e Golfo,Taiwan e Asia orientale"
+  },
+  {
+   "titolo": "Boko Haram attack kills 56 Chadian soldiers, army says; some 200 militia members also died",
+   "url": "https://www.cbsnews.com/news/boko-haram-attack-chad/",
+   "impatto": 10.0,
+   "testate": 5,
+   "luogo": "Lake Chad, Nigeria (general), Nigeria",
+   "paese_fips": "NI",
+   "canali": "politico,contenuto",
+   "teatri": "Nord Africa e Sahel"
+  },
+  {
+   "titolo": "56 Chadian soldiers killed in clash with Boko Haram insurgents - Latest News In Nigeria, Nigeria News Today, Your Online Nigerian Newspaper",
+   "url": "https://www.nigerianeye.com/2026/12/56-chadian-soldiers-killed-in-clash.html",
+   "impatto": 10.0,
+   "testate": 5,
+   "luogo": "Lake Chad, Nigeria (general), Nigeria",
+   "paese_fips": "NI",
+   "canali": "contenuto",
+   "teatri": "Nord Africa e Sahel"
+  }
+ ],
+ "dichiarazioni": [
+  {
+   "pubblicato": "2026-12-26T07:00+00:00",
+   "ente": "Nvidia (Jensen Huang)",
+   "ambito": "aziende",
+   "titolo": "AI & Tech Stream (@aitechstream): \"Jensen Huang claims China is just nanoseconds behind the U.S. in AI.\"",
+   "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE96RXhPWlVteFI4R29EYXJjakh0OWxEemthMmhtWHVNMDM2aGJWdTRKaHlTdHRUZXRmM3ZwX1FnclhMSWViSkc5bG1pbHlTZmpoYkNURDd4eHF1YnFpWWNudg?oc=5",
+   "tono": "n.d.",
+   "rilevanza": "alta",
+   "teatri": "Taiwan e Asia orientale",
+   "mercati": "NVDA SMH TSM FXI ^HSI HG=F",
+   "dopo_1_ora": "Nvidia +0.00%, Semiconduttori (SMH) +0.00%, TSMC (ADR) +0.00%, Cina large cap (FXI) +0.00%"
+  },
+  {
+   "pubblicato": "2026-12-26T06:12+00:00",
+   "ente": "Nvidia (Jensen Huang)",
+   "ambito": "aziende",
+   "titolo": "Trump says Jensen Huang controversy hurt US economy, discussed issue with China’s Xi Jinping",
+   "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOTlBQMDhxSHJyWTdqTWZSd0JuZ0E4MHNxU1BPRS1nbjlEWl9rVUdOdXB6SXo2YmlVcjRkWUxJOG54RERqS3RNTHlrYlVIbFpBdHZrb2N2WWtMLWtBNk5uSkt0SU5HX0hKcFJLTzJKbEVCbVVVV1hMb3ZicFNTRWpUaS05cldSWGRvclJSMExEN1lQVHdKVkpSMnV5ZFJVX0hJc0J5OWpZaW5BOUJLaDBSWmJjVGZyNGc?oc=5",
+   "tono": "n.d.",
+   "rilevanza": "alta",
+   "teatri": "Taiwan e Asia orientale",
+   "mercati": "NVDA SMH TSM FXI ^HSI HG=F",
+   "dopo_1_ora": ""
+  },
+  {
+   "pubblicato": "2026-12-26T06:07+00:00",
+   "ente": "Nvidia (Jensen Huang)",
+   "ambito": "aziende",
+   "titolo": "US lawmaker says Nvidia’s Jensen Huang evaded questions with ‘I don’t know, I don’t recall’ at a closed-door interview",
+   "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE9JTDZSYURuSVBvQ2ZJX2ZDbTZjV0RWTERzUlBQRG1FYWQ4ZnpGcjl4ZjNucjdmRnl5ZGU2dms0dThiU3d2djZ6b3F6SGVhVmR4endzYlR6am5HR2hqMUE?oc=5",
+   "tono": "n.d.",
+   "rilevanza": "alta",
+   "teatri": "Taiwan e Asia orientale",
+   "mercati": "NVDA SMH TSM",
+   "dopo_1_ora": ""
+  },
+  {
+   "pubblicato": "2026-12-26T04:26+00:00",
+   "ente": "Nvidia (Jensen Huang)",
+   "ambito": "aziende",
+   "titolo": "Nvidia CEO Jensen Huang Resigns Amid Allegations of Links Between Former Associate and Chinese Intelligence",
+   "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxOUW5HR2liNmk1bF9idU5KWFBfMTBIWFZQY3l1cUVNMXA5bWRLelJlcWppblJEUm8zZFB3WEotbklnMFVaZG00Z180NUw4UUg0OHRsZ0dpZmxxWm5iZVpnQjNaZENXand3ZGdiQjUxamhLV0J1bno2dnRrN2RtUjN1REdUZlRid2NldDBqdHRTcjJxd1FTU2kyTC1wc2NlLXlKSDYzc21DQW9NZ21DUWVzMFAta2RjbkxhMFc2V3RFRTh5TXJoUFlhOTYtbkc3dw?oc=5",
+   "tono": "n.d.",
+   "rilevanza": "alta",
+   "teatri": "Taiwan e Asia orientale",
+   "mercati": "NVDA SMH TSM FXI ^HSI HG=F",
+   "dopo_1_ora": ""
+  },
+  {
+   "pubblicato": "2026-12-25T23:40+00:00",
+   "ente": "Nvidia (Jensen Huang)",
+   "ambito": "aziende",
+   "titolo": "Kate McKinnon and Bowen Yang's 'SNL' Parody of Jensen Huang Could Become 'More Memorable Than His Explanation,' PR Expert Warns",
+   "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE1HQkxlaWxDd1RhQnJRZDVPeDVKUk9xb3hsQVBpZ1pWam5YMmdVa1ktNGJaSGFISTE2NkdxSUpUclVYMlBYaTFFdGFiVUZSNTJjaHI3czdtTUpaYTl0TnZ6SF9DaTV1Wlpfd2dBbGdrTkRyVzlMNlBPN2RabFRDUQ?oc=5",
+   "tono": "n.d.",
+   "rilevanza": "alta",
+   "teatri": "Taiwan e Asia orientale",
+   "mercati": "NVDA SMH TSM",
+   "dopo_1_ora": ""
+  },
+  {
+   "pubblicato": "2026-12-25T20:20+00:00",
+   "ente": "Nvidia (Jensen Huang)",
+   "ambito": "aziende",
+   "titolo": "NVIDIA PLUNGES AS JENSEN HUANG’S SECRET AFFAIRS AND CHINESE SPY SCANDAL TRIGGER AI MARKET PANIC",
+   "link": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxNZ25ER2N0REZnNDNESmYyYXRPTUJEVF9yNFpRcVctbFJnQzRXNGtLU0VBVjlfZVlQc3BGSXlFNEtkTFp1d2NoTXdEVEVETWwzcVFzSkktZWJiR0ZxSzROR1ZBRjdVamNaVUdwQ0Q1UWRvMENBMlhkRV9nd2J5M09MWmNkeTJabmZIT1h1bjJUZExPV2Y5eXp3ejlmYVFhZGs0Y2pETFBNdmp6LUpyWUxqUkFlalY4d21oZVFrYkx4WEprclZjREd4UXVxajlKNl9vdFN0MkdqUTBmRUhHcGdfcG9ZQUFZYms?oc=5",
+   "tono": "n.d.",
+   "rilevanza": "alta",
+   "teatri": "Taiwan e Asia orientale",
+   "mercati": "NVDA SMH TSM FXI ^HSI HG=F",
+   "dopo_1_ora": ""
+  },
+  {
+   "pubblicato": "2026-12-25T18:18+00:00",
+   "ente": "Nvidia (Jensen Huang)",
+   "ambito": "aziende",
+   "titolo": "King Charles hosted Jensen Huang in September. On Christmas he warned of the ‘white heat of technology’",
+   "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNQUdSb2w5Sng5QThUb081TzNENVN5U2tKTUVpSFFnbl9waHhMekJua1ZybE9keU9UcTNNM1d0NnBQOGRyb3g5aFBSc3kyajMxdXVSY3E4TTZCMUUzYjlVTXpDa09DVWx3VTlrM21NQklSU1BvMkFLN2pVbzc2NEkzbnEyOUgyaVZJUk42ak9oLTY?oc=5",
+   "tono": "n.d.",
+   "rilevanza": "alta",
+   "teatri": "Taiwan e Asia orientale",
+   "mercati": "NVDA SMH TSM",
+   "dopo_1_ora": ""
+  },
+  {
+   "pubblicato": "2026-12-25T17:09+00:00",
+   "ente": "Nvidia (Jensen Huang)",
+   "ambito": "aziende",
+   "titolo": "Jon Stewart Says Jensen Huang's Affair Scandal Is Distracting From the 'Larger Issue' of Nvidia Chips, China and Donald Trump",
+   "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9MLTRsellIVDhEejJxRWVrSEN4bExuazE2MTFSSGtpellRUUlCWGJ0WUN4UVdTRWtoaDZFR2d4RUd1VEZRcFROTTV4RWd0QWx2a2R1R3drYVhUdnM2c0hlajVELUpOaVFhSmw3Q2FxZm9QLWVyUVdseWxNN1NHODA?oc=5",
+   "tono": "n.d.",
+   "rilevanza": "alta",
+   "teatri": "Taiwan e Asia orientale",
+   "mercati": "NVDA SMH TSM FXI ^HSI HG=F",
+   "dopo_1_ora": ""
+  },
+  {
+   "pubblicato": "2026-12-25T15:07+00:00",
+   "ente": "Nvidia (Jensen Huang)",
+   "ambito": "aziende",
+   "titolo": "Jensen Huang makes surprise appearance at Nvidia conference a day after congressional hearing",
+   "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE16MVVrQ3dzRjJEU0N3ZTExWHhyVFQwQUtEVXNNa3NqSUZfWWJmU2MxaUlweEloSEpWbkMyY3hKYkE2VzFLeEtzbldRXzRzeEJMVWxZVC1QZ2dDZDQ5LVE?oc=5",
+   "tono": "n.d.",
+   "rilevanza": "alta",
+   "teatri": "Taiwan e Asia orientale",
+   "mercati": "NVDA SMH TSM",
+   "dopo_1_ora": ""
+  },
+  {
+   "pubblicato": "2026-12-25T14:19+00:00",
+   "ente": "Nvidia (Jensen Huang)",
+   "ambito": "aziende",
+   "titolo": "Donald Trump plays down AI dangers during call with Nvidia chief Jensen Huang",
+   "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE9fTVoxLUZqZTlZVXMxUzVWLWdHZmkxZWZOdzVkOFd4REZNSmI0bVlIQl91V3FRSEhMcFBuUFF0cjBMTm03YXBSbU9McGpNUS1OdHVpd3dmbmN6Y1RwYWc?oc=5",
+   "tono": "n.d.",
+   "rilevanza": "alta",
+   "teatri": "Taiwan e Asia orientale",
+   "mercati": "NVDA SMH TSM",
+   "dopo_1_ora": ""
+  }
+ ],
+ "avvertenze": "Regole di lavoro trasparenti, non consulenza finanziaria. Probabilita' dall'indice giornaliero GDELT 1.0, verificate fuori campione: vedi previsioni.json nel ramo storico."
+}

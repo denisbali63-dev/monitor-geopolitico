@@ -1,0 +1,1624 @@
+{
+ "stato": "NORMALE",
+ "gdelt": {
+  "ts": "20261226124500",
+  "indice": 1.1460287225182688,
+  "z_quota": 0.9888961850384527,
+  "z_tono": 1.303161259998085,
+  "z_estremi": 1.0820585084115657,
+  "z_deesc": 0.8246286809249356,
+  "pressione": 0.5154692048900592,
+  "stretti": {
+   "Hormuz": {
+    "n": 1,
+    "z": 0.4078709185964546
+   },
+   "Malacca": {
+    "n": 0,
+    "z": -0.5050472289958413
+   },
+   "Suez": {
+    "n": 9,
+    "z": 0.9045968417013787
+   },
+   "Bab el-Mandeb": {
+    "n": 1,
+    "z": 0.5136554366915984
+   },
+   "Stretti danesi": {
+    "n": 0,
+    "z": -0.25464271073968203
+   },
+   "Stretti turchi": {
+    "n": 0,
+    "z": -0.4231741564811436
+   },
+   "Panama": {
+    "n": 0,
+    "z": -0.1537491026580702
+   },
+   "Taiwan": {
+    "n": 0,
+    "z": -0.34760873178674206
+   }
+  },
+  "canale": "energia",
+  "z_canali": {
+   "energia": 1.3722677216913017,
+   "commercio": -0.18435419134052783,
+   "sistemico": -0.8184984966934266,
+   "politico": -1.8024980309820162,
+   "contenuto": 0.71077286754615
+  },
+  "z_regioni": {
+   "Europa": 0.7931984223366831,
+   "Russia": 0.3767712520274767,
+   "Medio Oriente": 1.4819825345759008,
+   "Asia-Pacifico": -0.8839151354756662,
+   "Americhe": -0.08661860238345372,
+   "Africa": 1.2788564170687438,
+   "Altro": -0.6335762313732018
+  },
+  "z_assic": {
+   "marittimo": 1.6326896761263492,
+   "aviazione": -0.6999597968373323,
+   "terrorismo": 3.59469911106901,
+   "politico": -0.8042995005595159,
+   "cyber": -0.5623551949525994
+  },
+  "n_assic": {
+   "marittimo": 57,
+   "aviazione": 0,
+   "terrorismo": 146,
+   "politico": 19,
+   "cyber": 34
+  },
+  "teatri": {
+   "Medio Oriente e Golfo": {
+    "n": 23,
+    "z": 1.1923052195261863
+   },
+   "Russia-Ucraina": {
+    "n": 14,
+    "z": -0.003916947852005738
+   },
+   "Taiwan e Asia orientale": {
+    "n": 1,
+    "z": -1.1600114296695994
+   },
+   "Mar Rosso e Corno d'Africa": {
+    "n": 4,
+    "z": 0.34507896373722935
+   },
+   "India-Pakistan": {
+    "n": 7,
+    "z": -0.35373313889460456
+   },
+   "Penisola coreana": {
+    "n": 0,
+    "z": -0.5417645260419307
+   },
+   "Mar Cinese Meridionale": {
+    "n": 0,
+    "z": -0.7687001107839426
+   },
+   "America Latina": {
+    "n": 8,
+    "z": 0.9592223650995608
+   },
+   "Nord Africa e Sahel": {
+    "n": 5,
+    "z": 0.3492174989969338
+   },
+   "Balcani e Caucaso": {
+    "n": 3,
+    "z": 0.9010118713560504
+   },
+   "Resto del mondo": {
+    "n": 19,
+    "z": 0.9454430992147015
+   }
+  },
+  "slot_presenti": 179,
+  "slot_attesi": 192,
+  "notizie_geo": 80,
+  "notizie_tot": 465,
+  "affidabile": true,
+  "esempi": {
+   "energia": [
+    "https://www.ghanamma.com/2026/12/26/kemi-seba-paying-the-price-for-african-freedom/",
+    "https://ottawasun.com/news/stopwatch-gang-associate-back-in-court/",
+    "https://www.samaa.tv/2087362909-boko-haram-attack-kills-56-chadian-soldiers-injures-145",
+    "https://www.i24news.tv/en/news/international/latin-america/artc-reports-us-steps-up-military-preparations-as-trump-seeks-to-topple-cuba-s-communist-regime",
+    "https://www.express.co.uk/news/uk/2277136/brexit-uk-economy-to-overtake-germany",
+    "https://www.rferl.org/a/iraq-delegation-iran-kuwait-tanker-attack/33928245.html",
+    "http://www.laosnews.net/news/279526179/india-believes-in-peace-but-wont-compromise-on-citizens-safety-national-integrity-rajnath-singh-at-veer-baal-diwas-event",
+    "https://www.bankingnews.gr/diethni/articles/919279/us-warship-spotted-off-cuba-as-havana-sounds-sirens-and-prepares-for-invasion",
+    "https://albeu.com/english/another-oil-tanker-catches-fire-east-of-the-strait-of-hormuz-suspected-of-striking-a-sea-mine/1155330/",
+    "https://www.citizen.co.za/news/south-africa/sa-warns-trump-against-military-action-cuba-braces-possible-us-attack/",
+    "https://newsday.co.zw/article/bullets-for-critics-maybachs-for-ministers-political-violence-and-public-collapse-in-zimbabwe",
+    "https://www.freemalaysiatoday.com/category/world/2026/12/26/iraqi-delegation-in-iran-for-talks-on-tanker-attacks-armed-groups"
+   ],
+   "commercio": [
+    "https://www.ghanamma.com/2026/12/26/fani-kayode-should-focus-on-normalising-nigerias-fraternal-relationship-with-south-africa/",
+    "https://www.samaa.tv/2087362913-iran-sees-no-serious-ceasefire-negotiations-with-us",
+    "http://www.russiaherald.com/news/279526094/russia-resumes-strikes-on-ukraine-military-infrastructure-after-truce",
+    "https://www.i24news.tv/en/news/international/latin-america/artc-reports-us-steps-up-military-preparations-as-trump-seeks-to-topple-cuba-s-communist-regime",
+    "https://mobile.naharnet.com/stories/en/324653-yemen-s-houthis-seize-key-peak-overlooking-besieged-city",
+    "https://www.ghanamma.com/2026/12/26/cyber-security-authority-and-registrar-of-companies-settle-licensing-dispute/",
+    "https://www.bankingnews.gr/diethni/articles/919279/us-warship-spotted-off-cuba-as-havana-sounds-sirens-and-prepares-for-invasion",
+    "https://www.ghanamma.com/2026/12/26/us-warship-spotted-off-the-coast-of-cuba-amid-mounting-tensions/",
+    "https://www.hawaiitribune-herald.com/2026/12/26/nation-world-news/finland-says-object-it-shot-down-was-highly-likely-russian-cruise-missile-reports-new-airspace-violation/",
+    "https://www.citizen.co.za/news/south-africa/sa-warns-trump-against-military-action-cuba-braces-possible-us-attack/",
+    "https://www.freemalaysiatoday.com/category/world/2026/12/26/iraqi-delegation-in-iran-for-talks-on-tanker-attacks-armed-groups",
+    "https://www.arabnews.com/world/indian-seafarers-groups-raise-concerns-after-sailors-go-missing-following-vessel-attack-off-oman-3017842"
+   ],
+   "sistemico": [
+    "https://www.ghanamma.com/2026/12/26/kemi-seba-paying-the-price-for-african-freedom/",
+    "https://www.rte.ie/brainstorm/2026/1224/1185007-wren-st-stephens-day-ireland-folklore-traditions-bad-luck/",
+    "https://www.euronews.com/2026/12/26/serbia-holds-presidential-elections-after-factory-blast-and-political-shift",
+    "http://www.laosnews.net/news/279526179/india-believes-in-peace-but-wont-compromise-on-citizens-safety-national-integrity-rajnath-singh-at-veer-baal-diwas-event"
+   ],
+   "politico": [
+    "https://www.ghanamma.com/2026/12/26/kemi-seba-paying-the-price-for-african-freedom/",
+    "https://www.ghanamma.com/2026/12/26/fani-kayode-should-focus-on-normalising-nigerias-fraternal-relationship-with-south-africa/",
+    "https://ottawasun.com/news/stopwatch-gang-associate-back-in-court/",
+    "https://www.indiablooms.com/world/sheikh-hasinas-december-28-return-political-bluff-says-bangladesh-pms-aide/details",
+    "https://www.vox.com/podcasts/514767/germany-far-right-afd-ulrich-siegmund",
+    "https://www.theglobeandmail.com/culture/books/article-evan-oscie-thomas-the-hour-strikes-world-war-2-review/",
+    "https://www.bankingnews.gr/diethni/articles/919279/us-warship-spotted-off-cuba-as-havana-sounds-sirens-and-prepares-for-invasion",
+    "https://www.hawaiitribune-herald.com/2026/12/26/nation-world-news/finland-says-object-it-shot-down-was-highly-likely-russian-cruise-missile-reports-new-airspace-violation/",
+    "https://albeu.com/english/another-oil-tanker-catches-fire-east-of-the-strait-of-hormuz-suspected-of-striking-a-sea-mine/1155330/",
+    "https://metro.co.uk/2026/12/26/nato-boost-defences-suspected-russian-missile-shot-finland-29863454/",
+    "https://punchng.com/soldiers-kill-two-bandits-rescue-two-kidnap-victims-in-kogi/",
+    "https://newsday.co.zw/article/bullets-for-critics-maybachs-for-ministers-political-violence-and-public-collapse-in-zimbabwe"
+   ],
+   "contenuto": [
+    "https://www.ghanamma.com/2026/12/26/kemi-seba-paying-the-price-for-african-freedom/",
+    "https://ottawasun.com/news/stopwatch-gang-associate-back-in-court/",
+    "https://www.samaa.tv/2087362908-iraq-militia-says-it-attacked-us-base-in-kuwait",
+    "https://mobile.naharnet.com/stories/en/324664-iraq-s-kataeb-hezbollah-claims-thursday-attack-on-kuwait",
+    "https://www.vox.com/podcasts/514767/germany-far-right-afd-ulrich-siegmund",
+    "https://www.theglobeandmail.com/culture/books/article-evan-oscie-thomas-the-hour-strikes-world-war-2-review/",
+    "http://www.laosnews.net/news/279526179/india-believes-in-peace-but-wont-compromise-on-citizens-safety-national-integrity-rajnath-singh-at-veer-baal-diwas-event",
+    "https://english.wafa.ps/Pages/Details/178125",
+    "http://thepeninsulaqatar.com/article/26/12/2026/the-arab-league-rejects-argentina-presidents-remarks-on-palestinian-people",
+    "https://punchng.com/soldiers-kill-two-bandits-rescue-two-kidnap-victims-in-kogi/",
+    "https://newsday.co.zw/article/bullets-for-critics-maybachs-for-ministers-political-violence-and-public-collapse-in-zimbabwe",
+    "https://www.freemalaysiatoday.com/category/world/2026/12/26/iraqi-delegation-in-iran-for-talks-on-tanker-attacks-armed-groups"
+   ]
+  },
+  "paesi": {
+   "US": 6,
+   "IS": 6,
+   "IR": 5,
+   "SF": 4,
+   "RS": 3,
+   "UK": 2
+  },
+  "n_ore_base": 172
+ },
+ "mercati": [
+  {
+   "simbolo": "^STOXX50E",
+   "nome": "Euro Stoxx 50",
+   "gruppo": "Azionario Europa",
+   "prezzo": 6257.19,
+   "aperto": false,
+   "var_giorno": 1.363,
+   "var_15m": 0.2590767229147417,
+   "z_15m": 1.9445322120873445,
+   "ora": "2026-12-24T17:00+00:00"
+  },
+  {
+   "simbolo": "^STOXX",
+   "nome": "Stoxx Europe 600",
+   "gruppo": "Azionario Europa",
+   "prezzo": 658.61,
+   "aperto": false,
+   "var_giorno": 1.241,
+   "var_15m": 0.22040521364132815,
+   "z_15m": 1.9877615981929164,
+   "ora": "2026-12-24T17:00+00:00"
+  },
+  {
+   "simbolo": "FTSEMIB.MI",
+   "nome": "FTSE MIB",
+   "gruppo": "Azionario Europa",
+   "prezzo": 51192.94,
+   "aperto": false,
+   "var_giorno": 1.101,
+   "var_15m": 0.042770167254957414,
+   "z_15m": 0.11652689743262058,
+   "ora": "2026-12-23T16:35+00:00"
+  },
+  {
+   "simbolo": "^GDAXI",
+   "nome": "DAX",
+   "gruppo": "Azionario Europa",
+   "prezzo": 26305.62,
+   "aperto": false,
+   "var_giorno": 1.41,
+   "var_15m": -0.07194216347627957,
+   "z_15m": -0.6888976598836302,
+   "ora": "2026-12-23T17:00+00:00"
+  },
+  {
+   "simbolo": "^FCHI",
+   "nome": "CAC 40",
+   "gruppo": "Azionario Europa",
+   "prezzo": 8382.2,
+   "aperto": false,
+   "var_giorno": 0.317,
+   "var_15m": 0.0,
+   "z_15m": -0.19098978575135336,
+   "ora": "2026-12-24T17:05+00:00"
+  },
+  {
+   "simbolo": "^FTSE",
+   "nome": "FTSE 100",
+   "gruppo": "Azionario Europa",
+   "prezzo": 10938.0,
+   "aperto": false,
+   "var_giorno": 0.28,
+   "var_15m": -0.028767302559984387,
+   "z_15m": -0.47009297294391955,
+   "ora": "2026-12-24T16:28+00:00"
+  },
+  {
+   "simbolo": "^GSPC",
+   "nome": "S&P 500",
+   "gruppo": "Azionario USA",
+   "prezzo": 7430.93,
+   "aperto": false,
+   "var_giorno": 0.711,
+   "var_15m": 0.09087782325156724,
+   "z_15m": 0.4650028326418948,
+   "ora": "2026-12-24T18:41+00:00"
+  },
+  {
+   "simbolo": "EEM",
+   "nome": "Mercati emergenti (EEM)",
+   "gruppo": "Asia, Medio Oriente ed emergenti",
+   "prezzo": 57.11,
+   "aperto": false,
+   "var_giorno": 0.299,
+   "var_15m": -0.10498928994406853,
+   "z_15m": -0.49157351215242623,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "^N225",
+   "nome": "Nikkei 225",
+   "gruppo": "Asia, Medio Oriente ed emergenti",
+   "prezzo": 60245.04,
+   "aperto": false,
+   "var_giorno": -0.611,
+   "var_15m": -0.07594343813845938,
+   "z_15m": -0.34292685111330945,
+   "ora": "2026-12-25T06:45+00:00"
+  },
+  {
+   "simbolo": "^HSI",
+   "nome": "Hang Seng",
+   "gruppo": "Asia, Medio Oriente ed emergenti",
+   "prezzo": 22697.41,
+   "aperto": false,
+   "var_giorno": 0.46,
+   "var_15m": 0.18971482239660276,
+   "z_15m": 0.7748870926561364,
+   "ora": "2026-12-24T04:09+00:00"
+  },
+  {
+   "simbolo": "FXI",
+   "nome": "Cina large cap (FXI)",
+   "gruppo": "Asia, Medio Oriente ed emergenti",
+   "prezzo": 31.77,
+   "aperto": false,
+   "var_giorno": 0.793,
+   "var_15m": -0.157409583482071,
+   "z_15m": -1.2082515736014596,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "^TWII",
+   "nome": "Taiwan (TAIEX)",
+   "gruppo": "Asia, Medio Oriente ed emergenti",
+   "prezzo": 38040.02,
+   "aperto": false,
+   "var_giorno": 2.063,
+   "var_15m": 0.20085374705747228,
+   "z_15m": 0.5244942450991901,
+   "ora": "2026-12-24T05:33+00:00"
+  },
+  {
+   "simbolo": "^KS11",
+   "nome": "Corea (KOSPI)",
+   "gruppo": "Asia, Medio Oriente ed emergenti",
+   "prezzo": 5246.43,
+   "aperto": false,
+   "var_giorno": 0.44,
+   "var_15m": -0.33737395761246347,
+   "z_15m": -0.9739891795505349,
+   "ora": "2026-12-24T11:05+00:00"
+  },
+  {
+   "simbolo": "^BSESN",
+   "nome": "India (Sensex)",
+   "gruppo": "Asia, Medio Oriente ed emergenti",
+   "prezzo": 82141.19,
+   "aperto": false,
+   "var_giorno": -0.993,
+   "var_15m": 0.003937657560371122,
+   "z_15m": 0.11387308349340201,
+   "ora": "2026-12-24T10:12+00:00"
+  },
+  {
+   "simbolo": "TA35.TA",
+   "nome": "Israele (TA-35)",
+   "gruppo": "Asia, Medio Oriente ed emergenti",
+   "prezzo": 4232.84,
+   "aperto": false,
+   "var_giorno": -0.817,
+   "var_15m": -0.06707977618756189,
+   "z_15m": -0.39577889036363834,
+   "ora": "2026-12-25T11:44+00:00"
+  },
+  {
+   "simbolo": "XU100.IS",
+   "nome": "Turchia (BIST 100)",
+   "gruppo": "Asia, Medio Oriente ed emergenti",
+   "prezzo": 11073.51,
+   "aperto": false,
+   "var_giorno": -0.189,
+   "var_15m": -0.022036019854887456,
+   "z_15m": -0.14079238938065308,
+   "ora": "2026-12-25T15:10+00:00"
+  },
+  {
+   "simbolo": "KSA",
+   "nome": "Arabia Saudita (KSA)",
+   "gruppo": "Asia, Medio Oriente ed emergenti",
+   "prezzo": 33.8,
+   "aperto": false,
+   "var_giorno": 0.03,
+   "var_15m": 0.04438674291007416,
+   "z_15m": 0.48362181455741593,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "^VIX",
+   "nome": "VIX",
+   "gruppo": "Volatilita'",
+   "prezzo": 14.82,
+   "aperto": false,
+   "var_giorno": 0.0,
+   "var_15m": 0.13504056182229718,
+   "z_15m": 0.2946874950004209,
+   "ora": "2026-12-24T18:15+00:00"
+  },
+  {
+   "simbolo": "^VVIX",
+   "nome": "VVIX (volatilita' del VIX)",
+   "gruppo": "Volatilita'",
+   "prezzo": 79.12,
+   "aperto": false,
+   "var_giorno": -2.956,
+   "var_15m": -0.13988761404108985,
+   "z_15m": 0.027666501360334748,
+   "ora": "2026-12-24T18:15+00:00"
+  },
+  {
+   "simbolo": "^OVX",
+   "nome": "OVX (volatilita' petrolio)",
+   "gruppo": "Volatilita'",
+   "prezzo": 36.79,
+   "aperto": false,
+   "var_giorno": -3.286,
+   "var_15m": -0.054349069657622096,
+   "z_15m": 0.022941191633620284,
+   "ora": "2026-12-24T18:02+00:00"
+  },
+  {
+   "simbolo": "^GVZ",
+   "nome": "GVZ (volatilita' oro)",
+   "gruppo": "Volatilita'",
+   "prezzo": 25.59,
+   "aperto": false,
+   "var_giorno": -5.082,
+   "var_15m": 0.0,
+   "z_15m": 0.18054088858280518,
+   "ora": "2026-12-24T18:02+00:00"
+  },
+  {
+   "simbolo": "BZ=F",
+   "nome": "Brent",
+   "gruppo": "Energia",
+   "prezzo": 88.22,
+   "aperto": false,
+   "var_giorno": -0.26,
+   "var_15m": -0.1479935166874391,
+   "z_15m": -0.7666828983695642,
+   "ora": "2026-12-24T18:43+00:00"
+  },
+  {
+   "simbolo": "CL=F",
+   "nome": "WTI",
+   "gruppo": "Energia",
+   "prezzo": 80.93,
+   "aperto": false,
+   "var_giorno": -0.443,
+   "var_15m": -0.23550654059256715,
+   "z_15m": -1.1157637798919,
+   "ora": "2026-12-24T18:44+00:00"
+  },
+  {
+   "simbolo": "TTF=F",
+   "nome": "Gas TTF",
+   "gruppo": "Energia",
+   "prezzo": 63.871,
+   "aperto": false,
+   "var_giorno": -3.936,
+   "var_15m": -3.8905659164126583,
+   "z_15m": NaN,
+   "ora": "2026-12-24T12:10+00:00"
+  },
+  {
+   "simbolo": "NG=F",
+   "nome": "Gas Henry Hub",
+   "gruppo": "Energia",
+   "prezzo": 3.125,
+   "aperto": false,
+   "var_giorno": -1.76,
+   "var_15m": 0.0,
+   "z_15m": 0.05714114744202651,
+   "ora": "2026-12-24T18:44+00:00"
+  },
+  {
+   "simbolo": "XLE",
+   "nome": "Energetici USA (XLE)",
+   "gruppo": "Energia",
+   "prezzo": 62.08,
+   "aperto": false,
+   "var_giorno": 0.877,
+   "var_15m": -0.008049375240748446,
+   "z_15m": -0.24409088060637127,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "ENI.MI",
+   "nome": "Eni",
+   "gruppo": "Energia",
+   "prezzo": 24.47,
+   "aperto": false,
+   "var_giorno": -0.245,
+   "var_15m": -0.061286068797850035,
+   "z_15m": -0.5326080898708612,
+   "ora": "2026-12-23T16:35+00:00"
+  },
+  {
+   "simbolo": "SHEL.L",
+   "nome": "Shell",
+   "gruppo": "Energia",
+   "prezzo": 3836.0,
+   "aperto": false,
+   "var_giorno": 0.379,
+   "var_15m": -0.20833340868549044,
+   "z_15m": -1.2982237264580705,
+   "ora": "2026-12-24T12:37+00:00"
+  },
+  {
+   "simbolo": "GC=F",
+   "nome": "Oro",
+   "gruppo": "Metalli e agricoli",
+   "prezzo": 3646.7,
+   "aperto": false,
+   "var_giorno": 0.777,
+   "var_15m": 0.0631006145500379,
+   "z_15m": 0.5753867424838165,
+   "ora": "2026-12-24T18:44+00:00"
+  },
+  {
+   "simbolo": "SI=F",
+   "nome": "Argento",
+   "gruppo": "Metalli e agricoli",
+   "prezzo": 42.753,
+   "aperto": false,
+   "var_giorno": 2.263,
+   "var_15m": 0.09375581295931745,
+   "z_15m": 0.4300836657699094,
+   "ora": "2026-12-24T18:44+00:00"
+  },
+  {
+   "simbolo": "HG=F",
+   "nome": "Rame",
+   "gruppo": "Metalli e agricoli",
+   "prezzo": 5.5135,
+   "aperto": false,
+   "var_giorno": 0.7676,
+   "var_15m": -0.04535868410413535,
+   "z_15m": -0.38204533718602285,
+   "ora": "2026-12-24T18:44+00:00"
+  },
+  {
+   "simbolo": "PA=F",
+   "nome": "Palladio",
+   "gruppo": "Metalli e agricoli",
+   "prezzo": 929.6,
+   "aperto": false,
+   "var_giorno": 1.308,
+   "var_15m": 0.05392289157351016,
+   "z_15m": 0.24503664420328042,
+   "ora": "2026-12-24T18:44+00:00"
+  },
+  {
+   "simbolo": "ZW=F",
+   "nome": "Grano",
+   "gruppo": "Metalli e agricoli",
+   "prezzo": 550.25,
+   "aperto": false,
+   "var_giorno": -0.542,
+   "var_15m": -0.13620887463439146,
+   "z_15m": -0.8216312230598293,
+   "ora": "2026-12-24T18:04+00:00"
+  },
+  {
+   "simbolo": "ZC=F",
+   "nome": "Mais",
+   "gruppo": "Metalli e agricoli",
+   "prezzo": 445.75,
+   "aperto": false,
+   "var_giorno": -0.28,
+   "var_15m": -0.2240897296287514,
+   "z_15m": -2.037570404264736,
+   "ora": "2026-12-24T18:04+00:00"
+  },
+  {
+   "simbolo": "ZS=F",
+   "nome": "Soia",
+   "gruppo": "Metalli e agricoli",
+   "prezzo": 1276.5,
+   "aperto": false,
+   "var_giorno": -0.603,
+   "var_15m": -0.21520110036625795,
+   "z_15m": -1.8749325092653533,
+   "ora": "2026-12-24T18:04+00:00"
+  },
+  {
+   "simbolo": "^TNX",
+   "nome": "Rendimento Treasury 10a",
+   "gruppo": "Tassi, valute e credito",
+   "prezzo": 5.028,
+   "aperto": false,
+   "var_giorno": 0.0,
+   "var_15m": 0.0,
+   "z_15m": -0.07876311865039182,
+   "ora": "2026-12-24T19:59+00:00"
+  },
+  {
+   "simbolo": "EURUSD=X",
+   "nome": "EUR/USD",
+   "gruppo": "Tassi, valute e credito",
+   "prezzo": 1.0704,
+   "aperto": false,
+   "var_giorno": 0.0428,
+   "var_15m": 0.0,
+   "z_15m": -0.015483314584025222,
+   "ora": "2026-12-25T22:29+00:00"
+  },
+  {
+   "simbolo": "EURCHF=X",
+   "nome": "EUR/CHF",
+   "gruppo": "Tassi, valute e credito",
+   "prezzo": 0.9223,
+   "aperto": false,
+   "var_giorno": -0.0921,
+   "var_15m": -0.047695088316605794,
+   "z_15m": -1.5763490249061523,
+   "ora": "2026-12-25T08:28+00:00"
+  },
+  {
+   "simbolo": "JPY=X",
+   "nome": "USD/JPY",
+   "gruppo": "Tassi, valute e credito",
+   "prezzo": 161.8,
+   "aperto": false,
+   "var_giorno": -0.0951,
+   "var_15m": 0.00556423723416799,
+   "z_15m": 0.2533361045660012,
+   "ora": "2026-12-25T08:19+00:00"
+  },
+  {
+   "simbolo": "USDCNY=X",
+   "nome": "USD/CNY",
+   "gruppo": "Tassi, valute e credito",
+   "prezzo": 6.6803,
+   "aperto": false,
+   "var_giorno": 0.1649,
+   "var_15m": 0.016490849492312165,
+   "z_15m": 0.2923158515769342,
+   "ora": "2026-12-26T04:31+00:00"
+  },
+  {
+   "simbolo": "USDTRY=X",
+   "nome": "USD/TRY",
+   "gruppo": "Tassi, valute e credito",
+   "prezzo": 51.6098,
+   "aperto": false,
+   "var_giorno": 0.0014,
+   "var_15m": -0.0027126145633271648,
+   "z_15m": -0.0791980281023765,
+   "ora": "2026-12-26T04:31+00:00"
+  },
+  {
+   "simbolo": "HYG",
+   "nome": "High yield USA (HYG)",
+   "gruppo": "Tassi, valute e credito",
+   "prezzo": 76.37,
+   "aperto": false,
+   "var_giorno": 0.223,
+   "var_15m": 0.07201585199370086,
+   "z_15m": 2.2830470479027642,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "EMB",
+   "nome": "Bond emergenti in USD (EMB)",
+   "gruppo": "Tassi, valute e credito",
+   "prezzo": 89.96,
+   "aperto": false,
+   "var_giorno": 0.033,
+   "var_15m": -0.022233314936759285,
+   "z_15m": -0.7430864675264287,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "FRO",
+   "nome": "Frontline (petroliere)",
+   "gruppo": "Trasporto marittimo",
+   "prezzo": 51.32,
+   "aperto": false,
+   "var_giorno": 1.303,
+   "var_15m": -0.48595683442593796,
+   "z_15m": -1.5436582781500636,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "STNG",
+   "nome": "Scorpio Tankers",
+   "gruppo": "Trasporto marittimo",
+   "prezzo": 81.29,
+   "aperto": false,
+   "var_giorno": 0.321,
+   "var_15m": 0.24634152255487152,
+   "z_15m": 0.6212369849813916,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "DHT",
+   "nome": "DHT (petroliere)",
+   "gruppo": "Trasporto marittimo",
+   "prezzo": 23.87,
+   "aperto": false,
+   "var_giorno": 1.23,
+   "var_15m": -0.6888619488115477,
+   "z_15m": -2.187835870018838,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "MAERSK-B.CO",
+   "nome": "Maersk",
+   "gruppo": "Trasporto marittimo",
+   "prezzo": 21780.0,
+   "aperto": false,
+   "var_giorno": 0.74,
+   "var_15m": -0.09178522902288933,
+   "z_15m": -0.3981427030545131,
+   "ora": "2026-12-23T15:59+00:00"
+  },
+  {
+   "simbolo": "HLAG.DE",
+   "nome": "Hapag-Lloyd",
+   "gruppo": "Trasporto marittimo",
+   "prezzo": 130.1,
+   "aperto": false,
+   "var_giorno": -0.838,
+   "var_15m": -0.15360751193203015,
+   "z_15m": -0.3393224553821333,
+   "ora": "2026-12-23T16:35+00:00"
+  },
+  {
+   "simbolo": "ZIM",
+   "nome": "ZIM",
+   "gruppo": "Trasporto marittimo",
+   "prezzo": 33.33,
+   "aperto": false,
+   "var_giorno": -0.922,
+   "var_15m": -0.08996485296748347,
+   "z_15m": -0.5399450775067673,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "BDRY",
+   "nome": "Noli secchi (BDRY)",
+   "gruppo": "Trasporto marittimo",
+   "prezzo": 14.86,
+   "aperto": false,
+   "var_giorno": 0.202,
+   "var_15m": -0.2688171163624631,
+   "z_15m": -0.30741901660940485,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "RHM.DE",
+   "nome": "Rheinmetall",
+   "gruppo": "Difesa",
+   "prezzo": 824.3,
+   "aperto": false,
+   "var_giorno": 3.555,
+   "var_15m": 0.07281257432589783,
+   "z_15m": 0.15580156124266392,
+   "ora": "2026-12-23T16:35+00:00"
+  },
+  {
+   "simbolo": "LDO.MI",
+   "nome": "Leonardo",
+   "gruppo": "Difesa",
+   "prezzo": 61.29,
+   "aperto": false,
+   "var_giorno": 1.323,
+   "var_15m": 0.2613950921787733,
+   "z_15m": 0.7220937592465603,
+   "ora": "2026-12-23T16:35+00:00"
+  },
+  {
+   "simbolo": "BA.L",
+   "nome": "BAE Systems",
+   "gruppo": "Difesa",
+   "prezzo": 2163.0,
+   "aperto": false,
+   "var_giorno": 0.185,
+   "var_15m": 0.04622140133134778,
+   "z_15m": 0.00044016891009451484,
+   "ora": "2026-12-24T12:35+00:00"
+  },
+  {
+   "simbolo": "HO.PA",
+   "nome": "Thales",
+   "gruppo": "Difesa",
+   "prezzo": 283.1,
+   "aperto": false,
+   "var_giorno": -0.035,
+   "var_15m": -0.28218283026753,
+   "z_15m": -1.6365995542069756,
+   "ora": "2026-12-24T13:00+00:00"
+  },
+  {
+   "simbolo": "SAAB-B.ST",
+   "nome": "Saab",
+   "gruppo": "Difesa",
+   "prezzo": 758.1,
+   "aperto": false,
+   "var_giorno": 2.349,
+   "var_15m": 0.17366750222489458,
+   "z_15m": 0.4608052402974461,
+   "ora": "2026-12-23T16:29+00:00"
+  },
+  {
+   "simbolo": "KOG.OL",
+   "nome": "Kongsberg",
+   "gruppo": "Difesa",
+   "prezzo": 405.0,
+   "aperto": false,
+   "var_giorno": 2.041,
+   "var_15m": 0.39584567166102147,
+   "z_15m": 1.4884087968162805,
+   "ora": "2026-12-23T15:27+00:00"
+  },
+  {
+   "simbolo": "LMT",
+   "nome": "Lockheed Martin",
+   "gruppo": "Difesa",
+   "prezzo": 624.79,
+   "aperto": false,
+   "var_giorno": 0.682,
+   "var_15m": 0.008001055479311958,
+   "z_15m": -0.1864833419992593,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "NOC",
+   "nome": "Northrop Grumman",
+   "gruppo": "Difesa",
+   "prezzo": 582.24,
+   "aperto": false,
+   "var_giorno": 0.627,
+   "var_15m": 0.4130467361473933,
+   "z_15m": 1.4039566809898745,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "GD",
+   "nome": "General Dynamics",
+   "gruppo": "Difesa",
+   "prezzo": 381.32,
+   "aperto": false,
+   "var_giorno": 0.567,
+   "var_15m": 0.24681709427314402,
+   "z_15m": 0.9261401835593753,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "RTX",
+   "nome": "RTX",
+   "gruppo": "Difesa",
+   "prezzo": 211.38,
+   "aperto": false,
+   "var_giorno": 0.95,
+   "var_15m": 0.260128809518001,
+   "z_15m": 0.9840060620937574,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "ITA",
+   "nome": "Difesa USA (ITA)",
+   "gruppo": "Difesa",
+   "prezzo": 75.85,
+   "aperto": false,
+   "var_giorno": 0.717,
+   "var_15m": -0.11639072245941406,
+   "z_15m": -0.7411348209134251,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "MUV2.DE",
+   "nome": "Munich Re",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 595.8,
+   "aperto": false,
+   "var_giorno": 0.983,
+   "var_15m": -0.16770086446999954,
+   "z_15m": -1.0519090198495353,
+   "ora": "2026-12-23T16:35+00:00"
+  },
+  {
+   "simbolo": "SREN.SW",
+   "nome": "Swiss Re",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 151.6,
+   "aperto": false,
+   "var_giorno": 0.966,
+   "var_15m": -0.1318371596408241,
+   "z_15m": -0.763012270073294,
+   "ora": "2026-12-23T16:31+00:00"
+  },
+  {
+   "simbolo": "HNR1.DE",
+   "nome": "Hannover Re",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 298.2,
+   "aperto": false,
+   "var_giorno": 0.607,
+   "var_15m": -0.13404622791748366,
+   "z_15m": -0.8112840878048955,
+   "ora": "2026-12-23T16:35+00:00"
+  },
+  {
+   "simbolo": "SCR.PA",
+   "nome": "SCOR",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 39.28,
+   "aperto": false,
+   "var_giorno": 0.255,
+   "var_15m": 0.0,
+   "z_15m": -0.21886632125221547,
+   "ora": "2026-12-24T13:00+00:00"
+  },
+  {
+   "simbolo": "G.MI",
+   "nome": "Generali",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 45.91,
+   "aperto": false,
+   "var_giorno": 1.414,
+   "var_15m": 0.174401646327782,
+   "z_15m": 0.936134679042739,
+   "ora": "2026-12-23T16:39+00:00"
+  },
+  {
+   "simbolo": "ALV.DE",
+   "nome": "Allianz",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 482.6,
+   "aperto": false,
+   "var_giorno": 1.579,
+   "var_15m": -0.1656289805077371,
+   "z_15m": -1.0371837695362762,
+   "ora": "2026-12-23T16:36+00:00"
+  },
+  {
+   "simbolo": "CS.PA",
+   "nome": "AXA",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 48.73,
+   "aperto": false,
+   "var_giorno": 0.474,
+   "var_15m": -0.02052351726749002,
+   "z_15m": -0.3082298834360555,
+   "ora": "2026-12-24T13:00+00:00"
+  },
+  {
+   "simbolo": "ZURN.SW",
+   "nome": "Zurich",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 694.6,
+   "aperto": false,
+   "var_giorno": 1.431,
+   "var_15m": -0.05757404031960789,
+   "z_15m": -0.47011786599415645,
+   "ora": "2026-12-23T16:31+00:00"
+  },
+  {
+   "simbolo": "UNI.MI",
+   "nome": "Unipol",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 29.17,
+   "aperto": false,
+   "var_giorno": 2.567,
+   "var_15m": 0.34340824223018096,
+   "z_15m": 1.2414056975424326,
+   "ora": "2026-12-23T16:35+00:00"
+  },
+  {
+   "simbolo": "HSX.L",
+   "nome": "Hiscox (Lloyd's)",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 2074.0,
+   "aperto": false,
+   "var_giorno": 0.0,
+   "var_15m": -0.19230775157410562,
+   "z_15m": -1.207074704496293,
+   "ora": "2026-12-24T12:36+00:00"
+  },
+  {
+   "simbolo": "LRE.L",
+   "nome": "Lancashire (Lloyd's)",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 677.5,
+   "aperto": false,
+   "var_giorno": 0.074,
+   "var_15m": 0.0737191334528653,
+   "z_15m": 0.25603947250124104,
+   "ora": "2026-12-24T12:35+00:00"
+  },
+  {
+   "simbolo": "CB",
+   "nome": "Chubb",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 362.98,
+   "aperto": false,
+   "var_giorno": 0.696,
+   "var_15m": 0.24826217950550955,
+   "z_15m": 1.4236266750904212,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "AIG",
+   "nome": "AIG",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 77.43,
+   "aperto": false,
+   "var_giorno": 1.242,
+   "var_15m": 0.025828781536052503,
+   "z_15m": -0.06604196155545247,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "TRV",
+   "nome": "Travelers",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 385.98,
+   "aperto": false,
+   "var_giorno": 0.739,
+   "var_15m": 0.17762736171054172,
+   "z_15m": 0.9247010762257862,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "KIE",
+   "nome": "Assicurativi USA (KIE)",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 62.0,
+   "aperto": false,
+   "var_giorno": 0.994,
+   "var_15m": 0.03226400711566768,
+   "z_15m": 0.0840058770151053,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "CIBR",
+   "nome": "Cybersecurity (CIBR)",
+   "gruppo": "Cyber",
+   "prezzo": 119.2,
+   "aperto": false,
+   "var_giorno": 0.837,
+   "var_15m": 0.10071775050022325,
+   "z_15m": 0.24771318162875544,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "IHAK",
+   "nome": "Cybersecurity (IHAK)",
+   "gruppo": "Cyber",
+   "prezzo": 83.43,
+   "aperto": false,
+   "var_giorno": 1.225,
+   "var_15m": -0.04721190654199958,
+   "z_15m": -0.19185016033425362,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "NVDA",
+   "nome": "Nvidia",
+   "gruppo": "Chip e materie critiche",
+   "prezzo": 141.83,
+   "aperto": false,
+   "var_giorno": 0.724,
+   "var_15m": 0.42343473036803303,
+   "z_15m": 0.6842763519035083,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "TSM",
+   "nome": "TSMC (ADR)",
+   "gruppo": "Chip e materie critiche",
+   "prezzo": 348.11,
+   "aperto": false,
+   "var_giorno": -0.497,
+   "var_15m": -0.3926786302773877,
+   "z_15m": -0.7949427766253017,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "ASML.AS",
+   "nome": "ASML",
+   "gruppo": "Chip e materie critiche",
+   "prezzo": 1271.8,
+   "aperto": false,
+   "var_giorno": 0.761,
+   "var_15m": -0.21991264996659154,
+   "z_15m": -0.5958072400528296,
+   "ora": "2026-12-24T13:00+00:00"
+  },
+  {
+   "simbolo": "SMH",
+   "nome": "Semiconduttori (SMH)",
+   "gruppo": "Chip e materie critiche",
+   "prezzo": 448.65,
+   "aperto": false,
+   "var_giorno": -0.671,
+   "var_15m": -0.18493529001730735,
+   "z_15m": -0.3084522189066446,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "REMX",
+   "nome": "Terre rare (REMX)",
+   "gruppo": "Chip e materie critiche",
+   "prezzo": 47.28,
+   "aperto": false,
+   "var_giorno": -0.589,
+   "var_15m": 1.2664403927251655,
+   "z_15m": 2.3508026025583604,
+   "ora": "2026-12-24T18:00+00:00"
+  },
+  {
+   "simbolo": "URA",
+   "nome": "Uranio (URA)",
+   "gruppo": "Chip e materie critiche",
+   "prezzo": 30.71,
+   "aperto": false,
+   "var_giorno": 0.59,
+   "var_15m": -0.11391020613102931,
+   "z_15m": -0.28616675930389407,
+   "ora": "2026-12-24T18:00+00:00"
+  }
+ ],
+ "conferma": [],
+ "anomalie": [],
+ "composito": {
+  "valore": 0.31124048203588,
+  "z": {
+   "gdelt": 1.1460287225182688,
+   "gpr_act": -0.21230727641062883,
+   "vix": 0.0
+  },
+  "pesi": {
+   "gdelt": 1.0,
+   "gpr_act": 1.0,
+   "vix": 1.0
+  },
+  "fonte": "pesi uguali"
+ },
+ "assicurazioni": {
+  "linee": [
+   {
+    "linea": "Marine war (scafi e carichi)",
+    "z": 2.407741667183169,
+    "livello": "alto",
+    "indicatore": "incidenti marittimi in contesto bellico z +1.6; stretto piu' sotto pressione nelle notizie: Suez z +0.9; calo dei transiti piu' forte: Stretti turchi z -2.4",
+    "cosa_controllare": "Le coperture war risk marine hanno di solito un preavviso di cancellazione di 7 giorni: controllare le aree elencate dal Joint War Committee di Lloyd's, i premi addizionali per transito e le navi in rotta verso lo stretto."
+   },
+   {
+    "linea": "Aviazione war risk",
+    "z": 1.0820585084115657,
+    "livello": "attenzione",
+    "indicatore": "incidenti aerei in contesto bellico z -0.7; eventi estremi z +1.1",
+    "cosa_controllare": "Chiusure di spazio aereo e voli dirottati; anche qui le coperture war si possono cancellare con breve preavviso. Controllare flotte e aeroporti nelle regioni sopra la norma."
+   },
+   {
+    "linea": "Violenza politica e terrorismo",
+    "z": 3.59469911106901,
+    "livello": "alto",
+    "indicatore": "terrorismo e rapimenti z +3.6; canale attacchi z +0.7",
+    "cosa_controllare": "Accumulo di somme assicurate nelle citta' colpite, esclusioni guerra nelle polizze property, coperture SRCC (scioperi, sommosse, tumulti)."
+   },
+   {
+    "linea": "Rischio politico e credito commerciale",
+    "z": -0.18435419134052783,
+    "livello": "normale",
+    "indicatore": "sanzioni, confische, nazionalizzazioni z -0.8; canale commercio z -0.2",
+    "cosa_controllare": "Sanzioni, confische ed espropri: esposizioni verso i paesi coinvolti, clausole sanzionatorie, limiti per paese nel credito commerciale."
+   },
+   {
+    "linea": "Energia (onshore e offshore)",
+    "z": 1.3722677216913017,
+    "livello": "attenzione",
+    "indicatore": "canale energia z +1.4",
+    "cosa_controllare": "Impianti, raffinerie e piattaforme nelle regioni in tensione; interruzione di attivita' per mancanza di forniture."
+   },
+   {
+    "linea": "Cyber",
+    "z": -0.5623551949525994,
+    "livello": "normale",
+    "indicatore": "attacchi informatici z -0.6",
+    "cosa_controllare": "Attacchi attribuiti a Stati: verificare l'esclusione guerra e cyber statale nelle polizze (ad esempio le clausole Lloyd's LMA 5564-5567) e il rischio di accumulo su molti assicurati insieme."
+   },
+   {
+    "linea": "Investimenti e solvibilita'",
+    "z": 0.31124048203588,
+    "livello": "normale",
+    "indicatore": "indice composito +0.3",
+    "cosa_controllare": "Lato attivo del bilancio: azioni, spread di credito e cambi. Stress test ORSA con lo scenario geopolitico in corso."
+   }
+  ],
+  "regioni_sopra_2": [],
+  "accumulo": false,
+  "panieri": {
+   "Riassicuratori": {
+    "var_giorno": 0.70275,
+    "var_15m": -0.10839606300707683,
+    "n": 4,
+    "riferimento": "Euro Stoxx 50",
+    "relativo_giorno": -0.66025
+   },
+   "Assicuratori Europa": {
+    "var_giorno": 1.4929999999999999,
+    "var_15m": 0.054816670092625586,
+    "n": 5,
+    "riferimento": "Euro Stoxx 50",
+    "relativo_giorno": 0.1299999999999999
+   },
+   "Specialisti Lloyd's": {
+    "var_giorno": 0.037,
+    "var_15m": -0.059294309060620165,
+    "n": 2,
+    "riferimento": "FTSE 100",
+    "relativo_giorno": -0.24300000000000002
+   },
+   "Assicuratori USA": {
+    "var_giorno": 0.9177500000000001,
+    "var_15m": 0.12099558246694286,
+    "n": 4,
+    "riferimento": "S&P 500",
+    "relativo_giorno": 0.2067500000000001
+   }
+  }
+ },
+ "panieri": {
+  "Riassicuratori": {
+   "var_giorno": 0.70275,
+   "var_15m": -0.10839606300707683,
+   "n": 4,
+   "riferimento": "Euro Stoxx 50",
+   "relativo_giorno": -0.66025
+  },
+  "Assicuratori Europa": {
+   "var_giorno": 1.4929999999999999,
+   "var_15m": 0.054816670092625586,
+   "n": 5,
+   "riferimento": "Euro Stoxx 50",
+   "relativo_giorno": 0.1299999999999999
+  },
+  "Specialisti Lloyd's": {
+   "var_giorno": 0.037,
+   "var_15m": -0.059294309060620165,
+   "n": 2,
+   "riferimento": "FTSE 100",
+   "relativo_giorno": -0.24300000000000002
+  },
+  "Assicuratori USA": {
+   "var_giorno": 0.9177500000000001,
+   "var_15m": 0.12099558246694286,
+   "n": 4,
+   "riferimento": "S&P 500",
+   "relativo_giorno": 0.2067500000000001
+  },
+  "Difesa": {
+   "var_giorno": 1.1782727272727274,
+   "var_15m": 0.13448748949207648,
+   "n": 11,
+   "riferimento": "Euro Stoxx 50",
+   "relativo_giorno": -0.18472727272727263
+  },
+  "Petroliere": {
+   "var_giorno": 0.9513333333333334,
+   "var_15m": -0.30949242022753803,
+   "n": 3,
+   "riferimento": "S&P 500",
+   "relativo_giorno": 0.2403333333333334
+  },
+  "Container": {
+   "var_giorno": -0.34,
+   "var_15m": -0.11178586464080098,
+   "n": 3,
+   "riferimento": "Euro Stoxx 50",
+   "relativo_giorno": -1.703
+  }
+ },
+ "pressioni": {
+  "p24": 0.5154692048900592,
+  "p7": 0.354625,
+  "p30": 0.12786778711484595,
+  "giorni_storia": 14.734027777777778,
+  "composta": 0.3896956598679988
+ },
+ "regime": {
+  "regime": "NORMALE",
+  "ore_sopra": 0.0
+ },
+ "qualita": {
+  "ora_ciclo": "2026-12-26T13:52+00:00",
+  "durata_ciclo_s": 497.1,
+  "versione": "v6_gkg_quadclass",
+  "gdelt_ultimo_slot": "2026-12-26T12:45+00:00",
+  "gdelt_ritardo_min": 67.1,
+  "slot_presenti": 179,
+  "slot_attesi": 192,
+  "ore_baseline": 172,
+  "notizie_ultima_ora": 465,
+  "volume_affidabile": true,
+  "mercati_letti": 84,
+  "mercati_totali": 84,
+  "mercati_aperti": 0,
+  "mercati_mancanti": [],
+  "gpr_ultimo_dato": "2026-12-21",
+  "gpr_errore": null,
+  "vix_storico": true,
+  "vix_errore": null,
+  "notizie_nel_feed": 1198
+ },
+ "corridoi": {
+  "ultimo_giorno": "2026-12-20",
+  "stretti": {
+   "Hormuz": {
+    "transiti_7g": 3.7142857142857144,
+    "media_3_anni": 66.77531529105515,
+    "variazione_pct": -94.43763657558759,
+    "z_transiti": -1.6677266025725996,
+    "petroliere_7g": 0.5714285714285714,
+    "z_notizie": 0.4078709185964546,
+    "quota_petrolio": 26,
+    "quota_gnl": 20,
+    "quota_container": 1.5258437065753547,
+    "esposizione": 15.010337482630142,
+    "rischio": 3.1155419270858067
+   },
+   "Malacca": {
+    "transiti_7g": 213.14285714285714,
+    "media_3_anni": 227.4019837529734,
+    "variazione_pct": -6.2704495250164305,
+    "z_transiti": -1.366932229619284,
+    "petroliere_7g": 71.85714285714286,
+    "z_notizie": -0.5050472289958413,
+    "quota_petrolio": 29,
+    "quota_gnl": null,
+    "quota_container": 39.2859573491948,
+    "esposizione": 27.314382939677923,
+    "rischio": 3.7336910372408876
+   },
+   "Suez": {
+    "transiti_7g": 43.0,
+    "media_3_anni": 39.89689870293075,
+    "variazione_pct": 7.777800776382904,
+    "z_transiti": 0.7935151745123531,
+    "petroliere_7g": 14.285714285714286,
+    "z_notizie": 0.9045968417013787,
+    "quota_petrolio": 6,
+    "quota_gnl": null,
+    "quota_container": 7.877684362085295,
+    "esposizione": 5.5510737448341185,
+    "rischio": 0.5021483777628388
+   },
+   "Bab el-Mandeb": {
+    "transiti_7g": 28.571428571428573,
+    "media_3_anni": 33.07763116556708,
+    "variazione_pct": -13.623111557121836,
+    "z_transiti": -1.080345292009453,
+    "petroliere_7g": 6.714285714285714,
+    "z_notizie": 0.5136554366915984,
+    "quota_petrolio": 5,
+    "quota_gnl": null,
+    "quota_container": 2.1335581917879582,
+    "esposizione": 2.8534232767151835,
+    "rischio": 0.4548358782376544
+   },
+   "Stretti turchi": {
+    "transiti_7g": 51.857142857142854,
+    "media_3_anni": 88.48598357344824,
+    "variazione_pct": -41.39507664047315,
+    "z_transiti": -2.407741667183169,
+    "petroliere_7g": 15.714285714285714,
+    "z_notizie": -0.4231741564811436,
+    "quota_petrolio": 5,
+    "quota_gnl": null,
+    "quota_container": 1.1862516857589676,
+    "esposizione": 2.474500674303587,
+    "rischio": 0.5957958378993594
+   },
+   "Stretti danesi": {
+    "transiti_7g": 38.714285714285715,
+    "media_3_anni": 44.61170952829766,
+    "variazione_pct": -13.219452642295959,
+    "z_transiti": -1.4356797785333464,
+    "petroliere_7g": 10.0,
+    "z_notizie": -0.25464271073968203,
+    "quota_petrolio": 6,
+    "quota_gnl": null,
+    "quota_container": 0.2138113510666012,
+    "esposizione": 2.485524540426641,
+    "rischio": 0.35684173217389176
+   },
+   "Panama": {
+    "transiti_7g": 27.571428571428573,
+    "media_3_anni": 29.441277321484677,
+    "variazione_pct": -6.351112859806484,
+    "z_transiti": -0.47969591487795343,
+    "petroliere_7g": 12.571428571428571,
+    "z_notizie": -0.1537491026580702,
+    "quota_petrolio": 3,
+    "quota_gnl": null,
+    "quota_container": 6.495091463004332,
+    "esposizione": 3.798036585201733,
+    "rischio": 0.18219026344782835
+   },
+   "Taiwan": {
+    "transiti_7g": 205.42857142857142,
+    "media_3_anni": 235.97809793097258,
+    "variazione_pct": -12.945916070286067,
+    "z_transiti": -1.5948674201006579,
+    "petroliere_7g": 43.142857142857146,
+    "z_notizie": -0.34760873178674206,
+    "quota_petrolio": null,
+    "quota_gnl": null,
+    "quota_container": 41.28180189052668,
+    "esposizione": 16.512720756210673,
+    "rischio": 2.63356003513003
+   },
+   "Capo di Buona Speranza": {
+    "transiti_7g": 72.28571428571429,
+    "media_3_anni": 88.410583007944,
+    "variazione_pct": -18.23861824413129,
+    "z_transiti": -1.8577305726697086,
+    "petroliere_7g": 13.857142857142858,
+    "z_notizie": NaN,
+    "quota_petrolio": null,
+    "quota_gnl": null,
+    "quota_container": null,
+    "esposizione": 0.0,
+    "rischio": NaN
+   }
+  },
+  "rotte": {
+   "Golfo -> Asia (petrolio e GNL)": {
+    "stretti": [
+     "Hormuz",
+     "Malacca"
+    ],
+    "rischio": 3.7336910372408876,
+    "punto_critico": "Malacca"
+   },
+   "Golfo -> Europa (petrolio e GNL)": {
+    "stretti": [
+     "Hormuz",
+     "Bab el-Mandeb",
+     "Suez"
+    ],
+    "rischio": 3.1155419270858067,
+    "punto_critico": "Hormuz"
+   },
+   "Asia -> Europa (container)": {
+    "stretti": [
+     "Malacca",
+     "Bab el-Mandeb",
+     "Suez"
+    ],
+    "rischio": 3.7336910372408876,
+    "punto_critico": "Malacca"
+   },
+   "Asia orientale (chip e container)": {
+    "stretti": [
+     "Taiwan",
+     "Malacca"
+    ],
+    "rischio": 3.7336910372408876,
+    "punto_critico": "Malacca"
+   },
+   "Mar Nero (grano e petrolio)": {
+    "stretti": [
+     "Stretti turchi"
+    ],
+    "rischio": 0.5957958378993594,
+    "punto_critico": "Stretti turchi"
+   },
+   "Baltico (petrolio russo)": {
+    "stretti": [
+     "Stretti danesi"
+    ],
+    "rischio": 0.35684173217389176,
+    "punto_critico": "Stretti danesi"
+   },
+   "Pacifico <-> Atlantico": {
+    "stretti": [
+     "Panama"
+    ],
+    "rischio": 0.18219026344782835,
+    "punto_critico": "Panama"
+   }
+  },
+  "deviazione_capo_pct": -18.23861824413129,
+  "fonte": "IMF PortWatch (transiti AIS giornalieri), EIA (petrolio 1\u00b0 sem. 2025; GNL 2024)"
+ },
+ "dichiarazioni": {
+  "fonti_lette": 10,
+  "fonti_totali": 13,
+  "fonti_non_lette": [
+   "OFAC (ofac)",
+   "Capi azienda (Google News) (ceo_petrolio)",
+   "Capi azienda (Google News) (ceo_terre_rare_uranio)"
+  ],
+  "ultime_24h": 38,
+  "rilevanti_24h": [
+   {
+    "pubblicato": "2026-12-26T07:00+00:00",
+    "ente": "Nvidia (Jensen Huang)",
+    "ambito": "aziende",
+    "titolo": "AI & Tech Stream (@aitechstream): \"Jensen Huang claims China is just nanoseconds behind the U.S. in AI.\"",
+    "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE96RXhPWlVteFI4R29EYXJjakh0OWxEemthMmhtWHVNMDM2aGJWdTRKaHlTdHRUZXRmM3ZwX1FnclhMSWViSkc5bG1pbHlTZmpoYkNURDd4eHF1YnFpWWNudg?oc=5",
+    "tono": "n.d.",
+    "rilevanza": "alta",
+    "teatri": "Taiwan e Asia orientale",
+    "mercati": "NVDA SMH TSM FXI ^HSI HG=F",
+    "dopo_1_ora": "Nvidia +0.00%, Semiconduttori (SMH) +0.00%, TSMC (ADR) +0.00%, Cina large cap (FXI) +0.00%"
+   },
+   {
+    "pubblicato": "2026-12-26T06:12+00:00",
+    "ente": "Nvidia (Jensen Huang)",
+    "ambito": "aziende",
+    "titolo": "Trump says Jensen Huang controversy hurt US economy, discussed issue with China\u2019s Xi Jinping",
+    "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOTlBQMDhxSHJyWTdqTWZSd0JuZ0E4MHNxU1BPRS1nbjlEWl9rVUdOdXB6SXo2YmlVcjRkWUxJOG54RERqS3RNTHlrYlVIbFpBdHZrb2N2WWtMLWtBNk5uSkt0SU5HX0hKcFJLTzJKbEVCbVVVV1hMb3ZicFNTRWpUaS05cldSWGRvclJSMExEN1lQVHdKVkpSMnV5ZFJVX0hJc0J5OWpZaW5BOUJLaDBSWmJjVGZyNGc?oc=5",
+    "tono": "n.d.",
+    "rilevanza": "alta",
+    "teatri": "Taiwan e Asia orientale",
+    "mercati": "NVDA SMH TSM FXI ^HSI HG=F",
+    "dopo_1_ora": ""
+   },
+   {
+    "pubblicato": "2026-12-26T06:07+00:00",
+    "ente": "Nvidia (Jensen Huang)",
+    "ambito": "aziende",
+    "titolo": "US lawmaker says Nvidia\u2019s Jensen Huang evaded questions with \u2018I don\u2019t know, I don\u2019t recall\u2019 at a closed-door interview",
+    "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE9JTDZSYURuSVBvQ2ZJX2ZDbTZjV0RWTERzUlBQRG1FYWQ4ZnpGcjl4ZjNucjdmRnl5ZGU2dms0dThiU3d2djZ6b3F6SGVhVmR4endzYlR6am5HR2hqMUE?oc=5",
+    "tono": "n.d.",
+    "rilevanza": "alta",
+    "teatri": "Taiwan e Asia orientale",
+    "mercati": "NVDA SMH TSM",
+    "dopo_1_ora": ""
+   },
+   {
+    "pubblicato": "2026-12-26T04:26+00:00",
+    "ente": "Nvidia (Jensen Huang)",
+    "ambito": "aziende",
+    "titolo": "Nvidia CEO Jensen Huang Resigns Amid Allegations of Links Between Former Associate and Chinese Intelligence",
+    "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxOUW5HR2liNmk1bF9idU5KWFBfMTBIWFZQY3l1cUVNMXA5bWRLelJlcWppblJEUm8zZFB3WEotbklnMFVaZG00Z180NUw4UUg0OHRsZ0dpZmxxWm5iZVpnQjNaZENXand3ZGdiQjUxamhLV0J1bno2dnRrN2RtUjN1REdUZlRid2NldDBqdHRTcjJxd1FTU2kyTC1wc2NlLXlKSDYzc21DQW9NZ21DUWVzMFAta2RjbkxhMFc2V3RFRTh5TXJoUFlhOTYtbkc3dw?oc=5",
+    "tono": "n.d.",
+    "rilevanza": "alta",
+    "teatri": "Taiwan e Asia orientale",
+    "mercati": "NVDA SMH TSM FXI ^HSI HG=F",
+    "dopo_1_ora": ""
+   },
+   {
+    "pubblicato": "2026-12-25T23:40+00:00",
+    "ente": "Nvidia (Jensen Huang)",
+    "ambito": "aziende",
+    "titolo": "Kate McKinnon and Bowen Yang's 'SNL' Parody of Jensen Huang Could Become 'More Memorable Than His Explanation,' PR Expert Warns",
+    "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE1HQkxlaWxDd1RhQnJRZDVPeDVKUk9xb3hsQVBpZ1pWam5YMmdVa1ktNGJaSGFISTE2NkdxSUpUclVYMlBYaTFFdGFiVUZSNTJjaHI3czdtTUpaYTl0TnZ6SF9DaTV1Wlpfd2dBbGdrTkRyVzlMNlBPN2RabFRDUQ?oc=5",
+    "tono": "n.d.",
+    "rilevanza": "alta",
+    "teatri": "Taiwan e Asia orientale",
+    "mercati": "NVDA SMH TSM",
+    "dopo_1_ora": ""
+   },
+   {
+    "pubblicato": "2026-12-25T20:20+00:00",
+    "ente": "Nvidia (Jensen Huang)",
+    "ambito": "aziende",
+    "titolo": "NVIDIA PLUNGES AS JENSEN HUANG\u2019S SECRET AFFAIRS AND CHINESE SPY SCANDAL TRIGGER AI MARKET PANIC",
+    "link": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxNZ25ER2N0REZnNDNESmYyYXRPTUJEVF9yNFpRcVctbFJnQzRXNGtLU0VBVjlfZVlQc3BGSXlFNEtkTFp1d2NoTXdEVEVETWwzcVFzSkktZWJiR0ZxSzROR1ZBRjdVamNaVUdwQ0Q1UWRvMENBMlhkRV9nd2J5M09MWmNkeTJabmZIT1h1bjJUZExPV2Y5eXp3ejlmYVFhZGs0Y2pETFBNdmp6LUpyWUxqUkFlalY4d21oZVFrYkx4WEprclZjREd4UXVxajlKNl9vdFN0MkdqUTBmRUhHcGdfcG9ZQUFZYms?oc=5",
+    "tono": "n.d.",
+    "rilevanza": "alta",
+    "teatri": "Taiwan e Asia orientale",
+    "mercati": "NVDA SMH TSM FXI ^HSI HG=F",
+    "dopo_1_ora": ""
+   },
+   {
+    "pubblicato": "2026-12-25T18:18+00:00",
+    "ente": "Nvidia (Jensen Huang)",
+    "ambito": "aziende",
+    "titolo": "King Charles hosted Jensen Huang in September. On Christmas he warned of the \u2018white heat of technology\u2019",
+    "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNQUdSb2w5Sng5QThUb081TzNENVN5U2tKTUVpSFFnbl9waHhMekJua1ZybE9keU9UcTNNM1d0NnBQOGRyb3g5aFBSc3kyajMxdXVSY3E4TTZCMUUzYjlVTXpDa09DVWx3VTlrM21NQklSU1BvMkFLN2pVbzc2NEkzbnEyOUgyaVZJUk42ak9oLTY?oc=5",
+    "tono": "n.d.",
+    "rilevanza": "alta",
+    "teatri": "Taiwan e Asia orientale",
+    "mercati": "NVDA SMH TSM",
+    "dopo_1_ora": ""
+   },
+   {
+    "pubblicato": "2026-12-25T17:09+00:00",
+    "ente": "Nvidia (Jensen Huang)",
+    "ambito": "aziende",
+    "titolo": "Jon Stewart Says Jensen Huang's Affair Scandal Is Distracting From the 'Larger Issue' of Nvidia Chips, China and Donald Trump",
+    "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9MLTRsellIVDhEejJxRWVrSEN4bExuazE2MTFSSGtpellRUUlCWGJ0WUN4UVdTRWtoaDZFR2d4RUd1VEZRcFROTTV4RWd0QWx2a2R1R3drYVhUdnM2c0hlajVELUpOaVFhSmw3Q2FxZm9QLWVyUVdseWxNN1NHODA?oc=5",
+    "tono": "n.d.",
+    "rilevanza": "alta",
+    "teatri": "Taiwan e Asia orientale",
+    "mercati": "NVDA SMH TSM FXI ^HSI HG=F",
+    "dopo_1_ora": ""
+   },
+   {
+    "pubblicato": "2026-12-25T15:07+00:00",
+    "ente": "Nvidia (Jensen Huang)",
+    "ambito": "aziende",
+    "titolo": "Jensen Huang makes surprise appearance at Nvidia conference a day after congressional hearing",
+    "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE16MVVrQ3dzRjJEU0N3ZTExWHhyVFQwQUtEVXNNa3NqSUZfWWJmU2MxaUlweEloSEpWbkMyY3hKYkE2VzFLeEtzbldRXzRzeEJMVWxZVC1QZ2dDZDQ5LVE?oc=5",
+    "tono": "n.d.",
+    "rilevanza": "alta",
+    "teatri": "Taiwan e Asia orientale",
+    "mercati": "NVDA SMH TSM",
+    "dopo_1_ora": ""
+   },
+   {
+    "pubblicato": "2026-12-25T14:19+00:00",
+    "ente": "Nvidia (Jensen Huang)",
+    "ambito": "aziende",
+    "titolo": "Donald Trump plays down AI dangers during call with Nvidia chief Jensen Huang",
+    "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE9fTVoxLUZqZTlZVXMxUzVWLWdHZmkxZWZOdzVkOFd4REZNSmI0bVlIQl91V3FRSEhMcFBuUFF0cjBMTm03YXBSbU9McGpNUS1OdHVpd3dmbmN6Y1RwYWc?oc=5",
+    "tono": "n.d.",
+    "rilevanza": "alta",
+    "teatri": "Taiwan e Asia orientale",
+    "mercati": "NVDA SMH TSM",
+    "dopo_1_ora": ""
+   }
+  ]
+ }
+}
