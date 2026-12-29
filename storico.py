@@ -37,6 +37,7 @@ INDICE_CSV = DIR / "storico_indice.csv"
 BACKTEST_JSON = DIR / "backtest_storico.json"
 ALLERTE_CSV = DIR / "backtest_allerte_storiche.csv"
 PREVISIONI_JSON = DIR / "previsioni.json"
+ARCHIVIO_PREV_CSV = DIR / "previsioni_archivio.csv"  # tutte le previsioni fatte, per verificarle dopo
 FINESTRA = 90          # giorni di baseline per gli z, come gdelt_live.py
 SOGLIA = 2.0           # soglia di "allerta" per le previsioni (z dell'indice giornaliero)
 QUANTILE_SOGLIA = 0.95 # nel backtest la soglia e' il 95esimo percentile degli anni precedenti
@@ -331,6 +332,58 @@ def previsione_serie(z: pd.Series, nome: str, rng: np.random.Generator) -> dict:
     return out
 
 
+def serie_previsione(ind: pd.DataFrame, nome: str) -> pd.Series:
+    """La stessa serie usata per la previsione: indice globale solo nei giorni affidabili, oppure z del teatro."""
+    x = ind.copy()
+    x["data"] = pd.to_datetime(x["data"])
+    x = x.set_index("data")
+    z = x["indice_live"].where(x["affidabile"] == 1) if nome == "Indice globale" else x.get(f"z_{nome}")
+    return z.dropna() if z is not None else pd.Series(dtype=float)
+
+
+def archivia_previsioni(prev: dict, ind: pd.DataFrame) -> pd.DataFrame:
+    """Aggiunge le previsioni di oggi all'archivio (si tiene la PRIMA previsione fatta con gli stessi dati) e segna
+    l'esito di quelle il cui periodo e' passato: evento = z sopra la soglia il giorno dopo (1 giorno) o in almeno uno
+    dei 7 giorni dopo (7 giorni), come nel modello. 'ore_dopo_inizio' = quante ore dopo l'inizio del periodo previsto
+    e' stata fatta la previsione: il file GDELT di un giorno esce la mattina dopo, quindi la previsione a 1 giorno
+    arriva sempre a periodo iniziato; piu' e' tardi, meno vale la verifica."""
+    righe = []
+    for s_ in prev["serie"]:
+        for oriz, v in s_["orizzonti"].items():
+            if v.get("probabilita") is None:
+                continue
+            inizio = pd.Timestamp(s_["ultimo_giorno"], tz="UTC") + pd.Timedelta(days=1)
+            righe.append(dict(creato=prev["creato"], serie=s_["serie"], ultimo_giorno=s_["ultimo_giorno"], orizzonte=oriz,
+                              probabilita=round(v["probabilita"], 4), frequenza_storica=round(v.get("frequenza_storica") or 0, 4),
+                              ore_dopo_inizio=round((pd.Timestamp(prev["creato"]) - inizio).total_seconds() / 3600, 1)))
+    A = pd.DataFrame(righe)
+    if ARCHIVIO_PREV_CSV.exists():
+        A = pd.concat([pd.read_csv(ARCHIVIO_PREV_CSV), A], ignore_index=True)
+    A = A.drop_duplicates(["serie", "ultimo_giorno", "orizzonte"], keep="first").reset_index(drop=True)
+    esiti, z_max = [], []
+    cache = {}
+    for _, r in A.iterrows():
+        z = cache.setdefault(r["serie"], serie_previsione(ind, r["serie"]))
+        dopo = z[z.index > pd.Timestamp(r["ultimo_giorno"])]
+        h = 1 if r["orizzonte"].startswith("1 ") else 7
+        if len(dopo) >= h:
+            m = float(dopo.iloc[:h].max())
+            esiti.append(int(m > SOGLIA))
+            z_max.append(round(m, 2))
+        else:
+            esiti.append(None)
+            z_max.append(None)
+    A["esito"], A["z_massimo"] = esiti, z_max
+    A.to_csv(ARCHIVIO_PREV_CSV, index=False)
+    V = A.dropna(subset=["esito"])
+    if len(V):
+        print(f"Previsioni archiviate: {len(A)}, verificate {len(V)}, Brier {float(((V['probabilita'] - V['esito']) ** 2).mean()):.3f} "
+              f"(frequenza storica {float(((V['frequenza_storica'] - V['esito']) ** 2).mean()):.3f})")
+    else:
+        print(f"Previsioni archiviate: {len(A)}, nessuna ancora verificabile")
+    return A
+
+
 def movimenti_attesi(ind: pd.DataFrame, rend: dict) -> dict:
     """Movimento dei mercati nei 5 giorni successivi dato il livello attuale dell'indice (quintile), con banda 10-90%
     e verifica fuori campione della copertura (quanto spesso il movimento vero cade nella banda)."""
@@ -476,7 +529,15 @@ def main() -> None:
                 serie=[previsione_serie(x["indice_live"].where(x["affidabile"] == 1), "Indice globale", rng)]
                 + [previsione_serie(x[f"z_{k}"], k, rng) for k in TEATRI],
                 mercati=movimenti_attesi(ind, rend))
+    try:  # la previsione precedente (recuperata dal ramo storico) entra nell'archivio prima di essere sovrascritta
+        archivia_previsioni(json.loads(PREVISIONI_JSON.read_text()), ind) if PREVISIONI_JSON.exists() else None
+    except Exception as ex:  # noqa: BLE001
+        print("Previsione precedente non archiviata:", ex)
     PREVISIONI_JSON.write_text(json.dumps(prev, indent=1, default=float))
+    try:
+        archivia_previsioni(prev, ind)
+    except Exception as ex:  # noqa: BLE001
+        print("Archivio delle previsioni non aggiornato:", ex)
     (DIR / "scenari.json").write_text(json.dumps(dict(creato=prev["creato"], scenari=scenari()), indent=1, default=float))
     try:  # titoli tematici di riferimento per la scheda Portafoglio della piattaforma
         from portafoglio import riferimento

@@ -23,7 +23,7 @@ concurrency:
 jobs:
   monitor:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 32
     steps:
       - run: echo "INIZIO=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
@@ -61,18 +61,35 @@ jobs:
           git add -A
           git commit -q -m "dati $(date -u +%Y-%m-%dT%H:%M)"
           git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" dati
-      # Riserva: il pianificatore di GitHub (cron) su questo repository parte di rado. Ogni ciclo avviato a mano o da
-      # questa catena avvia il successivo dopo circa 15 minuti. Se il cron funziona davvero (almeno 3 esecuzioni
-      # programmate nell'ultima ora) la catena si ferma da sola.
+      # Riserva: il pianificatore di GitHub (cron) su questo repository parte di rado. Ogni ciclo (avviato a mano, da
+      # questa catena o dal cron) avvia il successivo dopo circa 15 minuti, se nessun altro ciclo e' gia' in coda o in
+      # corso: cosi' la catena riparte da sola anche dopo un guasto, al primo ciclo del cron. Se il cron funziona
+      # davvero (almeno 3 esecuzioni programmate nell'ultima ora) la catena si ferma.
+      # Una volta al giorno, dopo le 6:30 UTC, avvia anche storico-e-previsioni se il suo cron non e' ancora partito:
+      # cosi' le previsioni del giorno arrivano la mattina e non nel pomeriggio.
       - name: Avvia il prossimo ciclo se il pianificatore di GitHub non parte
-        if: always() && github.event_name == 'workflow_dispatch'
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MIO_ID: ${{ github.run_id }}
         run: |
+          api() { for i in 1 2 3 4 5; do if gh api "$@"; then return 0; fi; sleep $((15 * i)); done; return 1; }
+          avvia() { for i in 1 2 3 4 5 6; do
+                      if gh workflow run "$1" --ref "${GITHUB_REF_NAME}" -R "${GITHUB_REPOSITORY}"; then return 0; fi
+                      echo "Avvio di $1 non riuscito (tentativo $i), riprovo"; sleep $((20 * i)); done; return 1; }
+          oggi=$(date -u +%Y-%m-%d)
+          if [ "$(date -u +%H%M)" -ge 0630 ]; then
+            s=$(api "repos/${GITHUB_REPOSITORY}/actions/workflows/storico.yml/runs?per_page=5" \
+                --jq "[.workflow_runs[] | select(.created_at >= \"${oggi}T06:00:00Z\")] | length" || echo 1)
+            if [ "${s:-1}" -eq 0 ]; then avvia storico.yml && echo "Avviato storico-e-previsioni di oggi"; fi
+          fi
           da=$(date -u -d '-60 min' +%Y-%m-%dT%H:%M:%SZ)
-          n=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/monitor.yml/runs?event=schedule&per_page=10" \
-              --jq "[.workflow_runs[] | select(.created_at >= \"$da\")] | length")
+          n=$(api "repos/${GITHUB_REPOSITORY}/actions/workflows/monitor.yml/runs?event=schedule&per_page=10" \
+              --jq "[.workflow_runs[] | select(.created_at >= \"$da\")] | length" || echo 0)
           if [ "${n:-0}" -ge 3 ]; then echo "Il pianificatore di GitHub funziona ($n esecuzioni nell'ultima ora): catena ferma."; exit 0; fi
           attesa=$(( 870 - ($(date +%s) - INIZIO) ))
           if [ "$attesa" -gt 0 ]; then sleep "$attesa"; fi
-          gh workflow run monitor.yml --ref "${GITHUB_REF_NAME}" -R "${GITHUB_REPOSITORY}"
+          altri=$(api "repos/${GITHUB_REPOSITORY}/actions/workflows/monitor.yml/runs?per_page=10" \
+                  --jq "[.workflow_runs[] | select(.status != \"completed\" and (.id | tostring) != \"${MIO_ID}\")] | length" || echo 0)
+          if [ "${altri:-0}" -gt 0 ]; then echo "Un altro ciclo e' gia' in coda o in corso: continua la catena."; exit 0; fi
+          avvia monitor.yml
