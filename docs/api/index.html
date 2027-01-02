@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Geopolitical risk signals API</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:15px/1.5 -apple-system,Helvetica,sans-serif;
+max-width:760px;margin:30px auto;padding:0 16px;color:#1a1817}code,pre{background:#f3ece8;padding:2px 5px;border-radius:4px}
+pre{padding:10px;overflow:auto}</style></head><body>
+<h1>Geopolitical risk signals API</h1>
+<p>Free, static JSON updated about every 15 minutes by GitHub Actions. No key needed, CORS open.
+Italian field names; values are z-scores unless stated.</p>
+<ul><li><a href="v1/segnali.json"><code>v1/segnali.json</code></a>: current state, surprise and pressure indices, channels,
+theaters with alert probabilities (1 and 7 days, 90% band), straits with news z and real ship transits (IMF PortWatch),
+trade routes, insurance lines, main markets, baskets, top news.</li>
+<li><a href="v1/storia.json"><code>v1/storia.json</code></a>: last 7 days of the index (one row per cycle).</li></ul>
+<pre>fetch("v1/segnali.json").then(r =&gt; r.json()).then(s =&gt; console.log(s.stato, s.indice.pressione_24h))</pre>
+<p>Glossary: <b>stato</b> state (NORMALE, NOTIZIA, CONFERMATA, MERCATO SENZA NOTIZIA); <b>sorpresa_1h</b> last-hour surprise;
+<b>pressione</b> pressure (mean index over 24h / 7d / 30d); <b>teatri</b> crisis theaters; <b>stretti</b> straits;
+<b>rotte</b> trade routes; <b>assicurazioni</b> insurance lines (livello: normale, attenzione, alto); <b>mercati</b> markets;
+<b>panieri</b> equal-weight baskets vs reference index.</p>
+<p>Limits: working rules, not financial advice or an actuarial model. Market prices from Yahoo Finance (unofficial, ~15 min
+delay). Forecasts come from the daily GDELT 1.0 index and are validated out of sample (see the <code>storico</code> branch).
+English dashboard: <a href="../en/">../en/</a>.</p></body></html>

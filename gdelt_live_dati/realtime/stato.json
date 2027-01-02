@@ -1,0 +1,1523 @@
+{
+ "stato": "NORMALE",
+ "gdelt": {
+  "ts": "20270102163000",
+  "indice": 1.2144936375497664,
+  "z_quota": 1.8981561346670084,
+  "z_tono": 0.5308311404325246,
+  "z_estremi": 1.477571327904698,
+  "z_deesc": 2.1825776418768705,
+  "pressione": 0.46642372861903575,
+  "stretti": {
+   "Hormuz": {
+    "n": 3,
+    "z": 0.10523231591656641
+   },
+   "Malacca": {
+    "n": 0,
+    "z": -0.2928426942395754
+   },
+   "Suez": {
+    "n": 28,
+    "z": 2.0132588843291805
+   },
+   "Bab el-Mandeb": {
+    "n": 0,
+    "z": -0.853429370522519
+   },
+   "Stretti danesi": {
+    "n": 0,
+    "z": -0.2965471717638613
+   },
+   "Stretti turchi": {
+    "n": 1,
+    "z": 1.7358905486281055
+   },
+   "Panama": {
+    "n": 0,
+    "z": -0.20854318183707
+   },
+   "Taiwan": {
+    "n": 0,
+    "z": -0.47724094729854794
+   }
+  },
+  "canale": "sistemico",
+  "z_canali": {
+   "energia": 1.3612802108717867,
+   "commercio": 0.5982885068714412,
+   "sistemico": 2.1485349904035758,
+   "politico": 1.169211221949056,
+   "contenuto": 1.7095288749476218
+  },
+  "z_regioni": {
+   "Europa": 1.223756381415333,
+   "Russia": 1.6254003479822379,
+   "Medio Oriente": 1.9086112623721807,
+   "Asia-Pacifico": 0.7484065978891389,
+   "Americhe": -0.6695209676008408,
+   "Africa": -0.844274660285369,
+   "Altro": 0.47504078783386366
+  },
+  "z_assic": {
+   "marittimo": 0.5523670724261077,
+   "aviazione": -0.910049972265491,
+   "terrorismo": 0.25184563697592244,
+   "politico": -0.11536431709269183,
+   "cyber": 0.07199403327557873
+  },
+  "n_assic": {
+   "marittimo": 82,
+   "aviazione": 0,
+   "terrorismo": 128,
+   "politico": 43,
+   "cyber": 43
+  },
+  "teatri": {
+   "Medio Oriente e Golfo": {
+    "n": 126,
+    "z": 2.1384344861801816
+   },
+   "Russia-Ucraina": {
+    "n": 7,
+    "z": 0.26768988948772654
+   },
+   "Taiwan e Asia orientale": {
+    "n": 3,
+    "z": -0.29310724943874467
+   },
+   "Mar Rosso e Corno d'Africa": {
+    "n": 2,
+    "z": -0.40798658915802
+   },
+   "India-Pakistan": {
+    "n": 15,
+    "z": 0.8615008477800424
+   },
+   "Penisola coreana": {
+    "n": 1,
+    "z": 0.6698856912030464
+   },
+   "Mar Cinese Meridionale": {
+    "n": 1,
+    "z": 0.548142549235622
+   },
+   "America Latina": {
+    "n": 8,
+    "z": -1.1554398038036477
+   },
+   "Nord Africa e Sahel": {
+    "n": 2,
+    "z": -0.4919215257503462
+   },
+   "Balcani e Caucaso": {
+    "n": 2,
+    "z": 1.212422786957741
+   },
+   "Resto del mondo": {
+    "n": 11,
+    "z": -1.4209775587270208
+   }
+  },
+  "slot_presenti": 193,
+  "slot_attesi": 193,
+  "notizie_geo": 155,
+  "notizie_tot": 508,
+  "affidabile": true,
+  "esempi": {
+   "energia": [
+    "https://www.citizen.co.za/news/news-world/middle-east-erupts-iran-retaliates-us-israeli-attacks/",
+    "https://www.dailymail.com/news/article-16407073/passenger-Dubai-films-Iranian-missiles-intercepted.html",
+    "https://www.aol.co.uk/articles/anti-war-protest-erupts-london-151500000.html",
+    "https://www.kosovarja-ks.com/en/2027/1/albanese-calls-renewed-middle-east-hostilities-deeply-urges-iran-halt-attacks/",
+    "https://www.hurriyetdailynews.com/us-israel-press-iran-offensive-as-trump-vows-total-victory-231310",
+    "https://www.baltimoresun.com/2027/01/02/white-house-says-us-has-not-yet-confirmed-fate-of-iranian-supreme-leader-ayatollah-mojtaba-khamenei-after-israeli-strike/",
+    "https://www.wdbo.com/news/world/latest-iran-war/TPQ2SKYFOY4F7P5ADYLRJOWVB4/",
+    "https://www.thestar.com.my/aseanplus/aseanplus-news/2027/01/02/asean-news-headlines-at-10pm-on-saturday-jan-2-2027",
+    "https://www.moneycontrol.com/world/trump-showed-courage-to-say-no-more-hegseth-rubio-say-us-president-deserves-great-credit-for-iran-strikes-article-14115445.html",
+    "https://www.breitbart.com/europe/2027/01/02/frances-macron-calls-for-immediate-halt-of-america-israeli-strikes-on-iran/",
+    "https://www.hngn.com/articles/274292/20270102/iran-says-mojtaba-khamenei-alive-war-spreads-across-gulf.htm",
+    "https://www.ibtimes.com.au/trump-vows-continued-us-attacks-iran-1882833"
+   ],
+   "commercio": [
+    "https://www.citizen.co.za/news/news-world/middle-east-erupts-iran-retaliates-us-israeli-attacks/",
+    "https://www.ibtimes.co.uk/us-embassies-doha-riyadh-baghdad-attacks-1842435",
+    "https://www.wkms.org/npr-news/2027-01-02/trump-holds-news-conference-on-renewed-attacks-on-iran",
+    "https://news.webindia123.com/news/Articles/World/20270102/4539786.html",
+    "https://www.hurriyetdailynews.com/us-israel-press-iran-offensive-as-trump-vows-total-victory-231310",
+    "https://www.baltimoresun.com/2027/01/02/white-house-says-us-has-not-yet-confirmed-fate-of-iranian-supreme-leader-ayatollah-mojtaba-khamenei-after-israeli-strike/",
+    "https://www.indiablooms.com/world/us-says-iran-planned-op-in-india-tehran-rejects-trumps-intel-claims-as-propaganda/details",
+    "https://www.wdbo.com/news/world/latest-iran-war/TPQ2SKYFOY4F7P5ADYLRJOWVB4/",
+    "https://www.thestar.com.my/aseanplus/aseanplus-news/2027/01/02/asean-news-headlines-at-10pm-on-saturday-jan-2-2027",
+    "https://www.hngn.com/articles/274292/20270102/iran-says-mojtaba-khamenei-alive-war-spreads-across-gulf.htm",
+    "https://www.ibtimes.com.au/trump-vows-continued-us-attacks-iran-1882833",
+    "http://www.austinglobe.com/news/279539490/european-leaders-urge-restraint-diplomacy-following-renewed-strikes-on-iran"
+   ],
+   "sistemico": [
+    "https://www.harwichandmanningtreestandard.co.uk/news/national/26860592.uk-not-support-trumps-latest-strikes-iran-andy-burnham-says/",
+    "https://www.northerndailyleader.com.au/story/9416365/trump-to-continue-iran-war-until-total-victory/",
+    "https://www.wkms.org/npr-news/2027-01-02/trump-holds-news-conference-on-renewed-attacks-on-iran",
+    "https://www.kosovarja-ks.com/en/2027/1/albanese-calls-renewed-middle-east-hostilities-deeply-urges-iran-halt-attacks/",
+    "https://news.webindia123.com/news/Articles/World/20270102/4539786.html",
+    "https://www.hurriyetdailynews.com/us-israel-press-iran-offensive-as-trump-vows-total-victory-231310",
+    "https://www.indiablooms.com/world/us-says-iran-planned-op-in-india-tehran-rejects-trumps-intel-claims-as-propaganda/details",
+    "https://www.wdbo.com/news/world/latest-iran-war/TPQ2SKYFOY4F7P5ADYLRJOWVB4/",
+    "https://www.thestar.com.my/aseanplus/aseanplus-news/2027/01/02/asean-news-headlines-at-10pm-on-saturday-jan-2-2027",
+    "https://www.breitbart.com/europe/2027/01/02/frances-macron-calls-for-immediate-halt-of-america-israeli-strikes-on-iran/",
+    "https://townhall.com/news/amy-curtis/2027/01/02/fetterman-iran-strikes-n2689069",
+    "https://www.hngn.com/articles/274292/20270102/iran-says-mojtaba-khamenei-alive-war-spreads-across-gulf.htm"
+   ],
+   "politico": [
+    "https://punchng.com/hezbollah-condemns-us-israeli-strikes-as-iraq-reports-42-killed/",
+    "https://yalibnan.com/2027/01/02/four-senior-iranian-figures-killed-as-khameneis-fate-remains-a-mystery/",
+    "https://www.citizen.co.za/news/news-world/middle-east-erupts-iran-retaliates-us-israeli-attacks/",
+    "https://www.kosovarja-ks.com/en/2027/1/albanese-calls-renewed-middle-east-hostilities-deeply-urges-iran-halt-attacks/",
+    "https://news.webindia123.com/news/Articles/World/20270102/4539786.html",
+    "https://www.samaa.tv/2087363279-security-forces-kill-39-high-value-terrorists-under-azm-e-istehkam-ispr-pakistan-news",
+    "https://www.indiablooms.com/world/us-says-iran-planned-op-in-india-tehran-rejects-trumps-intel-claims-as-propaganda/details",
+    "https://www.wdbo.com/news/world/latest-iran-war/TPQ2SKYFOY4F7P5ADYLRJOWVB4/",
+    "https://ianslive.in/bangladesh-govt-sought-hasinas-extradition-for-political-optics-had-little-interest-in-her-return-report--20270102205041",
+    "https://townhall.com/news/amy-curtis/2027/01/02/fetterman-iran-strikes-n2689069",
+    "https://www.hngn.com/articles/274292/20270102/iran-says-mojtaba-khamenei-alive-war-spreads-across-gulf.htm",
+    "https://www.fenlandcitizen.co.uk/national/protesters-against-us-strikes-on-cuba-demand-imperialism-out-176139/"
+   ],
+   "contenuto": [
+    "https://punchng.com/hezbollah-condemns-us-israeli-strikes-as-iraq-reports-42-killed/",
+    "https://yalibnan.com/2027/01/02/four-senior-iranian-figures-killed-as-khameneis-fate-remains-a-mystery/",
+    "https://www.citizen.co.za/news/news-world/middle-east-erupts-iran-retaliates-us-israeli-attacks/",
+    "https://en.dailypakistan.com.pk/02-Jan-2027/mojtaba-khamenei-is-alive-araghchi-shares-update-amid-reports-of-iran-supreme-leaders-death",
+    "https://www.liverpoolecho.co.uk/news/uk-world-news/andy-burnhams-message-after-trumps-35128670",
+    "https://horseedmedia.net/en/hudur-operation-laftagareen-south-west/430142/",
+    "https://www.indiablooms.com/world/us-says-iran-planned-op-in-india-tehran-rejects-trumps-intel-claims-as-propaganda/details",
+    "https://www.wdbo.com/news/world/latest-iran-war/TPQ2SKYFOY4F7P5ADYLRJOWVB4/",
+    "https://ianslive.in/bangladesh-govt-sought-hasinas-extradition-for-political-optics-had-little-interest-in-her-return-report--20270102205041",
+    "https://www.breitbart.com/europe/2027/01/02/frances-macron-calls-for-immediate-halt-of-america-israeli-strikes-on-iran/",
+    "https://townhall.com/news/amy-curtis/2027/01/02/fetterman-iran-strikes-n2689069",
+    "https://www.hngn.com/articles/274292/20270102/iran-says-mojtaba-khamenei-alive-war-spreads-across-gulf.htm"
+   ]
+  },
+  "paesi": {
+   "IR": 49,
+   "IS": 27,
+   "US": 17,
+   "UK": 4,
+   "RS": 3,
+   "CU": 3
+  },
+  "n_ore_base": 186
+ },
+ "mercati": [
+  {
+   "simbolo": "^STOXX50E",
+   "nome": "Euro Stoxx 50",
+   "gruppo": "Azionario Europa",
+   "prezzo": 6300.81,
+   "aperto": false,
+   "var_giorno": 0.062,
+   "var_15m": -0.11071778195379522,
+   "z_15m": -1.313878169982439,
+   "ora": "2026-12-31T17:00+00:00"
+  },
+  {
+   "simbolo": "^STOXX",
+   "nome": "Stoxx Europe 600",
+   "gruppo": "Azionario Europa",
+   "prezzo": 662.68,
+   "aperto": false,
+   "var_giorno": 0.101,
+   "var_15m": -0.03168779819295864,
+   "z_15m": -0.5627081243115543,
+   "ora": "2026-12-31T17:00+00:00"
+  },
+  {
+   "simbolo": "FTSEMIB.MI",
+   "nome": "FTSE MIB",
+   "gruppo": "Azionario Europa",
+   "prezzo": 51683.41,
+   "aperto": false,
+   "var_giorno": 0.195,
+   "var_15m": 0.027598192119349108,
+   "z_15m": 0.18458296515241437,
+   "ora": "2026-12-30T16:35+00:00"
+  },
+  {
+   "simbolo": "^GDAXI",
+   "nome": "DAX",
+   "gruppo": "Azionario Europa",
+   "prezzo": 26585.06,
+   "aperto": false,
+   "var_giorno": 0.345,
+   "var_15m": 0.0,
+   "z_15m": -0.12870458495119835,
+   "ora": "2026-12-30T17:00+00:00"
+  },
+  {
+   "simbolo": "^FCHI",
+   "nome": "CAC 40",
+   "gruppo": "Azionario Europa",
+   "prezzo": 8377.92,
+   "aperto": false,
+   "var_giorno": -0.322,
+   "var_15m": 0.0,
+   "z_15m": -0.0075444783574848875,
+   "ora": "2026-12-31T17:05+00:00"
+  },
+  {
+   "simbolo": "^FTSE",
+   "nome": "FTSE 100",
+   "gruppo": "Azionario Europa",
+   "prezzo": 10960.29,
+   "aperto": false,
+   "var_giorno": 0.106,
+   "var_15m": -0.08075511367309218,
+   "z_15m": -1.271719856106289,
+   "ora": "2026-12-31T16:28+00:00"
+  },
+  {
+   "simbolo": "^GSPC",
+   "nome": "S&P 500",
+   "gruppo": "Azionario USA",
+   "prezzo": 7265.61,
+   "aperto": false,
+   "var_giorno": -0.898,
+   "var_15m": 0.18336058878052341,
+   "z_15m": 1.7057802735200502,
+   "ora": "2026-12-31T21:30+00:00"
+  },
+  {
+   "simbolo": "EEM",
+   "nome": "Mercati emergenti (EEM)",
+   "gruppo": "Asia, Medio Oriente ed emergenti",
+   "prezzo": 56.42,
+   "aperto": false,
+   "var_giorno": 0.089,
+   "var_15m": 0.09752448448256956,
+   "z_15m": 0.550038278170494,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "^N225",
+   "nome": "Nikkei 225",
+   "gruppo": "Asia, Medio Oriente ed emergenti",
+   "prezzo": 61060.46,
+   "aperto": false,
+   "var_giorno": 0.501,
+   "var_15m": 0.08190679045831928,
+   "z_15m": 0.5637482473935258,
+   "ora": "2026-12-30T06:45+00:00"
+  },
+  {
+   "simbolo": "^HSI",
+   "nome": "Hang Seng",
+   "gruppo": "Asia, Medio Oriente ed emergenti",
+   "prezzo": 22773.48,
+   "aperto": false,
+   "var_giorno": 0.219,
+   "var_15m": 0.3256060953845008,
+   "z_15m": 1.8989734637160869,
+   "ora": "2026-12-31T04:08+00:00"
+  },
+  {
+   "simbolo": "FXI",
+   "nome": "Cina large cap (FXI)",
+   "gruppo": "Asia, Medio Oriente ed emergenti",
+   "prezzo": 31.78,
+   "aperto": false,
+   "var_giorno": 1.049,
+   "var_15m": 0.06295391292425734,
+   "z_15m": 0.2515973847547069,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "^TWII",
+   "nome": "Taiwan (TAIEX)",
+   "gruppo": "Asia, Medio Oriente ed emergenti",
+   "prezzo": 38835.27,
+   "aperto": false,
+   "var_giorno": -0.616,
+   "var_15m": -0.24550828240794687,
+   "z_15m": -0.7327978627427367,
+   "ora": "2026-12-31T05:33+00:00"
+  },
+  {
+   "simbolo": "^KS11",
+   "nome": "Corea (KOSPI)",
+   "gruppo": "Asia, Medio Oriente ed emergenti",
+   "prezzo": 5177.8,
+   "aperto": false,
+   "var_giorno": -1.158,
+   "var_15m": 0.16177529150134262,
+   "z_15m": 0.5371742815646643,
+   "ora": "2026-12-30T11:05+00:00"
+  },
+  {
+   "simbolo": "^BSESN",
+   "nome": "India (Sensex)",
+   "gruppo": "Asia, Medio Oriente ed emergenti",
+   "prezzo": 82228.83,
+   "aperto": false,
+   "var_giorno": -0.025,
+   "var_15m": 0.0033253793429111056,
+   "z_15m": 0.0019094500760857753,
+   "ora": "2027-01-01T10:12+00:00"
+  },
+  {
+   "simbolo": "TA35.TA",
+   "nome": "Israele (TA-35)",
+   "gruppo": "Asia, Medio Oriente ed emergenti",
+   "prezzo": 4193.6,
+   "aperto": false,
+   "var_giorno": -0.086,
+   "var_15m": -0.014541656953603876,
+   "z_15m": -0.10112099814264368,
+   "ora": "2027-01-01T11:44+00:00"
+  },
+  {
+   "simbolo": "XU100.IS",
+   "nome": "Turchia (BIST 100)",
+   "gruppo": "Asia, Medio Oriente ed emergenti",
+   "prezzo": 11762.39,
+   "aperto": false,
+   "var_giorno": 2.132,
+   "var_15m": -0.01819723969838094,
+   "z_15m": -0.30768923653949626,
+   "ora": "2026-12-31T15:10+00:00"
+  },
+  {
+   "simbolo": "KSA",
+   "nome": "Arabia Saudita (KSA)",
+   "gruppo": "Asia, Medio Oriente ed emergenti",
+   "prezzo": 33.45,
+   "aperto": false,
+   "var_giorno": 0.27,
+   "var_15m": -0.02988588142409654,
+   "z_15m": -0.18908811123248367,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "^VIX",
+   "nome": "VIX",
+   "gruppo": "Volatilita'",
+   "prezzo": 17.69,
+   "aperto": false,
+   "var_giorno": 0.0,
+   "var_15m": -1.180778893314427,
+   "z_15m": -1.2829499222503427,
+   "ora": "2026-12-31T21:15+00:00"
+  },
+  {
+   "simbolo": "^VVIX",
+   "nome": "VVIX (volatilita' del VIX)",
+   "gruppo": "Volatilita'",
+   "prezzo": 88.19,
+   "aperto": false,
+   "var_giorno": 3.534,
+   "var_15m": -0.3621958532685099,
+   "z_15m": -0.37734918193635963,
+   "ora": "2026-12-31T21:15+00:00"
+  },
+  {
+   "simbolo": "^OVX",
+   "nome": "OVX (volatilita' petrolio)",
+   "gruppo": "Volatilita'",
+   "prezzo": 44.85,
+   "aperto": false,
+   "var_giorno": 12.547,
+   "var_15m": -0.11142742491694335,
+   "z_15m": -0.20149553990385868,
+   "ora": "2026-12-31T21:02+00:00"
+  },
+  {
+   "simbolo": "^GVZ",
+   "nome": "GVZ (volatilita' oro)",
+   "gruppo": "Volatilita'",
+   "prezzo": 28.37,
+   "aperto": false,
+   "var_giorno": 4.378,
+   "var_15m": -0.562391089041947,
+   "z_15m": -1.2503903086727448,
+   "ora": "2026-12-31T21:02+00:00"
+  },
+  {
+   "simbolo": "XLE",
+   "nome": "Energetici USA (XLE)",
+   "gruppo": "Energia",
+   "prezzo": 62.74,
+   "aperto": false,
+   "var_giorno": 0.112,
+   "var_15m": 0.1515352510487844,
+   "z_15m": 0.9216591696834725,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "ENI.MI",
+   "nome": "Eni",
+   "gruppo": "Energia",
+   "prezzo": 25.1,
+   "aperto": false,
+   "var_giorno": 0.08,
+   "var_15m": 0.3592107294594804,
+   "z_15m": 1.9215052921551707,
+   "ora": "2026-12-30T16:35+00:00"
+  },
+  {
+   "simbolo": "SHEL.L",
+   "nome": "Shell",
+   "gruppo": "Energia",
+   "prezzo": 3924.0,
+   "aperto": false,
+   "var_giorno": 0.965,
+   "var_15m": -0.2548421358827824,
+   "z_15m": -1.519477098938695,
+   "ora": "2026-12-31T12:37+00:00"
+  },
+  {
+   "simbolo": "^TNX",
+   "nome": "Rendimento Treasury 10a",
+   "gruppo": "Tassi, valute e credito",
+   "prezzo": 5.2,
+   "aperto": false,
+   "var_giorno": 0.14399502177971435,
+   "var_15m": 0.0,
+   "z_15m": -0.13730815645363648,
+   "ora": "2026-12-31T19:59+00:00"
+  },
+  {
+   "simbolo": "EURUSD=X",
+   "nome": "EUR/USD",
+   "gruppo": "Tassi, valute e credito",
+   "prezzo": 1.0544,
+   "aperto": false,
+   "var_giorno": 0.0422,
+   "var_15m": 0.0,
+   "z_15m": 0.10772496907599392,
+   "ora": "2027-01-01T22:29+00:00"
+  },
+  {
+   "simbolo": "EURCHF=X",
+   "nome": "EUR/CHF",
+   "gruppo": "Tassi, valute e credito",
+   "prezzo": 0.9214,
+   "aperto": false,
+   "var_giorno": 0.0152,
+   "var_15m": 0.0,
+   "z_15m": 0.012185896804694061,
+   "ora": "2027-01-01T04:13+00:00"
+  },
+  {
+   "simbolo": "JPY=X",
+   "nome": "USD/JPY",
+   "gruppo": "Tassi, valute e credito",
+   "prezzo": 162.55,
+   "aperto": false,
+   "var_giorno": -0.1229,
+   "var_15m": 0.0,
+   "z_15m": -0.02968342503735414,
+   "ora": "2027-01-01T21:59+00:00"
+  },
+  {
+   "simbolo": "USDCNY=X",
+   "nome": "USD/CNY",
+   "gruppo": "Tassi, valute e credito",
+   "prezzo": 6.6543,
+   "aperto": true,
+   "var_giorno": 0.0,
+   "var_15m": 0.0,
+   "z_15m": 0.0164251612902722,
+   "ora": "2027-01-02T16:28+00:00"
+  },
+  {
+   "simbolo": "USDTRY=X",
+   "nome": "USD/TRY",
+   "gruppo": "Tassi, valute e credito",
+   "prezzo": 51.8364,
+   "aperto": false,
+   "var_giorno": 0.0137,
+   "var_15m": 0.013490159214279984,
+   "z_15m": 0.3246406202081485,
+   "ora": "2027-01-01T03:45+00:00"
+  },
+  {
+   "simbolo": "HYG",
+   "nome": "High yield USA (HYG)",
+   "gruppo": "Tassi, valute e credito",
+   "prezzo": 75.58,
+   "aperto": false,
+   "var_giorno": -0.657,
+   "var_15m": -0.033074081752637596,
+   "z_15m": -0.6288995265333115,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "EMB",
+   "nome": "Bond emergenti in USD (EMB)",
+   "gruppo": "Tassi, valute e credito",
+   "prezzo": 88.62,
+   "aperto": false,
+   "var_giorno": -0.85,
+   "var_15m": 0.08387930227318208,
+   "z_15m": 1.5637722011881412,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "FRO",
+   "nome": "Frontline (petroliere)",
+   "gruppo": "Trasporto marittimo",
+   "prezzo": 54.87,
+   "aperto": false,
+   "var_giorno": 1.555,
+   "var_15m": -0.10929213056547482,
+   "z_15m": -0.442323599959785,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "STNG",
+   "nome": "Scorpio Tankers",
+   "gruppo": "Trasporto marittimo",
+   "prezzo": 84.01,
+   "aperto": false,
+   "var_giorno": 0.191,
+   "var_15m": 0.09527430742322096,
+   "z_15m": 0.2643400601898961,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "DHT",
+   "nome": "DHT (petroliere)",
+   "gruppo": "Trasporto marittimo",
+   "prezzo": 25.51,
+   "aperto": false,
+   "var_giorno": 0.552,
+   "var_15m": 0.03920889615796064,
+   "z_15m": -0.042548316052447174,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "MAERSK-B.CO",
+   "nome": "Maersk",
+   "gruppo": "Trasporto marittimo",
+   "prezzo": 22520.0,
+   "aperto": false,
+   "var_giorno": 0.267,
+   "var_15m": -0.04439511726630485,
+   "z_15m": -0.22971770643349193,
+   "ora": "2026-12-30T15:59+00:00"
+  },
+  {
+   "simbolo": "HLAG.DE",
+   "nome": "Hapag-Lloyd",
+   "gruppo": "Trasporto marittimo",
+   "prezzo": 133.4,
+   "aperto": false,
+   "var_giorno": -1.039,
+   "var_15m": -0.523374807425725,
+   "z_15m": -1.0304188527996434,
+   "ora": "2026-12-30T13:05+00:00"
+  },
+  {
+   "simbolo": "ZIM",
+   "nome": "ZIM",
+   "gruppo": "Trasporto marittimo",
+   "prezzo": 34.23,
+   "aperto": false,
+   "var_giorno": 1.603,
+   "var_15m": -0.11679100751580407,
+   "z_15m": -0.631399448759057,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "BDRY",
+   "nome": "Noli secchi (BDRY)",
+   "gruppo": "Trasporto marittimo",
+   "prezzo": 15.55,
+   "aperto": false,
+   "var_giorno": 0.323,
+   "var_15m": 0.0006439622148413093,
+   "z_15m": -0.10712226624783537,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "RHM.DE",
+   "nome": "Rheinmetall",
+   "gruppo": "Difesa",
+   "prezzo": 863.0,
+   "aperto": false,
+   "var_giorno": 0.128,
+   "var_15m": 0.4296600970035591,
+   "z_15m": 1.142488268303224,
+   "ora": "2026-12-30T13:08+00:00"
+  },
+  {
+   "simbolo": "LDO.MI",
+   "nome": "Leonardo",
+   "gruppo": "Difesa",
+   "prezzo": 62.47,
+   "aperto": false,
+   "var_giorno": -0.525,
+   "var_15m": 0.2564512450320855,
+   "z_15m": 1.2616850563972608,
+   "ora": "2026-12-30T16:35+00:00"
+  },
+  {
+   "simbolo": "BA.L",
+   "nome": "BAE Systems",
+   "gruppo": "Difesa",
+   "prezzo": 2175.0,
+   "aperto": false,
+   "var_giorno": 0.462,
+   "var_15m": -0.016593435281286872,
+   "z_15m": -0.19010046356090332,
+   "ora": "2026-12-31T12:37+00:00"
+  },
+  {
+   "simbolo": "HO.PA",
+   "nome": "Thales",
+   "gruppo": "Difesa",
+   "prezzo": 288.7,
+   "aperto": false,
+   "var_giorno": 0.208,
+   "var_15m": 0.3122376913356817,
+   "z_15m": 2.2256203653591653,
+   "ora": "2026-12-31T13:00+00:00"
+  },
+  {
+   "simbolo": "SAAB-B.ST",
+   "nome": "Saab",
+   "gruppo": "Difesa",
+   "prezzo": 770.3,
+   "aperto": false,
+   "var_giorno": -0.143,
+   "var_15m": -0.05223614906437746,
+   "z_15m": -0.34765216927453024,
+   "ora": "2026-12-30T16:29+00:00"
+  },
+  {
+   "simbolo": "KOG.OL",
+   "nome": "Kongsberg",
+   "gruppo": "Difesa",
+   "prezzo": 406.6,
+   "aperto": false,
+   "var_giorno": -0.974,
+   "var_15m": -0.14745790089358835,
+   "z_15m": -0.9046090611583963,
+   "ora": "2026-12-30T15:25+00:00"
+  },
+  {
+   "simbolo": "LMT",
+   "nome": "Lockheed Martin",
+   "gruppo": "Difesa",
+   "prezzo": 628.87,
+   "aperto": false,
+   "var_giorno": -0.858,
+   "var_15m": 0.1348521470907471,
+   "z_15m": 0.7179902780715248,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "NOC",
+   "nome": "Northrop Grumman",
+   "gruppo": "Difesa",
+   "prezzo": 586.22,
+   "aperto": false,
+   "var_giorno": -0.262,
+   "var_15m": 0.4016748821334737,
+   "z_15m": 2.0021899984530633,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "GD",
+   "nome": "General Dynamics",
+   "gruppo": "Difesa",
+   "prezzo": 380.81,
+   "aperto": false,
+   "var_giorno": -0.535,
+   "var_15m": 0.5437414141298724,
+   "z_15m": 3.40899434804102,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "RTX",
+   "nome": "RTX",
+   "gruppo": "Difesa",
+   "prezzo": 207.66,
+   "aperto": false,
+   "var_giorno": -0.784,
+   "var_15m": 0.28935499632778416,
+   "z_15m": 1.8109722029136102,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "ITA",
+   "nome": "Difesa USA (ITA)",
+   "gruppo": "Difesa",
+   "prezzo": 73.43,
+   "aperto": false,
+   "var_giorno": -1.871,
+   "var_15m": 0.3137196342944293,
+   "z_15m": 1.8670059119368239,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "MUV2.DE",
+   "nome": "Munich Re",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 600.0,
+   "aperto": false,
+   "var_giorno": 0.267,
+   "var_15m": -0.13324249158168655,
+   "z_15m": -1.3628666712591309,
+   "ora": "2026-12-30T13:05+00:00"
+  },
+  {
+   "simbolo": "SREN.SW",
+   "nome": "Swiss Re",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 152.4,
+   "aperto": false,
+   "var_giorno": -0.62,
+   "var_15m": 0.16417669753714392,
+   "z_15m": 1.3966457636969682,
+   "ora": "2026-12-30T16:30+00:00"
+  },
+  {
+   "simbolo": "HNR1.DE",
+   "nome": "Hannover Re",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 300.8,
+   "aperto": false,
+   "var_giorno": 0.0,
+   "var_15m": -0.13289849599322778,
+   "z_15m": -1.3002033323546685,
+   "ora": "2026-12-30T13:05+00:00"
+  },
+  {
+   "simbolo": "SCR.PA",
+   "nome": "SCOR",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 39.26,
+   "aperto": false,
+   "var_giorno": -0.051,
+   "var_15m": 0.0,
+   "z_15m": 0.00451311628620869,
+   "ora": "2026-12-31T13:00+00:00"
+  },
+  {
+   "simbolo": "G.MI",
+   "nome": "Generali",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 46.13,
+   "aperto": false,
+   "var_giorno": 0.13,
+   "var_15m": -0.043347328813680974,
+   "z_15m": -0.4208326726981295,
+   "ora": "2026-12-30T16:39+00:00"
+  },
+  {
+   "simbolo": "ALV.DE",
+   "nome": "Allianz",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 486.4,
+   "aperto": false,
+   "var_giorno": 0.185,
+   "var_15m": -0.020558352244837153,
+   "z_15m": -0.3061176621056632,
+   "ora": "2026-12-30T13:05+00:00"
+  },
+  {
+   "simbolo": "CS.PA",
+   "nome": "AXA",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 49.02,
+   "aperto": false,
+   "var_giorno": -0.122,
+   "var_15m": 0.22465160067737244,
+   "z_15m": 2.8974746730490857,
+   "ora": "2026-12-31T13:01+00:00"
+  },
+  {
+   "simbolo": "ZURN.SW",
+   "nome": "Zurich",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 699.2,
+   "aperto": false,
+   "var_giorno": 0.029,
+   "var_15m": -0.570452193033244,
+   "z_15m": -6.38318331144776,
+   "ora": "2026-12-30T16:30+00:00"
+  },
+  {
+   "simbolo": "UNI.MI",
+   "nome": "Unipol",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 29.5,
+   "aperto": false,
+   "var_giorno": 0.34,
+   "var_15m": -0.03389333651506732,
+   "z_15m": -0.35942709562591424,
+   "ora": "2026-12-30T16:35+00:00"
+  },
+  {
+   "simbolo": "HSX.L",
+   "nome": "Hiscox (Lloyd's)",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 2086.0,
+   "aperto": false,
+   "var_giorno": -0.096,
+   "var_15m": 0.09620010361910403,
+   "z_15m": 0.706285777715849,
+   "ora": "2026-12-31T12:37+00:00"
+  },
+  {
+   "simbolo": "LRE.L",
+   "nome": "Lancashire (Lloyd's)",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 688.0,
+   "aperto": false,
+   "var_giorno": 0.073,
+   "var_15m": -0.14566644964641995,
+   "z_15m": -0.7582169157432121,
+   "ora": "2026-12-31T12:50+00:00"
+  },
+  {
+   "simbolo": "CB",
+   "nome": "Chubb",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 363.74,
+   "aperto": false,
+   "var_giorno": -0.135,
+   "var_15m": -0.00687951667810438,
+   "z_15m": -0.11388952635857219,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "AIG",
+   "nome": "AIG",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 76.93,
+   "aperto": false,
+   "var_giorno": -0.466,
+   "var_15m": 0.22774262963611847,
+   "z_15m": 2.020577664019467,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "TRV",
+   "nome": "Travelers",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 383.08,
+   "aperto": false,
+   "var_giorno": -0.612,
+   "var_15m": -0.060024530068680804,
+   "z_15m": -0.4617486660067159,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "KIE",
+   "nome": "Assicurativi USA (KIE)",
+   "gruppo": "Assicurazioni e riassicurazione",
+   "prezzo": 61.29,
+   "aperto": false,
+   "var_giorno": -0.552,
+   "var_15m": -0.07339151227743201,
+   "z_15m": -0.6537602340233946,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "CIBR",
+   "nome": "Cybersecurity (CIBR)",
+   "gruppo": "Cyber",
+   "prezzo": 122.77,
+   "aperto": false,
+   "var_giorno": -1.231,
+   "var_15m": 0.08963287958625443,
+   "z_15m": 0.14888470422938552,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "IHAK",
+   "nome": "Cybersecurity (IHAK)",
+   "gruppo": "Cyber",
+   "prezzo": 88.43,
+   "aperto": false,
+   "var_giorno": -0.529,
+   "var_15m": 0.2727884790810542,
+   "z_15m": 0.4855770846006258,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "NVDA",
+   "nome": "Nvidia",
+   "gruppo": "Chip e materie critiche",
+   "prezzo": 134.85,
+   "aperto": false,
+   "var_giorno": -1.332,
+   "var_15m": 0.35659422984988254,
+   "z_15m": 1.0840325542015532,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "TSM",
+   "nome": "TSMC (ADR)",
+   "gruppo": "Chip e materie critiche",
+   "prezzo": 339.09,
+   "aperto": false,
+   "var_giorno": -0.671,
+   "var_15m": 0.18448692254473542,
+   "z_15m": 0.7957170709810568,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "ASML.AS",
+   "nome": "ASML",
+   "gruppo": "Chip e materie critiche",
+   "prezzo": 1290.2,
+   "aperto": false,
+   "var_giorno": -0.34,
+   "var_15m": -0.2631803137187916,
+   "z_15m": -0.883852224710044,
+   "ora": "2026-12-31T13:00+00:00"
+  },
+  {
+   "simbolo": "SMH",
+   "nome": "Semiconduttori (SMH)",
+   "gruppo": "Chip e materie critiche",
+   "prezzo": 431.04,
+   "aperto": false,
+   "var_giorno": -1.395,
+   "var_15m": 0.36955644089280426,
+   "z_15m": 1.5682624579272886,
+   "ora": "2026-12-31T21:00+00:00"
+  },
+  {
+   "simbolo": "REMX",
+   "nome": "Terre rare (REMX)",
+   "gruppo": "Chip e materie critiche",
+   "prezzo": 48.38,
+   "aperto": false,
+   "var_giorno": 2.413,
+   "var_15m": 0.04155398064944471,
+   "z_15m": 0.02338858145578702,
+   "ora": "2026-12-31T21:49+00:00"
+  },
+  {
+   "simbolo": "URA",
+   "nome": "Uranio (URA)",
+   "gruppo": "Chip e materie critiche",
+   "prezzo": 29.76,
+   "aperto": false,
+   "var_giorno": 0.779,
+   "var_15m": 0.18498384164957749,
+   "z_15m": 0.6157159319596193,
+   "ora": "2026-12-31T21:00+00:00"
+  }
+ ],
+ "conferma": [],
+ "anomalie": [],
+ "composito": {
+  "valore": 0.26906562907489573,
+  "z": {
+   "gdelt": 1.2144936375497664,
+   "gpr_act": -0.40729675032507917,
+   "vix": 0.0
+  },
+  "pesi": {
+   "gdelt": 1.0,
+   "gpr_act": 1.0,
+   "vix": 1.0
+  },
+  "fonte": "pesi uguali"
+ },
+ "assicurazioni": {
+  "linee": [
+   {
+    "linea": "Marine war (scafi e carichi)",
+    "z": 2.6175543493669386,
+    "livello": "alto",
+    "indicatore": "incidenti marittimi in contesto bellico z +0.6; stretto piu' sotto pressione nelle notizie: Suez z +2.0; calo dei transiti piu' forte: Stretti turchi z -2.6",
+    "cosa_controllare": "Le coperture war risk marine hanno di solito un preavviso di cancellazione di 7 giorni: controllare le aree elencate dal Joint War Committee di Lloyd's, i premi addizionali per transito e le navi in rotta verso lo stretto."
+   },
+   {
+    "linea": "Aviazione war risk",
+    "z": 1.477571327904698,
+    "livello": "attenzione",
+    "indicatore": "incidenti aerei in contesto bellico z -0.9; eventi estremi z +1.5",
+    "cosa_controllare": "Chiusure di spazio aereo e voli dirottati; anche qui le coperture war si possono cancellare con breve preavviso. Controllare flotte e aeroporti nelle regioni sopra la norma."
+   },
+   {
+    "linea": "Violenza politica e terrorismo",
+    "z": 1.7095288749476218,
+    "livello": "attenzione",
+    "indicatore": "terrorismo e rapimenti z +0.3; canale attacchi z +1.7",
+    "cosa_controllare": "Accumulo di somme assicurate nelle citta' colpite, esclusioni guerra nelle polizze property, coperture SRCC (scioperi, sommosse, tumulti)."
+   },
+   {
+    "linea": "Rischio politico e credito commerciale",
+    "z": 0.5982885068714412,
+    "livello": "normale",
+    "indicatore": "sanzioni, confische, nazionalizzazioni z -0.1; canale commercio z +0.6",
+    "cosa_controllare": "Sanzioni, confische ed espropri: esposizioni verso i paesi coinvolti, clausole sanzionatorie, limiti per paese nel credito commerciale."
+   },
+   {
+    "linea": "Energia (onshore e offshore)",
+    "z": 1.3612802108717867,
+    "livello": "attenzione",
+    "indicatore": "canale energia z +1.4",
+    "cosa_controllare": "Impianti, raffinerie e piattaforme nelle regioni in tensione; interruzione di attivita' per mancanza di forniture."
+   },
+   {
+    "linea": "Cyber",
+    "z": 0.07199403327557873,
+    "livello": "normale",
+    "indicatore": "attacchi informatici z +0.1",
+    "cosa_controllare": "Attacchi attribuiti a Stati: verificare l'esclusione guerra e cyber statale nelle polizze (ad esempio le clausole Lloyd's LMA 5564-5567) e il rischio di accumulo su molti assicurati insieme."
+   },
+   {
+    "linea": "Investimenti e solvibilita'",
+    "z": 0.26906562907489573,
+    "livello": "normale",
+    "indicatore": "indice composito +0.3",
+    "cosa_controllare": "Lato attivo del bilancio: azioni, spread di credito e cambi. Stress test ORSA con lo scenario geopolitico in corso."
+   }
+  ],
+  "regioni_sopra_2": [],
+  "accumulo": false,
+  "panieri": {
+   "Riassicuratori": {
+    "var_giorno": -0.10099999999999999,
+    "var_15m": -0.025491072509442603,
+    "n": 4,
+    "riferimento": "Euro Stoxx 50",
+    "relativo_giorno": -0.16299999999999998
+   },
+   "Assicuratori Europa": {
+    "var_giorno": 0.11240000000000001,
+    "var_15m": -0.0887199219858914,
+    "n": 5,
+    "riferimento": "Euro Stoxx 50",
+    "relativo_giorno": 0.050400000000000014
+   },
+   "Specialisti Lloyd's": {
+    "var_giorno": -0.011500000000000003,
+    "var_15m": -0.02473317301365796,
+    "n": 2,
+    "riferimento": "FTSE 100",
+    "relativo_giorno": -0.1175
+   },
+   "Assicuratori USA": {
+    "var_giorno": -0.44125000000000003,
+    "var_15m": 0.021861767652975317,
+    "n": 4,
+    "riferimento": "S&P 500",
+    "relativo_giorno": 0.45675
+   }
+  }
+ },
+ "panieri": {
+  "Riassicuratori": {
+   "var_giorno": -0.10099999999999999,
+   "var_15m": -0.025491072509442603,
+   "n": 4,
+   "riferimento": "Euro Stoxx 50",
+   "relativo_giorno": -0.16299999999999998
+  },
+  "Assicuratori Europa": {
+   "var_giorno": 0.11240000000000001,
+   "var_15m": -0.0887199219858914,
+   "n": 5,
+   "riferimento": "Euro Stoxx 50",
+   "relativo_giorno": 0.050400000000000014
+  },
+  "Specialisti Lloyd's": {
+   "var_giorno": -0.011500000000000003,
+   "var_15m": -0.02473317301365796,
+   "n": 2,
+   "riferimento": "FTSE 100",
+   "relativo_giorno": -0.1175
+  },
+  "Assicuratori USA": {
+   "var_giorno": -0.44125000000000003,
+   "var_15m": 0.021861767652975317,
+   "n": 4,
+   "riferimento": "S&P 500",
+   "relativo_giorno": 0.45675
+  },
+  "Difesa": {
+   "var_giorno": -0.46854545454545454,
+   "var_15m": 0.22412769291894366,
+   "n": 11,
+   "riferimento": "Euro Stoxx 50",
+   "relativo_giorno": -0.5305454545454545
+  },
+  "Petroliere": {
+   "var_giorno": 0.766,
+   "var_15m": 0.008397024338568926,
+   "n": 3,
+   "riferimento": "S&P 500",
+   "relativo_giorno": 1.6640000000000001
+  },
+  "Container": {
+   "var_giorno": 0.277,
+   "var_15m": -0.2281869774026113,
+   "n": 3,
+   "riferimento": "Euro Stoxx 50",
+   "relativo_giorno": 0.21500000000000002
+  }
+ },
+ "pressioni": {
+  "p24": 0.46642372861903575,
+  "p7": -0.1751722610722611,
+  "p30": -0.036028081321473955,
+  "giorni_storia": 22.131944444444443,
+  "composta": 0.17345456972354475
+ },
+ "regime": {
+  "regime": "NORMALE",
+  "ore_sopra": 0.0
+ },
+ "qualita": {
+  "ora_ciclo": "2027-01-02T16:38+00:00",
+  "durata_ciclo_s": 485.9,
+  "versione": "v6_gkg_quadclass",
+  "gdelt_ultimo_slot": "2027-01-02T16:30+00:00",
+  "gdelt_ritardo_min": 8.1,
+  "slot_presenti": 193,
+  "slot_attesi": 193,
+  "ore_baseline": 186,
+  "notizie_ultima_ora": 508,
+  "volume_affidabile": true,
+  "mercati_letti": 73,
+  "mercati_totali": 84,
+  "mercati_aperti": 1,
+  "mercati_mancanti": [
+   "Brent",
+   "WTI",
+   "Gas TTF",
+   "Gas Henry Hub",
+   "Oro",
+   "Argento",
+   "Rame",
+   "Palladio",
+   "Grano",
+   "Mais",
+   "Soia"
+  ],
+  "gpr_ultimo_dato": "2026-12-28",
+  "gpr_errore": null,
+  "vix_storico": true,
+  "vix_errore": null,
+  "notizie_nel_feed": 2334
+ },
+ "corridoi": {
+  "ultimo_giorno": "2026-12-27",
+  "stretti": {
+   "Hormuz": {
+    "transiti_7g": 2.4285714285714284,
+    "media_3_anni": 66.26068847897312,
+    "variazione_pct": -96.33482312918903,
+    "z_transiti": -1.6729526394040002,
+    "petroliere_7g": 0.5714285714285714,
+    "z_notizie": 0.10523231591656641,
+    "quota_petrolio": 26,
+    "quota_gnl": 20,
+    "quota_container": 1.3815893079437125,
+    "esposizione": 14.952635723177485,
+    "rischio": 2.6588551885343064
+   },
+   "Malacca": {
+    "transiti_7g": 213.42857142857142,
+    "media_3_anni": 227.44503837350211,
+    "variazione_pct": -6.162573184785569,
+    "z_transiti": -1.349430127914779,
+    "petroliere_7g": 70.0,
+    "z_notizie": -0.2928426942395754,
+    "quota_petrolio": 29,
+    "quota_gnl": null,
+    "quota_container": 39.177251400314574,
+    "esposizione": 27.27090056012583,
+    "rischio": 3.6800174831201815
+   },
+   "Suez": {
+    "transiti_7g": 44.714285714285715,
+    "media_3_anni": 39.79392307347067,
+    "variazione_pct": 12.36460811297917,
+    "z_transiti": 1.3847366305725897,
+    "petroliere_7g": 14.714285714285714,
+    "z_notizie": 2.0132588843291805,
+    "quota_petrolio": 6,
+    "quota_gnl": null,
+    "quota_container": 8.140074359540442,
+    "esposizione": 5.656029743816177,
+    "rischio": 1.1387052131768016
+   },
+   "Bab el-Mandeb": {
+    "transiti_7g": 27.285714285714285,
+    "media_3_anni": 32.897814281226154,
+    "variazione_pct": -17.059188028532745,
+    "z_transiti": -1.4659927156186885,
+    "petroliere_7g": 9.142857142857142,
+    "z_notizie": -0.853429370522519,
+    "quota_petrolio": 5,
+    "quota_gnl": null,
+    "quota_container": 2.166275573767562,
+    "esposizione": 2.866510229507025,
+    "rischio": 0.4202283115703753
+   },
+   "Stretti turchi": {
+    "transiti_7g": 47.57142857142857,
+    "media_3_anni": 88.16286970961806,
+    "variazione_pct": -46.04142454968342,
+    "z_transiti": -2.6175543493669386,
+    "petroliere_7g": 12.285714285714286,
+    "z_notizie": 1.7358905486281055,
+    "quota_petrolio": 5,
+    "quota_gnl": null,
+    "quota_container": 1.1808652505596449,
+    "esposizione": 2.472346100223858,
+    "rischio": 1.07632225160975
+   },
+   "Stretti danesi": {
+    "transiti_7g": 38.142857142857146,
+    "media_3_anni": 44.60249539966787,
+    "variazione_pct": -14.482683533573837,
+    "z_transiti": -1.5680713672682884,
+    "petroliere_7g": 8.571428571428571,
+    "z_notizie": -0.2965471717638613,
+    "quota_petrolio": 6,
+    "quota_gnl": null,
+    "quota_container": 0.21380622914601494,
+    "esposizione": 2.4855224916584064,
+    "rischio": 0.38974766518708803
+   },
+   "Panama": {
+    "transiti_7g": 29.571428571428573,
+    "media_3_anni": 29.47592118845653,
+    "variazione_pct": 0.32401831434345496,
+    "z_transiti": 0.024784605404586813,
+    "petroliere_7g": 11.285714285714286,
+    "z_notizie": -0.20854318183707,
+    "quota_petrolio": 3,
+    "quota_gnl": null,
+    "quota_container": 6.492436328462686,
+    "esposizione": 3.7969745313850747,
+    "rischio": 0.0
+   },
+   "Taiwan": {
+    "transiti_7g": 230.71428571428572,
+    "media_3_anni": 235.86226381221667,
+    "variazione_pct": -2.18262048990997,
+    "z_transiti": -0.26832402562116087,
+    "petroliere_7g": 50.857142857142854,
+    "z_notizie": -0.47724094729854794,
+    "quota_petrolio": null,
+    "quota_gnl": null,
+    "quota_container": 41.24770155026536,
+    "esposizione": 16.499080620106145,
+    "rischio": 0.442709973103496
+   },
+   "Capo di Buona Speranza": {
+    "transiti_7g": 68.0,
+    "media_3_anni": 88.52016516314349,
+    "variazione_pct": -23.18134531869053,
+    "z_transiti": -2.4578754829834097,
+    "petroliere_7g": 16.285714285714285,
+    "z_notizie": NaN,
+    "quota_petrolio": null,
+    "quota_gnl": null,
+    "quota_container": null,
+    "esposizione": 0.0,
+    "rischio": NaN
+   }
+  },
+  "rotte": {
+   "Golfo -> Asia (petrolio e GNL)": {
+    "stretti": [
+     "Hormuz",
+     "Malacca"
+    ],
+    "rischio": 3.6800174831201815,
+    "punto_critico": "Malacca"
+   },
+   "Golfo -> Europa (petrolio e GNL)": {
+    "stretti": [
+     "Hormuz",
+     "Bab el-Mandeb",
+     "Suez"
+    ],
+    "rischio": 2.6588551885343064,
+    "punto_critico": "Hormuz"
+   },
+   "Asia -> Europa (container)": {
+    "stretti": [
+     "Malacca",
+     "Bab el-Mandeb",
+     "Suez"
+    ],
+    "rischio": 3.6800174831201815,
+    "punto_critico": "Malacca"
+   },
+   "Asia orientale (chip e container)": {
+    "stretti": [
+     "Taiwan",
+     "Malacca"
+    ],
+    "rischio": 3.6800174831201815,
+    "punto_critico": "Malacca"
+   },
+   "Mar Nero (grano e petrolio)": {
+    "stretti": [
+     "Stretti turchi"
+    ],
+    "rischio": 1.07632225160975,
+    "punto_critico": "Stretti turchi"
+   },
+   "Baltico (petrolio russo)": {
+    "stretti": [
+     "Stretti danesi"
+    ],
+    "rischio": 0.38974766518708803,
+    "punto_critico": "Stretti danesi"
+   },
+   "Pacifico <-> Atlantico": {
+    "stretti": [
+     "Panama"
+    ],
+    "rischio": 0.0,
+    "punto_critico": "Panama"
+   }
+  },
+  "deviazione_capo_pct": -23.18134531869053,
+  "fonte": "IMF PortWatch (transiti AIS giornalieri), EIA (petrolio 1\u00b0 sem. 2025; GNL 2024)"
+ },
+ "dichiarazioni": {
+  "fonti_lette": 10,
+  "fonti_totali": 13,
+  "fonti_non_lette": [
+   "OFAC (ofac)",
+   "Capi azienda (Google News) (ceo_difesa)",
+   "Capi azienda (Google News) (ceo_terre_rare_uranio)"
+  ],
+  "ultime_24h": 37,
+  "rilevanti_24h": [
+   {
+    "pubblicato": "2027-01-01T17:40+00:00",
+    "ente": "Nvidia (Jensen Huang)",
+    "ambito": "aziende",
+    "titolo": "Andy Cohen says Jensen Huang is having affairs with \"10 spies from China\" during CNN's New Year's Eve special, has to be reined in by Anderson Cooper",
+    "link": "https://news.google.com/rss/articles/CBMihwJBVV95cUxOUW5OSTg0UjdacXVLR3VTVm5YcVRITjYwX1B3M3p4QVROWVZWbVJwd0dldWlJM3hFd0ZjTl9lZnduUTV6MmVSNzg1S2R5a1JvdFkwczQwb1k2YWpLbkl3Tm9NNFJ3d3JySS1LR3N0X2VSNVJfU3Bza2hCNVZyQ1R6UHNFSU16N2hwdXVlSWs4akQyLUZ1ZHJpRjRlUThRQ0NKdnZodEZkUXBsbldrdW9JZGFXM3ZqZWY4akRNdkZ3Q1RDeVFiUm4wSElVS2d5ZWZfMDFoTGZSWEtxbnVWMi1KMmdHRnN5eDRzR0xVbFJCSF9PV2ZnWnMwdE1NalRuc180Y3IyLU9GUQ?oc=5",
+    "tono": "n.d.",
+    "rilevanza": "alta",
+    "teatri": "Taiwan e Asia orientale",
+    "mercati": "NVDA SMH TSM FXI ^HSI HG=F",
+    "dopo_1_ora": "Nvidia +0.00%, Semiconduttori (SMH) +0.00%, TSMC (ADR) +0.00%, Cina large cap (FXI) +0.00%"
+   },
+   {
+    "pubblicato": "2027-01-02T16:30+00:00",
+    "ente": "Nvidia (Jensen Huang)",
+    "ambito": "aziende",
+    "titolo": "At CES 2027, all eyes will be on Nvidia and Jensen Huang",
+    "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNUmcyeElaTE1GNUJvTHVmT053TlYxaVEyUVBDeEdSRWtud0JJN1UwVmFkZHc2cXdYZ1NUcms1MFZyeTJiQkJlVkxpcTlyNEJFNXh2b3hmTnhCak9ia0dON2FCQ0FVQ0FUaFBUazJFV25TVUZvNVdrTHA1YVprVXI0cFZpZFk?oc=5",
+    "tono": "n.d.",
+    "rilevanza": "media",
+    "teatri": "",
+    "mercati": "NVDA SMH TSM",
+    "dopo_1_ora": ""
+   },
+   {
+    "pubblicato": "2027-01-02T15:22+00:00",
+    "ente": "Nvidia (Jensen Huang)",
+    "ambito": "aziende",
+    "titolo": "Jensen Huang\u2019s $126 Million Gift Wasn\u2019t His Biggest Move That Day",
+    "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPa0pWZ3hJOEhYRVVxUUphOWNTMlV4bWNhYzlQTW5KSkJ4NGVRMlJ6Y1AyRV9yN1pDMkJnb0VsOWRndElLYnllQW5LcUN5eXBjMzMxVnhNYUtyRzRtcnJ2RmdwZm50OXV6ZHdzQ3MyVkNwYnNSdUVLaFVqZ1NvMzduNk5JR1hURWhvcTNBV0VzOG4wczNGYi1EVVZ6LTBZNTjSAaQBQVVfeXFMTzFOVG1kSWN1T2RILXp0bzBwaF80eVEyMkR4R2JvZ3B0SlVWNjU4eFh2WFhTcVVHQ3Vna3V4RmZsYVVRRTJ0bDZUTkd5eEl0SXRUN1o3TGdtS0YwLXFoY1d4cXM0OUEyLTFGdzlGOWd4MXM4M2JPenJYNkx4OUE0VnNrOFhkcjlnWEpUdHlxWTlLUENUSTYwUnoxSXMtN3dQX2hYcXk?oc=5",
+    "tono": "n.d.",
+    "rilevanza": "media",
+    "teatri": "India-Pakistan",
+    "mercati": "NVDA SMH TSM ^BSESN EEM GC=F",
+    "dopo_1_ora": "Nvidia +0.00%, Semiconduttori (SMH) +0.00%, TSMC (ADR) +0.00%, India (Sensex) +0.00%"
+   },
+   {
+    "pubblicato": "2027-01-02T12:49+00:00",
+    "ente": "Nvidia (Jensen Huang)",
+    "ambito": "aziende",
+    "titolo": "Almost a month after returning to Nvidia as CEO, the living trust that Jensen Huang shares with his wife",
+    "link": "https://news.google.com/rss/articles/CBMijgNBVV95cUxQZm1vdXVfbTN3TnlLQW5rUUZCYUd0NktPT2J1d0lmWGVla2Nld0FpNnRYOEVBWG8xTkNmTVN3RjBRQ20wUGk5WThoMEt3Uk9RSzlmY2VWeEFIS2txMW90Q0h6SWdkV0FKd09LN3JjYTRqeDFvU0VtVTUxem5yVWYwSlE1X041OHhQMFh4cGxLT3QwN1RZRG9pcXNYRFlXd2ktaXZ6bXI0dDYyY3J0Q0VxOVZ5dmMwdzFIb0txLWhFNjJKMVVOaDVnYXdxOUtXUXdwdXNuNzRKZE5zajFtNkMzbldKTTdxcmRWS0d3WThHN2FpVjZRcm92ZmNMcHNSZE03R01BanpBY1FoZ0FvOUx2aGhHSHlxdEJhQ2dtb0ltREd6ekFkNXNxb2Y0S05DXzdteGxOQjQ3MWZyUDBNNXprbGxsblZETk4xTGJCc0poLXFWZmhZRUQ5VjIxYkFNcjREblBpdWlGemtLRVhyZndYcWJRX0JaRmw4a1RxekwzUGNINmEzZlBCekRJRS1KQdIBkwNBVV95cUxPOVNaZEtEUEVkbkVuS0VUTHVFdURlYThuNVFScFVETUZodWxMR1RmbkdkbUQ0T2pXbWFGaTVWblc2eHNUZmxpOFN1WUstNWtQUFNKdFNEMWRIM25DdGdQMnlsdTdTZHBPRE9nd19lV1lpRy1MQ0NYU3YxZEFtYm5aVG8wbXd2bEZxLWJVZWFEa0xqdzZrQ2xUOTA2bnd2aUJxSlhFN0gxWGZoZ3JqQTdpLVZWWkFNUEl5dExpdWl6SjFIV0hwOW9kRmxwMkN3bHJKWFcyc0xQdFhJSnNmS1dRaEpUcGlKMnJuV1d6Qk8wbkVUSlhwVmpHekVKbGx6QjliRnNqZjY1SWhFMUl3aC1zUWZyWU42dWR0VEZ4SXNKaFVEVDctbzJWVG9YdUNlSVk1aGhibVBZMmd0cDVGYWFRVU8tQmwyUmlfWDE4bEMxcUVseWktZTZnSU0zYlcyRlVWdGdmcDljemN2cGViZU53YlZjODZkcXNuRzdZbm0wQ2dQZEdha1dQaUdIOEZoOGpYZmY0?oc=5",
+    "tono": "n.d.",
+    "rilevanza": "media",
+    "teatri": "India-Pakistan",
+    "mercati": "NVDA SMH TSM ^BSESN EEM GC=F",
+    "dopo_1_ora": "Nvidia +0.00%, Semiconduttori (SMH) +0.00%, TSMC (ADR) +0.00%, India (Sensex) +0.00%"
+   },
+   {
+    "pubblicato": "2027-01-02T11:44+00:00",
+    "ente": "Nvidia (Jensen Huang)",
+    "ambito": "aziende",
+    "titolo": "Jensen Huang returns to CES stage as AI chip rivalry heats up",
+    "link": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE5abU1PVGRSTVdQQXBPMkdISDNWcDl5RXFPVE9DS18tYXJhdURjSDkzQ2dXNUgwRHRsVVI4SnNvaVlSQ2c0eUJEYXJxQXJxRkVyQzFwNkI4bw?oc=5",
+    "tono": "n.d.",
+    "rilevanza": "media",
+    "teatri": "",
+    "mercati": "NVDA SMH TSM",
+    "dopo_1_ora": "Nvidia +0.00%, Semiconduttori (SMH) +0.00%, TSMC (ADR) +0.00%"
+   },
+   {
+    "pubblicato": "2027-01-02T08:02+00:00",
+    "ente": "Nvidia (Jensen Huang)",
+    "ambito": "aziende",
+    "titolo": "Nvidia's board is set to meet on Wednesday to decide whether to remove CEO Jensen Huang",
+    "link": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxNMzJEcDJoaDlaT1lnWTBMQlRNZEVyYlRXNFdJeXNhV3RlNmlEV25WVWgyQ1VOU2IzNzNXUzZHbVpfSW5URGJnVDB2dGR3Zk9vQnNZVVZ6VHl6b25GR0Q1RlRSTm5LdFNwNmtvaGRhLTVkQUtXTHFWR0k3OTctMkNrekNXcWp2eDZjUVRpdjlNck9xMEtMd1Q3UlZXdm1iU2gwYVp5ZlMtSDRNUlBVWEMtWjlDbDQ4ZVFWeG9oaFkxQ3hUaWNyeTU4aU1md2FvT3lLMGhIMmhSSHVFeXpqLW55QjNBV1M0V29fNkp0ZGw2OElEOGJ6MzBEdlB4V09YdVE?oc=5",
+    "tono": "distensione",
+    "rilevanza": "media",
+    "teatri": "",
+    "mercati": "NVDA SMH TSM",
+    "dopo_1_ora": "Nvidia +0.00%, Semiconduttori (SMH) +0.00%, TSMC (ADR) +0.00%"
+   },
+   {
+    "pubblicato": "2027-01-02T05:31+00:00",
+    "ente": "Nvidia (Jensen Huang)",
+    "ambito": "aziende",
+    "titolo": "NVIDIA CHIEF JENSEN HUANG SAYS WE'VE ACHIEVED AGI. BUT WHAT ON EARTH IS IT?",
+    "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxORm9tRElsSHZMODRLc0NpclJER2hYMmNaNVoyRjYzdGZaQ1dWV2RIeFc1UVl1RGxMRXQxcWF2NWY5dmVjZnhSYzBON2dqTS1tbjZ0bkJzeFN0a3JyTERSbHFvWHF5aW05YTB4RUtSRTE2WWVRZ1VWUU4xYTRFcTFCLU9nUTljV1hKYktIOXlPMEc3Vm9aMy1Hc3RPY1lqZER0alc3RVpkaXdyN1c2S1NMaGNjR283YXdpZDBLSzl0YU50ZUlfZk5KeWRaLXk3M3A0Y0E?oc=5",
+    "tono": "n.d.",
+    "rilevanza": "media",
+    "teatri": "",
+    "mercati": "NVDA SMH TSM",
+    "dopo_1_ora": "Nvidia +0.00%, Semiconduttori (SMH) +0.00%, TSMC (ADR) +0.00%"
+   },
+   {
+    "pubblicato": "2027-01-02T05:25+00:00",
+    "ente": "Nvidia (Jensen Huang)",
+    "ambito": "aziende",
+    "titolo": "A Motley Fool columnist predicts Jensen Huang w...",
+    "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPZHJKdEVHNlhucGthLUpXYkx0anNCNlo5bWthY0otYi1sc21NUS1Ca0Nyeng3SDZwSGtGX0x6M3lpci1tb09NWUo5RFluc0oxTXMzVUdpQm80dUxXQjhSV1dDSmJXRzltUmpWUHJ6ejJ5UDhqV1NSdWo3ZVo3cU5rdEQ1aWdiNkFteW5HOUlHWkFISmR1c2FkbHZyaw?oc=5",
+    "tono": "n.d.",
+    "rilevanza": "media",
+    "teatri": "",
+    "mercati": "NVDA SMH TSM",
+    "dopo_1_ora": "Nvidia +0.00%, Semiconduttori (SMH) +0.00%, TSMC (ADR) +0.00%"
+   },
+   {
+    "pubblicato": "2027-01-02T05:00+00:00",
+    "ente": "Nvidia (Jensen Huang)",
+    "ambito": "aziende",
+    "titolo": "Prediction: Jensen Huang Will Be Out as Nvidia's CEO Again By the End of 2027",
+    "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOTkhQeHQxNmYzd2NnbEhkdHRFaGJWUFpyQkU2V0E0WGFlMTdDVHZ0SnV6ekxka2hHWkZYY3JOR2Mzc2kzWWptclo1dkFiN1Z0Z1lQWTExVUtvcXJkRGI1TURKXzFSYzZTYXh3S0pwN2E3dUZZUFhqSXRKZktrb0VKN0NNQm1BVmFIbG5iaGdpcU55OEtYOVFiWlZKRlYzUTNJQlQwdW1rR2tMbWg3aldqUlJSVWFwd2h1ZzZ3?oc=5",
+    "tono": "n.d.",
+    "rilevanza": "media",
+    "teatri": "",
+    "mercati": "NVDA SMH TSM",
+    "dopo_1_ora": "Nvidia +0.00%, Semiconduttori (SMH) +0.00%, TSMC (ADR) +0.00%"
+   },
+   {
+    "pubblicato": "2027-01-02T04:54+00:00",
+    "ente": "Nvidia (Jensen Huang)",
+    "ambito": "aziende",
+    "titolo": "US: Nvidia\u2019s CEO Jensen Huang Makes Surprise Appearance at GTC Washington Event",
+    "link": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxPTDBiUzN5TVo1QkJ3RDBZYU4zcTFFMV9DempVdnJTQ21YLUhPYjJqek0xZHR4dGFNaVh6bjR4bmRuNDRoZDAxUUNJY3hyeFBHX2JsWWwwalNHeWJyUW1BZHFGLWstbzgzdVRGRWJpZFJRMG16NzFWZFlQWHJySHNSRTF3Z1N6UThSZm9pZXdyQXlWMWJ5RmZyWlRWM3NCYjEwRkthVEJadDVVZ2VmMU9EZklNM3ZoS3RpX1B0VV9XbzVNNzBZTlc2dTRoM1FCLTRkZ29vLUt5cVpuSzF1RzBSM25FTQ?oc=5",
+    "tono": "n.d.",
+    "rilevanza": "media",
+    "teatri": "",
+    "mercati": "NVDA SMH TSM",
+    "dopo_1_ora": "Nvidia +0.00%, Semiconduttori (SMH) +0.00%, TSMC (ADR) +0.00%"
+   }
+  ]
+ }
+}

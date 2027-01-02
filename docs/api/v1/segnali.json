@@ -1,0 +1,812 @@
+{
+ "versione": "v1",
+ "generato": "2027-01-02T16:38+00:00",
+ "slot_gdelt": "20270102163000",
+ "stato": "NORMALE",
+ "regime": "NORMALE",
+ "indice": {
+  "sorpresa_1h": 1.2145,
+  "pressione_24h": 0.4664,
+  "pressione_7g": -0.1752,
+  "pressione_30g": -0.036,
+  "composito": 0.2691
+ },
+ "canale": "sistemico",
+ "canali_z": {
+  "energia": 1.3613,
+  "commercio": 0.5983,
+  "sistemico": 2.1485,
+  "politico": 1.1692,
+  "contenuto": 1.7095
+ },
+ "regioni_z": {
+  "Europa": 1.2238,
+  "Russia": 1.6254,
+  "Medio Oriente": 1.9086,
+  "Asia-Pacifico": 0.7484,
+  "Americhe": -0.6695,
+  "Africa": -0.8443,
+  "Altro": 0.475
+ },
+ "teatri": {
+  "Medio Oriente e Golfo": {
+   "z": 2.1384,
+   "notizie_ultima_ora": 126,
+   "prob_allerta_1g": {
+    "probabilita": 0.0505,
+    "banda_90": [
+     0.0345,
+     0.0754
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.3679,
+    "banda_90": [
+     0.2534,
+     0.5818
+    ]
+   }
+  },
+  "Russia-Ucraina": {
+   "z": 0.2677,
+   "notizie_ultima_ora": 7,
+   "prob_allerta_1g": {
+    "probabilita": 0.0121,
+    "banda_90": [
+     0.005,
+     0.0344
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.097,
+    "banda_90": [
+     0.0361,
+     0.2667
+    ]
+   }
+  },
+  "Taiwan e Asia orientale": {
+   "z": -0.2931,
+   "notizie_ultima_ora": 3,
+   "prob_allerta_1g": {
+    "probabilita": 0.0288,
+    "banda_90": [
+     0.0184,
+     0.0377
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.2125,
+    "banda_90": [
+     0.1541,
+     0.2749
+    ]
+   }
+  },
+  "Mar Rosso e Corno d'Africa": {
+   "z": -0.408,
+   "notizie_ultima_ora": 2,
+   "prob_allerta_1g": {
+    "probabilita": 0.0726,
+    "banda_90": [
+     0.0551,
+     0.0903
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.3693,
+    "banda_90": [
+     0.273,
+     0.4523
+    ]
+   }
+  },
+  "India-Pakistan": {
+   "z": 0.8615,
+   "notizie_ultima_ora": 15,
+   "prob_allerta_1g": {
+    "probabilita": 0.0179,
+    "banda_90": [
+     0.0113,
+     0.0255
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.1298,
+    "banda_90": [
+     0.0928,
+     0.1715
+    ]
+   }
+  },
+  "Penisola coreana": {
+   "z": 0.6699,
+   "notizie_ultima_ora": 1,
+   "prob_allerta_1g": {
+    "probabilita": 0.0336,
+    "banda_90": [
+     0.0238,
+     0.0435
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.1952,
+    "banda_90": [
+     0.1277,
+     0.2683
+    ]
+   }
+  },
+  "Mar Cinese Meridionale": {
+   "z": 0.5481,
+   "notizie_ultima_ora": 1,
+   "prob_allerta_1g": {
+    "probabilita": 0.0108,
+    "banda_90": [
+     0.0074,
+     0.0155
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.144,
+    "banda_90": [
+     0.1031,
+     0.1856
+    ]
+   }
+  },
+  "America Latina": {
+   "z": -1.1554,
+   "notizie_ultima_ora": 8,
+   "prob_allerta_1g": {
+    "probabilita": 0.0609,
+    "banda_90": [
+     0.0047,
+     0.1586
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.2672,
+    "banda_90": [
+     0.0165,
+     0.6805
+    ]
+   }
+  },
+  "Nord Africa e Sahel": {
+   "z": -0.4919,
+   "notizie_ultima_ora": 2,
+   "prob_allerta_1g": {
+    "probabilita": 0.1355,
+    "banda_90": [
+     0.0832,
+     0.2419
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.6316,
+    "banda_90": [
+     0.4463,
+     0.7973
+    ]
+   }
+  },
+  "Balcani e Caucaso": {
+   "z": 1.2124,
+   "notizie_ultima_ora": 2,
+   "prob_allerta_1g": {
+    "probabilita": 0.0031,
+    "banda_90": [
+     0.0008,
+     0.0054
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.0993,
+    "banda_90": [
+     0.0608,
+     0.1658
+    ]
+   }
+  },
+  "Resto del mondo": {
+   "z": -1.421,
+   "notizie_ultima_ora": 11,
+   "prob_allerta_1g": {
+    "probabilita": 0.0165,
+    "banda_90": [
+     0.0082,
+     0.0336
+    ]
+   },
+   "prob_allerta_7g": {
+    "probabilita": 0.2185,
+    "banda_90": [
+     0.1207,
+     0.3565
+    ]
+   }
+  }
+ },
+ "previsione_globale": {
+  "prob_allerta_1g": {
+   "probabilita": 0.0224,
+   "banda_90": [
+    0.0029,
+    0.0432
+   ]
+  },
+  "prob_allerta_7g": {
+   "probabilita": 0.1997,
+   "banda_90": [
+    0.0706,
+    0.3782
+   ]
+  }
+ },
+ "stretti": {
+  "Hormuz": {
+   "z_notizie": 0.1052,
+   "transiti_7g": 2.4286,
+   "variazione_transiti_pct": -96.3348,
+   "z_transiti": -1.673,
+   "rischio": 2.6589
+  },
+  "Malacca": {
+   "z_notizie": -0.2928,
+   "transiti_7g": 213.4286,
+   "variazione_transiti_pct": -6.1626,
+   "z_transiti": -1.3494,
+   "rischio": 3.68
+  },
+  "Suez": {
+   "z_notizie": 2.0133,
+   "transiti_7g": 44.7143,
+   "variazione_transiti_pct": 12.3646,
+   "z_transiti": 1.3847,
+   "rischio": 1.1387
+  },
+  "Bab el-Mandeb": {
+   "z_notizie": -0.8534,
+   "transiti_7g": 27.2857,
+   "variazione_transiti_pct": -17.0592,
+   "z_transiti": -1.466,
+   "rischio": 0.4202
+  },
+  "Stretti turchi": {
+   "z_notizie": 1.7359,
+   "transiti_7g": 47.5714,
+   "variazione_transiti_pct": -46.0414,
+   "z_transiti": -2.6176,
+   "rischio": 1.0763
+  },
+  "Stretti danesi": {
+   "z_notizie": -0.2965,
+   "transiti_7g": 38.1429,
+   "variazione_transiti_pct": -14.4827,
+   "z_transiti": -1.5681,
+   "rischio": 0.3897
+  },
+  "Panama": {
+   "z_notizie": -0.2085,
+   "transiti_7g": 29.5714,
+   "variazione_transiti_pct": 0.324,
+   "z_transiti": 0.0248,
+   "rischio": 0.0
+  },
+  "Taiwan": {
+   "z_notizie": -0.4772,
+   "transiti_7g": 230.7143,
+   "variazione_transiti_pct": -2.1826,
+   "z_transiti": -0.2683,
+   "rischio": 0.4427
+  },
+  "Capo di Buona Speranza": {
+   "z_notizie": null,
+   "transiti_7g": 68.0,
+   "variazione_transiti_pct": -23.1813,
+   "z_transiti": -2.4579,
+   "rischio": null
+  }
+ },
+ "rotte": {
+  "Golfo -> Asia (petrolio e GNL)": {
+   "stretti": [
+    "Hormuz",
+    "Malacca"
+   ],
+   "rischio": 3.68,
+   "punto_critico": "Malacca"
+  },
+  "Golfo -> Europa (petrolio e GNL)": {
+   "stretti": [
+    "Hormuz",
+    "Bab el-Mandeb",
+    "Suez"
+   ],
+   "rischio": 2.6589,
+   "punto_critico": "Hormuz"
+  },
+  "Asia -> Europa (container)": {
+   "stretti": [
+    "Malacca",
+    "Bab el-Mandeb",
+    "Suez"
+   ],
+   "rischio": 3.68,
+   "punto_critico": "Malacca"
+  },
+  "Asia orientale (chip e container)": {
+   "stretti": [
+    "Taiwan",
+    "Malacca"
+   ],
+   "rischio": 3.68,
+   "punto_critico": "Malacca"
+  },
+  "Mar Nero (grano e petrolio)": {
+   "stretti": [
+    "Stretti turchi"
+   ],
+   "rischio": 1.0763,
+   "punto_critico": "Stretti turchi"
+  },
+  "Baltico (petrolio russo)": {
+   "stretti": [
+    "Stretti danesi"
+   ],
+   "rischio": 0.3897,
+   "punto_critico": "Stretti danesi"
+  },
+  "Pacifico <-> Atlantico": {
+   "stretti": [
+    "Panama"
+   ],
+   "rischio": 0.0,
+   "punto_critico": "Panama"
+  }
+ },
+ "transiti_ultimo_giorno": "2026-12-27",
+ "assicurazioni": [
+  {
+   "linea": "Marine war (scafi e carichi)",
+   "livello": "alto",
+   "z": 2.6176
+  },
+  {
+   "linea": "Aviazione war risk",
+   "livello": "attenzione",
+   "z": 1.4776
+  },
+  {
+   "linea": "Violenza politica e terrorismo",
+   "livello": "attenzione",
+   "z": 1.7095
+  },
+  {
+   "linea": "Rischio politico e credito commerciale",
+   "livello": "normale",
+   "z": 0.5983
+  },
+  {
+   "linea": "Energia (onshore e offshore)",
+   "livello": "attenzione",
+   "z": 1.3613
+  },
+  {
+   "linea": "Cyber",
+   "livello": "normale",
+   "z": 0.072
+  },
+  {
+   "linea": "Investimenti e solvibilita'",
+   "livello": "normale",
+   "z": 0.2691
+  }
+ ],
+ "mercati": {
+  "^STOXX50E": {
+   "nome": "Euro Stoxx 50",
+   "prezzo": 6300.81,
+   "var_giorno": 0.062,
+   "z_15m": -1.3139,
+   "aperto": false
+  },
+  "FTSEMIB.MI": {
+   "nome": "FTSE MIB",
+   "prezzo": 51683.41,
+   "var_giorno": 0.195,
+   "z_15m": 0.1846,
+   "aperto": false
+  },
+  "^GSPC": {
+   "nome": "S&P 500",
+   "prezzo": 7265.61,
+   "var_giorno": -0.898,
+   "z_15m": 1.7058,
+   "aperto": false
+  },
+  "EEM": {
+   "nome": "Mercati emergenti (EEM)",
+   "prezzo": 56.42,
+   "var_giorno": 0.089,
+   "z_15m": 0.55,
+   "aperto": false
+  },
+  "^VIX": {
+   "nome": "VIX",
+   "prezzo": 17.69,
+   "var_giorno": 0.0,
+   "z_15m": -1.2829,
+   "aperto": false
+  },
+  "^TNX": {
+   "nome": "Rendimento Treasury 10a",
+   "prezzo": 5.2,
+   "var_giorno": 0.144,
+   "z_15m": -0.1373,
+   "aperto": false
+  },
+  "EURUSD=X": {
+   "nome": "EUR/USD",
+   "prezzo": 1.0544,
+   "var_giorno": 0.0422,
+   "z_15m": 0.1077,
+   "aperto": false
+  },
+  "FRO": {
+   "nome": "Frontline (petroliere)",
+   "prezzo": 54.87,
+   "var_giorno": 1.555,
+   "z_15m": -0.4423,
+   "aperto": false
+  },
+  "STNG": {
+   "nome": "Scorpio Tankers",
+   "prezzo": 84.01,
+   "var_giorno": 0.191,
+   "z_15m": 0.2643,
+   "aperto": false
+  },
+  "DHT": {
+   "nome": "DHT (petroliere)",
+   "prezzo": 25.51,
+   "var_giorno": 0.552,
+   "z_15m": -0.0425,
+   "aperto": false
+  },
+  "RHM.DE": {
+   "nome": "Rheinmetall",
+   "prezzo": 863.0,
+   "var_giorno": 0.128,
+   "z_15m": 1.1425,
+   "aperto": false
+  },
+  "ITA": {
+   "nome": "Difesa USA (ITA)",
+   "prezzo": 73.43,
+   "var_giorno": -1.871,
+   "z_15m": 1.867,
+   "aperto": false
+  },
+  "MUV2.DE": {
+   "nome": "Munich Re",
+   "prezzo": 600.0,
+   "var_giorno": 0.267,
+   "z_15m": -1.3629,
+   "aperto": false
+  },
+  "SREN.SW": {
+   "nome": "Swiss Re",
+   "prezzo": 152.4,
+   "var_giorno": -0.62,
+   "z_15m": 1.3966,
+   "aperto": false
+  }
+ },
+ "panieri": {
+  "Riassicuratori": {
+   "var_giorno": -0.101,
+   "vs_mercato": -0.163
+  },
+  "Assicuratori Europa": {
+   "var_giorno": 0.1124,
+   "vs_mercato": 0.0504
+  },
+  "Specialisti Lloyd's": {
+   "var_giorno": -0.0115,
+   "vs_mercato": -0.1175
+  },
+  "Assicuratori USA": {
+   "var_giorno": -0.4413,
+   "vs_mercato": 0.4567
+  },
+  "Difesa": {
+   "var_giorno": -0.4685,
+   "vs_mercato": -0.5305
+  },
+  "Petroliere": {
+   "var_giorno": 0.766,
+   "vs_mercato": 1.664
+  },
+  "Container": {
+   "var_giorno": 0.277,
+   "vs_mercato": 0.215
+  }
+ },
+ "notizie": [
+  {
+   "titolo": "Israel launching 'extensive strike' on Iran's largest nuclear site, IDF announces",
+   "url": "https://nypost.com/2027/01/02/world-news/israel-launching-extensive-strike-on-irans-largest-nuclear-site-idf-announces/",
+   "impatto": 10.0,
+   "testate": 11,
+   "luogo": "Isfahan, Esfahan, Iran",
+   "paese_fips": "IR",
+   "canali": "contenuto",
+   "teatri": "Medio Oriente e Golfo"
+  },
+  {
+   "titolo": "Protesters against US strikes on Cuba demand 'imperialism out'",
+   "url": "https://www.fenlandcitizen.co.uk/national/protesters-against-us-strikes-on-cuba-demand-imperialism-out-176139/",
+   "impatto": 10.0,
+   "testate": 124,
+   "luogo": "Tehran, Tehran, Iran",
+   "paese_fips": "IR",
+   "canali": "politico",
+   "teatri": "Medio Oriente e Golfo,America Latina"
+  },
+  {
+   "titolo": "'We're Not Leaving': Trump Vows to Keep Striking Iran Until 'Total Victory' as Deadly Attacks Spread in Gulf",
+   "url": "https://www.ibtimes.com.au/trump-vows-continued-us-attacks-iran-1882833",
+   "impatto": 10.0,
+   "testate": 11,
+   "luogo": "Isfahan, Esfahan, Iran",
+   "paese_fips": "IR",
+   "canali": "energia,commercio,sistemico,contenuto",
+   "teatri": "Medio Oriente e Golfo"
+  },
+  {
+   "titolo": "Iran Says Mojtaba Khamenei Is Alive as War Spreads Across Gulf",
+   "url": "https://www.hngn.com/articles/274292/20270102/iran-says-mojtaba-khamenei-alive-war-spreads-across-gulf.htm",
+   "impatto": 10.0,
+   "testate": 36,
+   "luogo": "Jerusalem, Israel (general), Israel",
+   "paese_fips": "IS",
+   "canali": "energia,commercio,sistemico,politico,contenuto",
+   "teatri": "Medio Oriente e Golfo"
+  },
+  {
+   "titolo": "Trump strikes Iran: three scenarios for what happens next",
+   "url": "https://www.independent.co.uk/news/world/middle-east/trump-iran-strikes-regime-change-war-b3111276.html",
+   "impatto": 10.0,
+   "testate": 6,
+   "luogo": "Anbar, Sistan va Baluchestan, Iran",
+   "paese_fips": "IR",
+   "canali": "energia,commercio,sistemico,politico,contenuto",
+   "teatri": "Medio Oriente e Golfo"
+  },
+  {
+   "titolo": "Trump shades MOU, plots renewed military offensive against Iran — as Vance watched Bengals' NYE game",
+   "url": "https://nypost.com/2027/01/02/us-news/trump-shades-mou-plots-renewed-military-offensive-against-iran-as-vance-watched-bengals-nye-game/",
+   "impatto": 10.0,
+   "testate": 124,
+   "luogo": "Tehran, Tehran, Iran",
+   "paese_fips": "IR",
+   "canali": "commercio,sistemico",
+   "teatri": "Medio Oriente e Golfo"
+  },
+  {
+   "titolo": "Iran targets Israel and Gulf countries after US-Israeli strikes kill senior leaders",
+   "url": "https://www.independent.co.uk/news/world/middle-east/iran-attacks-israel-saudi-arabia-bahrain-kuwait-dubai-uae-war-b3111247.html",
+   "impatto": 10.0,
+   "testate": 36,
+   "luogo": "Jerusalem, Israel (general), Israel",
+   "paese_fips": "IS",
+   "canali": "energia,commercio,politico,contenuto",
+   "teatri": "Medio Oriente e Golfo"
+  },
+  {
+   "titolo": "Why Did the US Attack Iran Again? 5 Reasons the White House Gives and What the Evidence Shows About Each Claim",
+   "url": "https://www.ibtimes.com.au/white-house-reasons-renewed-strikes-iran-evidence-1882831",
+   "impatto": 10.0,
+   "testate": 40,
+   "luogo": "Israel",
+   "paese_fips": "IS",
+   "canali": "commercio,sistemico,politico,contenuto",
+   "teatri": "Medio Oriente e Golfo"
+  },
+  {
+   "titolo": "France's Macron Calls for Immediate Halt of America-Israeli Strikes on Iran",
+   "url": "https://www.breitbart.com/europe/2027/01/02/frances-macron-calls-for-immediate-halt-of-america-israeli-strikes-on-iran/",
+   "impatto": 10.0,
+   "testate": 124,
+   "luogo": "Tehran, Tehran, Iran",
+   "paese_fips": "IR",
+   "canali": "energia,sistemico,contenuto",
+   "teatri": "Medio Oriente e Golfo"
+  },
+  {
+   "titolo": "Turkish foreign minister discusses with Iraqi counterpart regional clashes, attacks on Iraq",
+   "url": "https://aa.com.tr/en/turkiye/turkish-foreign-minister-discusses-with-iraqi-counterpart-regional-clashes-attacks-on-iraq/4180495",
+   "impatto": 10.0,
+   "testate": 14,
+   "luogo": "Baghdad, Baghdad, Iraq",
+   "paese_fips": "IZ",
+   "canali": "",
+   "teatri": "Medio Oriente e Golfo"
+  },
+  {
+   "titolo": "Trump says Iran strikes to continue until 'total victory' achieved — as regime's supreme leader believed to be killed",
+   "url": "https://nypost.com/2027/01/02/world-news/iranian-supreme-leader-mojtaba-khamenei-believed-to-be-killed-in-us-israel-strikes-reports/",
+   "impatto": 10.0,
+   "testate": 40,
+   "luogo": "Israel",
+   "paese_fips": "IS",
+   "canali": "commercio,sistemico,politico,contenuto",
+   "teatri": "Medio Oriente e Golfo"
+  },
+  {
+   "titolo": "Trump declares he will continue Iran war until 'total victory' | JTA",
+   "url": "https://www.clevelandjewishnews.com/jta/trump-declares-he-will-continue-iran-war-until-total-victory/article_b0642bd3-c1ba-5b7c-9262-786f72ad23b3.html",
+   "impatto": 10.0,
+   "testate": 36,
+   "luogo": "Jerusalem, Israel (general), Israel",
+   "paese_fips": "IS",
+   "canali": "sistemico,politico,contenuto",
+   "teatri": "Medio Oriente e Golfo"
+  },
+  {
+   "titolo": "Why have US and Israel launched fresh airstrikes on Iran?",
+   "url": "https://www.aol.co.uk/articles/why-us-israel-launched-fresh-154503000.html",
+   "impatto": 10.0,
+   "testate": 12,
+   "luogo": "Gulf Of Oman, Iran (general), Iran",
+   "paese_fips": "IR",
+   "canali": "energia,commercio,sistemico,politico,contenuto",
+   "teatri": "Medio Oriente e Golfo"
+  },
+  {
+   "titolo": "Israel seals off Al-Aqsa Mosque to Muslim worshippers amid attacks on Iran",
+   "url": "https://www.middleeasteye.net/news/israel-closes-al-aqsa-mosque-muslim-worshippers-amid-attacks-iran",
+   "impatto": 10.0,
+   "testate": 36,
+   "luogo": "Jerusalem, Israel (general), Israel",
+   "paese_fips": "IS",
+   "canali": "",
+   "teatri": "Medio Oriente e Golfo"
+  },
+  {
+   "titolo": "Bangladesh clashes leave nine dead, minister defends security forces",
+   "url": "https://www.timeslive.co.za/news/2027-01-02-bangladesh-clashes-leave-nine-dead-minister-defends-security-forces/",
+   "impatto": 10.0,
+   "testate": 5,
+   "luogo": "Gopalganj, Bangladesh (general), Bangladesh",
+   "paese_fips": "BG",
+   "canali": "politico,contenuto",
+   "teatri": "Resto del mondo"
+  }
+ ],
+ "dichiarazioni": [
+  {
+   "pubblicato": "2027-01-01T17:40+00:00",
+   "ente": "Nvidia (Jensen Huang)",
+   "ambito": "aziende",
+   "titolo": "Andy Cohen says Jensen Huang is having affairs with \"10 spies from China\" during CNN's New Year's Eve special, has to be reined in by Anderson Cooper",
+   "link": "https://news.google.com/rss/articles/CBMihwJBVV95cUxOUW5OSTg0UjdacXVLR3VTVm5YcVRITjYwX1B3M3p4QVROWVZWbVJwd0dldWlJM3hFd0ZjTl9lZnduUTV6MmVSNzg1S2R5a1JvdFkwczQwb1k2YWpLbkl3Tm9NNFJ3d3JySS1LR3N0X2VSNVJfU3Bza2hCNVZyQ1R6UHNFSU16N2hwdXVlSWs4akQyLUZ1ZHJpRjRlUThRQ0NKdnZodEZkUXBsbldrdW9JZGFXM3ZqZWY4akRNdkZ3Q1RDeVFiUm4wSElVS2d5ZWZfMDFoTGZSWEtxbnVWMi1KMmdHRnN5eDRzR0xVbFJCSF9PV2ZnWnMwdE1NalRuc180Y3IyLU9GUQ?oc=5",
+   "tono": "n.d.",
+   "rilevanza": "alta",
+   "teatri": "Taiwan e Asia orientale",
+   "mercati": "NVDA SMH TSM FXI ^HSI HG=F",
+   "dopo_1_ora": "Nvidia +0.00%, Semiconduttori (SMH) +0.00%, TSMC (ADR) +0.00%, Cina large cap (FXI) +0.00%"
+  },
+  {
+   "pubblicato": "2027-01-02T16:30+00:00",
+   "ente": "Nvidia (Jensen Huang)",
+   "ambito": "aziende",
+   "titolo": "At CES 2027, all eyes will be on Nvidia and Jensen Huang",
+   "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNUmcyeElaTE1GNUJvTHVmT053TlYxaVEyUVBDeEdSRWtud0JJN1UwVmFkZHc2cXdYZ1NUcms1MFZyeTJiQkJlVkxpcTlyNEJFNXh2b3hmTnhCak9ia0dON2FCQ0FVQ0FUaFBUazJFV25TVUZvNVdrTHA1YVprVXI0cFZpZFk?oc=5",
+   "tono": "n.d.",
+   "rilevanza": "media",
+   "teatri": "",
+   "mercati": "NVDA SMH TSM",
+   "dopo_1_ora": ""
+  },
+  {
+   "pubblicato": "2027-01-02T15:22+00:00",
+   "ente": "Nvidia (Jensen Huang)",
+   "ambito": "aziende",
+   "titolo": "Jensen Huang’s $126 Million Gift Wasn’t His Biggest Move That Day",
+   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPa0pWZ3hJOEhYRVVxUUphOWNTMlV4bWNhYzlQTW5KSkJ4NGVRMlJ6Y1AyRV9yN1pDMkJnb0VsOWRndElLYnllQW5LcUN5eXBjMzMxVnhNYUtyRzRtcnJ2RmdwZm50OXV6ZHdzQ3MyVkNwYnNSdUVLaFVqZ1NvMzduNk5JR1hURWhvcTNBV0VzOG4wczNGYi1EVVZ6LTBZNTjSAaQBQVVfeXFMTzFOVG1kSWN1T2RILXp0bzBwaF80eVEyMkR4R2JvZ3B0SlVWNjU4eFh2WFhTcVVHQ3Vna3V4RmZsYVVRRTJ0bDZUTkd5eEl0SXRUN1o3TGdtS0YwLXFoY1d4cXM0OUEyLTFGdzlGOWd4MXM4M2JPenJYNkx4OUE0VnNrOFhkcjlnWEpUdHlxWTlLUENUSTYwUnoxSXMtN3dQX2hYcXk?oc=5",
+   "tono": "n.d.",
+   "rilevanza": "media",
+   "teatri": "India-Pakistan",
+   "mercati": "NVDA SMH TSM ^BSESN EEM GC=F",
+   "dopo_1_ora": "Nvidia +0.00%, Semiconduttori (SMH) +0.00%, TSMC (ADR) +0.00%, India (Sensex) +0.00%"
+  },
+  {
+   "pubblicato": "2027-01-02T12:49+00:00",
+   "ente": "Nvidia (Jensen Huang)",
+   "ambito": "aziende",
+   "titolo": "Almost a month after returning to Nvidia as CEO, the living trust that Jensen Huang shares with his wife",
+   "link": "https://news.google.com/rss/articles/CBMijgNBVV95cUxQZm1vdXVfbTN3TnlLQW5rUUZCYUd0NktPT2J1d0lmWGVla2Nld0FpNnRYOEVBWG8xTkNmTVN3RjBRQ20wUGk5WThoMEt3Uk9RSzlmY2VWeEFIS2txMW90Q0h6SWdkV0FKd09LN3JjYTRqeDFvU0VtVTUxem5yVWYwSlE1X041OHhQMFh4cGxLT3QwN1RZRG9pcXNYRFlXd2ktaXZ6bXI0dDYyY3J0Q0VxOVZ5dmMwdzFIb0txLWhFNjJKMVVOaDVnYXdxOUtXUXdwdXNuNzRKZE5zajFtNkMzbldKTTdxcmRWS0d3WThHN2FpVjZRcm92ZmNMcHNSZE03R01BanpBY1FoZ0FvOUx2aGhHSHlxdEJhQ2dtb0ltREd6ekFkNXNxb2Y0S05DXzdteGxOQjQ3MWZyUDBNNXprbGxsblZETk4xTGJCc0poLXFWZmhZRUQ5VjIxYkFNcjREblBpdWlGemtLRVhyZndYcWJRX0JaRmw4a1RxekwzUGNINmEzZlBCekRJRS1KQdIBkwNBVV95cUxPOVNaZEtEUEVkbkVuS0VUTHVFdURlYThuNVFScFVETUZodWxMR1RmbkdkbUQ0T2pXbWFGaTVWblc2eHNUZmxpOFN1WUstNWtQUFNKdFNEMWRIM25DdGdQMnlsdTdTZHBPRE9nd19lV1lpRy1MQ0NYU3YxZEFtYm5aVG8wbXd2bEZxLWJVZWFEa0xqdzZrQ2xUOTA2bnd2aUJxSlhFN0gxWGZoZ3JqQTdpLVZWWkFNUEl5dExpdWl6SjFIV0hwOW9kRmxwMkN3bHJKWFcyc0xQdFhJSnNmS1dRaEpUcGlKMnJuV1d6Qk8wbkVUSlhwVmpHekVKbGx6QjliRnNqZjY1SWhFMUl3aC1zUWZyWU42dWR0VEZ4SXNKaFVEVDctbzJWVG9YdUNlSVk1aGhibVBZMmd0cDVGYWFRVU8tQmwyUmlfWDE4bEMxcUVseWktZTZnSU0zYlcyRlVWdGdmcDljemN2cGViZU53YlZjODZkcXNuRzdZbm0wQ2dQZEdha1dQaUdIOEZoOGpYZmY0?oc=5",
+   "tono": "n.d.",
+   "rilevanza": "media",
+   "teatri": "India-Pakistan",
+   "mercati": "NVDA SMH TSM ^BSESN EEM GC=F",
+   "dopo_1_ora": "Nvidia +0.00%, Semiconduttori (SMH) +0.00%, TSMC (ADR) +0.00%, India (Sensex) +0.00%"
+  },
+  {
+   "pubblicato": "2027-01-02T11:44+00:00",
+   "ente": "Nvidia (Jensen Huang)",
+   "ambito": "aziende",
+   "titolo": "Jensen Huang returns to CES stage as AI chip rivalry heats up",
+   "link": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE5abU1PVGRSTVdQQXBPMkdISDNWcDl5RXFPVE9DS18tYXJhdURjSDkzQ2dXNUgwRHRsVVI4SnNvaVlSQ2c0eUJEYXJxQXJxRkVyQzFwNkI4bw?oc=5",
+   "tono": "n.d.",
+   "rilevanza": "media",
+   "teatri": "",
+   "mercati": "NVDA SMH TSM",
+   "dopo_1_ora": "Nvidia +0.00%, Semiconduttori (SMH) +0.00%, TSMC (ADR) +0.00%"
+  },
+  {
+   "pubblicato": "2027-01-02T08:02+00:00",
+   "ente": "Nvidia (Jensen Huang)",
+   "ambito": "aziende",
+   "titolo": "Nvidia's board is set to meet on Wednesday to decide whether to remove CEO Jensen Huang",
+   "link": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxNMzJEcDJoaDlaT1lnWTBMQlRNZEVyYlRXNFdJeXNhV3RlNmlEV25WVWgyQ1VOU2IzNzNXUzZHbVpfSW5URGJnVDB2dGR3Zk9vQnNZVVZ6VHl6b25GR0Q1RlRSTm5LdFNwNmtvaGRhLTVkQUtXTHFWR0k3OTctMkNrekNXcWp2eDZjUVRpdjlNck9xMEtMd1Q3UlZXdm1iU2gwYVp5ZlMtSDRNUlBVWEMtWjlDbDQ4ZVFWeG9oaFkxQ3hUaWNyeTU4aU1md2FvT3lLMGhIMmhSSHVFeXpqLW55QjNBV1M0V29fNkp0ZGw2OElEOGJ6MzBEdlB4V09YdVE?oc=5",
+   "tono": "distensione",
+   "rilevanza": "media",
+   "teatri": "",
+   "mercati": "NVDA SMH TSM",
+   "dopo_1_ora": "Nvidia +0.00%, Semiconduttori (SMH) +0.00%, TSMC (ADR) +0.00%"
+  },
+  {
+   "pubblicato": "2027-01-02T05:31+00:00",
+   "ente": "Nvidia (Jensen Huang)",
+   "ambito": "aziende",
+   "titolo": "NVIDIA CHIEF JENSEN HUANG SAYS WE'VE ACHIEVED AGI. BUT WHAT ON EARTH IS IT?",
+   "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxORm9tRElsSHZMODRLc0NpclJER2hYMmNaNVoyRjYzdGZaQ1dWV2RIeFc1UVl1RGxMRXQxcWF2NWY5dmVjZnhSYzBON2dqTS1tbjZ0bkJzeFN0a3JyTERSbHFvWHF5aW05YTB4RUtSRTE2WWVRZ1VWUU4xYTRFcTFCLU9nUTljV1hKYktIOXlPMEc3Vm9aMy1Hc3RPY1lqZER0alc3RVpkaXdyN1c2S1NMaGNjR283YXdpZDBLSzl0YU50ZUlfZk5KeWRaLXk3M3A0Y0E?oc=5",
+   "tono": "n.d.",
+   "rilevanza": "media",
+   "teatri": "",
+   "mercati": "NVDA SMH TSM",
+   "dopo_1_ora": "Nvidia +0.00%, Semiconduttori (SMH) +0.00%, TSMC (ADR) +0.00%"
+  },
+  {
+   "pubblicato": "2027-01-02T05:25+00:00",
+   "ente": "Nvidia (Jensen Huang)",
+   "ambito": "aziende",
+   "titolo": "A Motley Fool columnist predicts Jensen Huang w...",
+   "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPZHJKdEVHNlhucGthLUpXYkx0anNCNlo5bWthY0otYi1sc21NUS1Ca0Nyeng3SDZwSGtGX0x6M3lpci1tb09NWUo5RFluc0oxTXMzVUdpQm80dUxXQjhSV1dDSmJXRzltUmpWUHJ6ejJ5UDhqV1NSdWo3ZVo3cU5rdEQ1aWdiNkFteW5HOUlHWkFISmR1c2FkbHZyaw?oc=5",
+   "tono": "n.d.",
+   "rilevanza": "media",
+   "teatri": "",
+   "mercati": "NVDA SMH TSM",
+   "dopo_1_ora": "Nvidia +0.00%, Semiconduttori (SMH) +0.00%, TSMC (ADR) +0.00%"
+  },
+  {
+   "pubblicato": "2027-01-02T05:00+00:00",
+   "ente": "Nvidia (Jensen Huang)",
+   "ambito": "aziende",
+   "titolo": "Prediction: Jensen Huang Will Be Out as Nvidia's CEO Again By the End of 2027",
+   "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOTkhQeHQxNmYzd2NnbEhkdHRFaGJWUFpyQkU2V0E0WGFlMTdDVHZ0SnV6ekxka2hHWkZYY3JOR2Mzc2kzWWptclo1dkFiN1Z0Z1lQWTExVUtvcXJkRGI1TURKXzFSYzZTYXh3S0pwN2E3dUZZUFhqSXRKZktrb0VKN0NNQm1BVmFIbG5iaGdpcU55OEtYOVFiWlZKRlYzUTNJQlQwdW1rR2tMbWg3aldqUlJSVWFwd2h1ZzZ3?oc=5",
+   "tono": "n.d.",
+   "rilevanza": "media",
+   "teatri": "",
+   "mercati": "NVDA SMH TSM",
+   "dopo_1_ora": "Nvidia +0.00%, Semiconduttori (SMH) +0.00%, TSMC (ADR) +0.00%"
+  },
+  {
+   "pubblicato": "2027-01-02T04:54+00:00",
+   "ente": "Nvidia (Jensen Huang)",
+   "ambito": "aziende",
+   "titolo": "US: Nvidia’s CEO Jensen Huang Makes Surprise Appearance at GTC Washington Event",
+   "link": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxPTDBiUzN5TVo1QkJ3RDBZYU4zcTFFMV9DempVdnJTQ21YLUhPYjJqek0xZHR4dGFNaVh6bjR4bmRuNDRoZDAxUUNJY3hyeFBHX2JsWWwwalNHeWJyUW1BZHFGLWstbzgzdVRGRWJpZFJRMG16NzFWZFlQWHJySHNSRTF3Z1N6UThSZm9pZXdyQXlWMWJ5RmZyWlRWM3NCYjEwRkthVEJadDVVZ2VmMU9EZklNM3ZoS3RpX1B0VV9XbzVNNzBZTlc2dTRoM1FCLTRkZ29vLUt5cVpuSzF1RzBSM25FTQ?oc=5",
+   "tono": "n.d.",
+   "rilevanza": "media",
+   "teatri": "",
+   "mercati": "NVDA SMH TSM",
+   "dopo_1_ora": "Nvidia +0.00%, Semiconduttori (SMH) +0.00%, TSMC (ADR) +0.00%"
+  }
+ ],
+ "avvertenze": "Regole di lavoro trasparenti, non consulenza finanziaria. Probabilita' dall'indice giornaliero GDELT 1.0, verificate fuori campione: vedi previsioni.json nel ramo storico."
+}
